@@ -188,7 +188,7 @@
 
 - **Maintainer:** Airports Authority of India (AAI).
 - **Role:** India-specific flight-planning and aeronautical operations portal. The official portal advertises pre-flight briefing, flight-plan (FPL) filing/retrieval, ATS messages, NOTAM and meteorological message retrieval, route/airport-related information and real-time status of allocated FIC/ADC numbers.
-- **Access:** registration and administrator approval are required before credentials are activated. It is not an anonymous public API. The portal is designed for aviation stakeholders; student/research access eligibility is not established.
+- **Access:** registration and administrator approval are required before credentials are activated. The portal describes access for Casual, General Aviation, Scheduled Indian operators and Indian Military agencies. Student/research access eligibility is not established.
 - **Formats / interface:** the public portal description does not establish a general-purpose public REST API, response schema, bulk export endpoint or research redistribution permission. Do not scrape the authenticated portal.
 - **Geographic scope:** Indian airspace and associated AAI aviation services. India's official eAIP says AAI provides AIS for Indian territory and designated oceanic airspace; NOTAM offices at Chennai, Delhi, Kolkata and Mumbai handle publication/distribution.
 - **Strength:** potentially the most authoritative India-specific route to aeronautical notices and pre-flight information if the project obtains an approved account and the terms permit research use.
@@ -221,17 +221,18 @@
 - **Initial disposition:** best first commercial flight-status candidate for a tightly bounded academic test, but create an account/key only after explicit approval and confirmation the use case qualifies as academic.
 - **Official links:** [AeroAPI product and pricing tiers](https://www.flightaware.com/commercial/aeroapi/), [developer documentation](https://www.flightaware.com/commercial/aeroapi/).
 
-### Cirium Flight Status APIs
+### Cirium Sky API — Flight Status and Flight Status Feed
 
 - **Maintainer:** Cirium.
-- **Role:** current scheduled/estimated/actual flight departure and arrival times, flight status, delays, cancellation, equipment, gate, terminal and baggage carousel information.
-- **Access:** account/API credentials required. Cirium's current developer portal offers a 30-day free evaluation plan with a maximum of 20,000 total lifetime API transactions; some airport/alerts products are contract-only. Commercial access is usage-based and contract options apply.
-- **History/horizon:** current flight-status APIs cover flights roughly three days before departure through seven days after arrival, depending on endpoint.
-- **Formats:** REST API, JSON/XML/JSONP; OpenAPI specs are available in the developer portal. Flight status by flight is a standard API; by airport and by route can be premium/contract-only depending on the product plan.
-- **Strength:** structured flight-status changes can support tests for delays and cancellations and potentially build a labelled operational flight-status set.
-- **Limitations:** paid commercial terms for ongoing use, trial is limited/lifetime-capped, airport/route coverage endpoints are plan-dependent, and the data describes flights rather than cargo/shipment contents.
-- **Initial disposition:** compare against FlightAware only if a short official evaluation is worth using; do not sign up or transition to a paid plan without explicit approval.
-- **Official links:** [Cirium Flight Status API](https://developer.cirium.com/apis/flightstats-apis/flight-status), [evaluation account and plan limits](https://developer.flightstats.com/getting-started).
+- **Role:** current scheduled/estimated/actual flight departure and arrival times, flight status, delays, cancellations/diversions, equipment, gate and terminal changes. Its Flight Status Feed provides updates to commercial scheduled flight records.
+- **Current API family:** Cirium's developer portal says the legacy FlightStats platform is being replaced by the Cirium Sky API. New research should evaluate the current Sky API documentation, not build against legacy FlightStats paths without a migration decision.
+- **Access:** account/API authorization required. Current Sky API uses authenticated REST operations. The legacy developer portal advertises a 30-day evaluation account with 20,000 lifetime transactions, but the same page explicitly labels itself legacy and points users to Cirium Developer Studio. Do not assume that legacy trial quota or plan limits apply to the current Sky API; confirm current evaluation terms before account creation.
+- **Formats and update behaviour:** REST API with JSON and XML options. The current Sky Flight Status Feed docs describe an update stream for worldwide scheduled commercial flight records, with changes published on average about every six seconds; the feed is a stream of update batches, not a simple lookup endpoint. The provider's current-status page describes status by flight/airport/route, but exact endpoint entitlements are plan-dependent.
+- **History:** Cirium's current Sky Historical Flight Status API documentation says records are available from 7 February 2006 to present, subject to plan and endpoint access.
+- **Strength:** strong commercial candidate for scheduled/estimated/actual times, cancellations, diversions, delay updates and retrospective flight-status labels.
+- **Limitations:** account/plan required; ongoing commercial access may be costly; some APIs are premium/contract-only; provider data can be incomplete or conflicting; flight records do not contain cargo manifests or shipment contents.
+- **Initial disposition:** alternative to FlightAware for a bounded evaluation only after confirming current Sky API trial quotas and terms. No account or paid plan has been created.
+- **Official links:** [Cirium Sky Historical Flight Status API](https://developer.cirium.com/apis/cirium-sky-api/historical-flight-status), [Cirium Sky Flight Status Feed](https://developer.cirium.com/apis/cirium-sky-api/flight-status-feed), [Cirium developer onboarding notice](https://developer.flightstats.com/getting-started).
 
 ### FAA NOTAM Distribution Service
 
