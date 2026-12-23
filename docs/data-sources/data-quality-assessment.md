@@ -114,7 +114,7 @@ Therefore USGS is ENDPOINT_TESTED and RESPONSE_PARSED; full DATA_QUALITY_CHECKED
 | GloFAS / Global Flood Monitoring | Forecast reference/valid times, basin/grid resolution, forecast lead time, hydrological variable units, satellite observation time, missing/quality flags |
 | Open-Meteo Marine | Requested vs returned grid point, units, forecast run time, valid time, coastal nulls, horizon |
 | PortWatch | Latest actual date in returned rows (not service metadata edit time), port IDs, daily gaps, metric definitions, no geometry in daily table |
-| IMD | Issue/validity semantics, port IDs, cyclone arrays, polygon CRS, API version/auth/IP behaviour |
+| IMD | Issue/validity semantics, port IDs, Coastal Bulletin Port Signal semantics, issuing office, cyclone arrays, polygon CRS, API version/auth/IP behaviour |
 | NGA WPI | Port identifiers, ambiguous duplicate names, coordinate CRS, data vintage and field completeness |
 | UKMTO | Official ownership/support first; then IDs, coordinates, report/validity times, update history and reuse |
 | NOAA Marine Cadastre AIS | MMSI stability, one-minute sampling gaps, geographic receiver coverage, vessel-type classification, UTC time, position outliers, missing vessel dimensions, U.S. EEZ scope |
