@@ -24,6 +24,8 @@ A source can be primary for weather and still not be primary evidence of a trans
 | 1 (India) | IMD Port Warning / Sea Area Bulletin / Cyclone Track and geometry | India-focused marine warnings and cyclone evidence | Official port-warning and marine bulletin categories, observed/forecast cyclone track and mapped warning areas are listed in the current API reference | Current v1 auth/IP behaviour and real response schema; verify warning validity and terms |
 | 1 | GDACS | Cross-modal disaster event discovery | Structured global cyclone/flood/earthquake event records | Local query; inspect event updates, geometry and alert semantics |
 | 2 | Copernicus EMS Mapping | Mapped flood/fire/disaster evidence | Published event activation and satellite-mapped affected areas | Test activation API, product availability/time lag and permitted product retention |
+| 2 (historical benchmark) | NOAA Marine Cadastre / AccessAIS | Historical vessel positions and vessel attributes | One-minute filtered AIS broadcast points and derived vessel tracks, with annual historical products; useful for vessel route-density and port-approach studies in U.S. coverage | Download a small area/time sample; confirm intended dataset terms because AccessAIS CC0 statement and InPort use constraint need reconciliation |
+| 2 (conditional) | Global Fishing Watch | Fishing activity and vessel identity | Global fishing-vessel activity, encounters and possible dark-vessel indicators | Not a general freight fleet feed; token and non-commercial-only terms. Defer unless fishing-specific risk case exists |
 | 2 | UKMTO | Maritime security incident reports | Official maritime security incident/warning role | Do not use legacy endpoint as supported API until UKMTO ownership, stability and reuse terms are confirmed |
 | 2 | NGA MSI/NAVAREA notices | Navigational hazards | Authoritative navigational-warning ecosystem | Identify appropriate region's supported machine-readable source and reception method |
 | Separate | SeaRoute | Calculate possible maritime route geometry | Reproducible network-based routes and passage alternatives | Compare local library outputs and network data vintage; not an event feed |
@@ -101,6 +103,7 @@ This is a *candidate integration order*, not a completed approval list. All sour
 |---|---|---|
 | UKMTO legacy API as a stable production connector | Postpone | Previously returned JSON in an earlier experiment, but no official public API support/stability/terms established yet |
 | GDELT as sole event source | Reject as sole primary source | Secondary news index, relevance/duplication/rate-limit risk; earlier project experiments saw 429 and noisy candidate records |
+| Global Fishing Watch as general commercial-vessel tracking | Reject for general freight tracking | Fishing-focused activity is not a representative container/bulk freight feed, and API use is non-commercial only |
 | Google News RSS as verified event truth | Reject for verification | Publisher headlines and RSS metadata cannot establish operational status |
 | OpenSky in a live operational product | Postpone | Written permission required for operational REST API use; commercial use requires a licence |
 | Both HERE and TomTom | Do not integrate both initially | Overlapping paid/commercial traffic products; compare one trial provider first |
