@@ -25,16 +25,17 @@ The script records a UTC timestamp for each request and performs one small GET r
 | P01 | GDACS | GET | Documented SEARCH endpoint, rolling seven-day window, EQ/TC/FL event types | GeoJSON | PENDING_LOCAL_TEST |
 | P02 | Open-Meteo Marine | GET | Chennai coordinates, one-day wave forecast | JSON | PENDING_LOCAL_TEST |
 | P03 | IMF PortWatch | GET | ArcGIS `FeatureServer/0/query`, max 3 records | ArcGIS JSON | PENDING_LOCAL_TEST |
-| P04 | IMD Port Warning | GET | `/api/v1/portwarning` | JSON | PENDING_LOCAL_TEST |
+| P04 | IMD Port Warning | GET | Current port warning records | JSON | PENDING_LOCAL_TEST |
 | P05 | IMD Sea Area Bulletin | GET | Current sea-area bulletin | JSON | PENDING_LOCAL_TEST |
 | P06 | IMD Coastal Bulletin | GET | Current coastal bulletin with port-signal field | JSON | PENDING_LOCAL_TEST |
 | P07 | NGA WPI | GET | ArcGIS query, max 3 port records | ArcGIS JSON with geometry | PENDING_LOCAL_TEST |
 | P08 | AviationWeather | GET | VOMM METAR in JSON | JSON | PENDING_LOCAL_TEST |
 | P09 | USGS | GET | Past-day summary feed | GeoJSON | ENDPOINT_TESTED + RESPONSE_PARSED via hosted retrieval; feed metadata status 200, count 225, generated 2026-12-23T12:14:59Z. Local PowerShell probe still pending. |
-| P10 | GloFAS | GET | Published flood-forecast product download API index | JSON | PENDING_LOCAL_TEST |
-| P11 | Google News RSS | GET | Small India-edition search feed | RSS XML | PENDING_LOCAL_TEST |
-| P12 | GDELT | GET | 7-day, five-article search | JSON | PENDING_LOCAL_TEST |
-| P13 | UKMTO legacy endpoint | GET | Project-brief historical URL | JSON expected, not guaranteed | PENDING_UNVERIFIED_ENDPOINT |
+| P10 | Copernicus EMS | GET | First three public mapping activations | JSON | PENDING_LOCAL_TEST |
+| P11 | GloFAS | GET | Published flood-forecast product download API index | API response; native format to inspect | PENDING_LOCAL_TEST |
+| P12 | Google News RSS | GET | Small India-edition search feed | RSS XML | PENDING_LOCAL_TEST |
+| P13 | GDELT | GET | 7-day, five-article search | JSON | PENDING_LOCAL_TEST |
+| P14 | UKMTO legacy endpoint | GET | Project-brief historical URL | JSON expected, not guaranteed | PENDING_UNVERIFIED_ENDPOINT |
 
 The complete URLs are stored in `experiments/source-probes/probe_public_sources.ps1`.
 
