@@ -31,9 +31,10 @@ The script records a UTC timestamp for each request and performs one small GET r
 | P07 | AviationWeather | GET | VOMM METAR in JSON | JSON | PENDING_LOCAL_TEST |
 | P08 | USGS | GET | Past-day summary feed | GeoJSON | **ENDPOINT_TESTED + RESPONSE_PARSED via hosted retrieval**; feed metadata status 200, count 225, generated 2026-12-23T12:14:59Z. Local PowerShell probe still pending. |
 | P09 | Copernicus EMS | GET | First three public mapping activations | JSON | PENDING_LOCAL_TEST |
-| P10 | Google News RSS | GET | Small India-edition search feed | RSS XML | PENDING_LOCAL_TEST |
-| P11 | GDELT | GET | 7-day, five-article search | JSON | PENDING_LOCAL_TEST |
-| P12 | UKMTO legacy endpoint | GET | Project-brief historical URL | JSON expected, not guaranteed | PENDING_UNVERIFIED_ENDPOINT |
+| P10 | GloFAS | GET | Published flood-forecast product download API index | JSON | PENDING_LOCAL_TEST |
+| P11 | Google News RSS | GET | Small India-edition search feed | RSS XML | PENDING_LOCAL_TEST |
+| P12 | GDELT | GET | 7-day, five-article search | JSON | PENDING_LOCAL_TEST |
+| P13 | UKMTO legacy endpoint | GET | Project-brief historical URL | JSON expected, not guaranteed | PENDING_UNVERIFIED_ENDPOINT |
 
 The complete URLs are stored in `experiments/source-probes/probe_public_sources.ps1`.
 
