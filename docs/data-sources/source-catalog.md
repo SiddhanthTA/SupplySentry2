@@ -122,10 +122,10 @@
 - **Maintainer:** HERE Technologies.
 - **Role:** traffic flow and traffic incidents for a requested geographic area.
 - **Documented access:** HERE Traffic API v7 REST endpoints. The documented incident service uses `GET https://data.traffic.hereapi.com/v7/incidents` with a required spatial `in` filter and location-reference options.
-- **Update/coverage:** provider documentation describes frequent updates (roughly minute-level flow and incident updates) and broad multi-country coverage; verify the exact target-country coverage before selection.
-- **Authentication/cost:** an API key/account is expected for developer requests. Exact free quota, paid rate and academic/commercial rights remain to be recorded from current account terms before use.
-- **Strength:** direct traffic incident and flow product; more appropriate for road operations than OSM.
-- **Limitation:** geographic coverage and incident classifications must be checked. A traffic jam score should not automatically be interpreted as a formal closure.
+- **Update/coverage:** official coverage table explicitly lists India Central, India North and India South for both flow and incidents. Provider documentation describes flow updates about every minute and incident updates about every two minutes. Verify the precise roads/road classes available in a sample area rather than assuming nationwide uniform density.
+- **Authentication/cost:** developer account and API key are required. The docs offer free account onboarding, but the current traffic-product request quota, paid price and academic/commercial data rights remain unconfirmed in this pass.
+- **Strength:** direct traffic incident and flow product with verified India regional coverage; more appropriate for road operations than OSM.
+- **Limitation:** traffic incidents are not necessarily official closure orders; incident categories/status and road geometry need response-level validation.
 - **Initial disposition:** compare against TomTom after pricing, coverage and response tests; no key has been created or used.
 - **Official links:** [HERE Traffic API](https://docs.here.com/traffic-api/), [incidents endpoint](https://docs.here.com/traffic-api/reference/traffic-api-v7-getincidents).
 
@@ -134,10 +134,11 @@
 - **Maintainer:** TomTom.
 - **Role:** real-time traffic incidents and flow.
 - **Documented access:** REST API; the current documentation recommends the newer Orbis Maps-based API for new integrations, so version selection must be fixed before implementation.
-- **Free tier:** current published freemium pricing lists 2,500 monthly Traffic Incidents requests and 20,000 monthly Traffic Flow segment requests. Requests are blocked after the free monthly allowance is exhausted. Verify current terms immediately before use.
-- **Authentication:** API key required.
-- **Strength:** a measurable trial quota makes controlled evaluation possible without starting a paid plan.
-- **Limitation:** a quota does not guarantee the required coverage or incident fields in our regions. API version migration matters.
+- **Geographic coverage:** current Traffic API market-coverage documentation explicitly lists India for both Traffic Incidents and Traffic Flow. The current Orbis v2 market-coverage page also lists India for both products.
+- **Free tier:** the current published freemium page lists 2,500 monthly Traffic Incidents API requests and 20,000 monthly Traffic Flow segment requests. The page also lists larger map-tile quotas separately. Treat each product's quota independently; requests are blocked after the free allowance is exhausted.
+- **Authentication:** API key required. Current docs recommend the Orbis Maps-based API for new integrations; use the Orbis v2 documentation and pricing alignment when evaluating a new implementation.
+- **Strength:** a measurable trial quota and explicit India incident/flow coverage make this a strong controlled evaluation candidate.
+- **Limitation:** coverage checkmarks do not prove equal road-level density or incident completeness; inspect response fields and sample target roads.
 - **Initial disposition:** high-priority commercial candidate to compare with HERE; no key or paid service has been started.
 - **Official links:** [TomTom developer portal](https://developer.tomtom.com/), [Traffic Incidents docs](https://docs.tomtom.com/traffic-api/documentation/tomtom-maps/v1/traffic-incidents/traffic-incidents-service), [pricing](https://docs.tomtom.com/pricing).
 
