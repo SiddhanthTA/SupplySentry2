@@ -286,6 +286,10 @@ $probes = @(
         Uri = "https://mapping.emergency.copernicus.eu/activations/api/activations/?limit=3"
     },
     @{
+        Name = "GloFAS - published product download API index"
+        Uri = "https://european-flood.emergency.copernicus.eu/api/fms/download/glofas/"
+    },
+    @{
         Name = "Google News RSS - supply-chain disruption search"
         Uri = "https://news.google.com/rss/search?q=%22port%20closure%22%20OR%20%22road%20closure%22%20OR%20%22airport%20closure%22&hl=en-IN&gl=IN&ceid=IN:en"
     },
