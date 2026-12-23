@@ -245,10 +245,13 @@ function Invoke-SourceProbe {
     }
 }
 
+$gdacsToDate = [DateTime]::UtcNow.Date.ToString("yyyy-MM-dd")
+$gdacsFromDate = [DateTime]::UtcNow.Date.AddDays(-7).ToString("yyyy-MM-dd")
+
 $probes = @(
     @{
-        Name = "GDACS recent events"
-        Uri = "https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP"
+        Name = "GDACS events - previous seven UTC days"
+        Uri = "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=EQ%3BTC%3BFL&fromdate=$gdacsFromDate&todate=$gdacsToDate&alertlevel=red%3Borange%3Bgreen"
     },
     @{
         Name = "Open-Meteo Marine - Chennai"
