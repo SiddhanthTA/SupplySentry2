@@ -1,0 +1,339 @@
+# Source Catalog — Initial Research Pass
+
+**Checked:** 2026-12-23  
+**Branch:** `phase-2/source-feasibility`  
+**Important:** `DOCUMENTATION_VERIFIED` does not mean an endpoint has been tested. All endpoint probes in this report remain pending local PowerShell execution unless a later dated test entry says otherwise.
+
+## 1. How to read this catalog
+
+- **Event/disruption feed:** describes a reported hazard, incident or restriction.
+- **Weather/environment:** measurements or forecasts. These are not closures.
+- **Network/reference data:** describes where infrastructure is, not whether it is operating.
+- **Transport activity:** an indicator of movement or activity. It is not a shipment manifest.
+- **Historical benchmark:** supports retrospective experiments, not live monitoring.
+- **News:** secondary discovery and corroboration only.
+- **Route engine:** calculates a route on a network; it is not an operational event feed.
+
+## 2. Maritime
+
+### GDACS — Global Disaster Alert and Coordination System
+
+- **Maintainer:** European Commission Joint Research Centre with participating international organisations.
+- **Role:** global disaster discovery for tropical cyclones, floods and earthquakes.
+- **Documented access:** public API and Swagger documentation. The API supports event search and GeoJSON-style event retrieval; the documented search API is paginated and returns up to 100 records per response.
+- **Probe candidate:** `https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP`
+- **Expected structure:** GeoJSON/event feed. Inspect returned event identifier, event type, alert level, event dates, coordinates/geometry, source metadata and update fields.
+- **History/update:** recent-event feed plus search over historical event windows; pagination is required for larger searches.
+- **Cost/auth:** basic public documentation and public feed are available; confirm actual anonymous access, current rate policy and reuse conditions during the endpoint/terms review.
+- **Strength:** global, structured, geospatial disaster alerts.
+- **Limitation:** a cyclone/flood alert near a port or road does not establish a port closure, road closure or shipment impact.
+- **Initial disposition:** high-priority cross-modal event-discovery candidate; endpoint and payload tests pending.
+- **Official links:** [GDACS](https://www.gdacs.org/), [API Swagger](https://www.gdacs.org/gdacsapi/swagger/index.html).
+
+### Open-Meteo Marine API
+
+- **Maintainer:** Open-Meteo.
+- **Role:** marine environmental forecasts and historical marine reanalysis.
+- **Documented access:** HTTP GET, JSON response, no API key for the free non-commercial service.
+- **Probe candidate:** `https://marine-api.open-meteo.com/v1/marine?latitude=13.0827&longitude=80.2707&hourly=wave_height,wave_direction,wave_period&forecast_days=1`
+- **Expected fields:** returned grid latitude/longitude, timezone, hourly time, wave height/direction/period and whichever supported variables are requested.
+- **History/update:** marine forecast horizon depends on the model; the documented API supports up to 16 forecast days. ERA5-Ocean historical reanalysis is global and extends to 1940, with a multi-day availability delay; it is not an observed real-time sensor feed.
+- **Cost/licence:** free API access is for non-commercial use within published request limits; the data licence is CC BY 4.0 with attribution. Commercial service usage needs the appropriate Open-Meteo plan/permission. Check current pricing and terms before any commercial use.
+- **Strength:** easy structured ocean-condition observations/forecasts over many sea areas.
+- **Limitation:** forecasts and reanalysis do not say whether a port, vessel or shipping lane is closed. Grid resolution and coastal interpolation must be checked around each route point.
+- **Initial disposition:** high-priority marine weather candidate; endpoint and returned-coordinate tests pending.
+- **Official links:** [Marine API docs](https://open-meteo.com/en/docs/marine-weather-api), [pricing](https://open-meteo.com/en/pricing), [licence](https://open-meteo.com/en/terms).
+
+### IMF PortWatch
+
+- **Maintainer:** International Monetary Fund PortWatch; underlying maritime activity indicators are derived from AIS-based vessel observations and modelling.
+- **Role:** port activity and maritime trade-flow indicators.
+- **Documented access:** public PortWatch platform and an ArcGIS REST FeatureServer table for daily port data. The layer metadata was retrievable during documentation review; actual data-query testing is still pending.
+- **Probe candidate:** `https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Ports_Data/FeatureServer/0/query?where=1%3D1&outFields=*&returnGeometry=false&resultRecordCount=3&f=json`
+- **Observed metadata fields:** `date`, `year`, `month`, `day`, `portid`, `portname`, `country`, `ISO3`; vessel-call fields include container, dry bulk, general cargo, RoRo, tanker, cargo and total port calls; the table also has import/export indicator fields.
+- **Important geometry finding:** the inspected `Daily_Ports_Data` layer is an ArcGIS **Table**, not a spatial layer. It does not itself provide per-record port geometry. Join its `portid` carefully to a port reference dataset such as NGA WPI if the identifiers are compatible.
+- **History/update:** the portal describes daily indicators and historical coverage from 2019. Confirm data completeness, latest date and update cadence from actual queried records.
+- **Cost/auth/licence:** the REST metadata is publicly readable in the documentation review. Confirm the dataset's own attribution, reuse and redistribution terms before bulk storage or republication.
+- **Strength:** one of the few candidates offering daily port-level activity indicators rather than only weather or news.
+- **Limitation:** AIS-based activity estimates are not cargo manifests, shipment identities, commodity details or proof that a specific shipment is delayed. AIS reception gaps and model estimation can affect values.
+- **Initial disposition:** high-priority maritime activity candidate; query, field completeness and temporal-lag tests pending.
+- **Official links:** [PortWatch](https://portwatch.imf.org/), [ArcGIS layer metadata](https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Ports_Data/FeatureServer/0?f=pjson), [IMF methodology](https://www.imf.org/en/Publications/WP/Issues/2024/03/15/PortWatch-Using-AIS-Data-to-Monitor-Maritime-Trade-Activity-545925).
+
+### NGA Maritime Safety Information (MSI)
+
+- **Maintainer:** US National Geospatial-Intelligence Agency (NGA), Maritime Safety Office.
+- **Role:** navigational warnings and maritime safety publications; NGA coordinates NAVAREA IV and XII.
+- **Documented access:** public MSI portal and navigational publications are discoverable. The official overview describes web publications and PDF products. A stable public machine-readable global warning API was not established in this initial review.
+- **Probe status:** no NGA MSI warning-feed URL is placed in the public probe script until a supported machine-readable endpoint and usage terms are verified.
+- **Strength:** authoritative navigation-safety information for the relevant NAVAREA regions.
+- **Limitations:** warning availability and format vary by regional coordinator. The IHO warns that not all NAVAREA coordinators publish warnings on websites and web pages should not replace approved navigation-warning reception. Do not treat an ordinary PDF/web page as a continuously updated operational API.
+- **Initial disposition:** investigate region-specific machine-readable access; do not yet make a central Agent 1 dependency.
+- **Official links:** [NGA maritime safety products](https://www.nga.mil/resources/Maritime_Safety_Products_and_Services.html), [IHO navigational warnings on the web](https://iho.int/en/navigation-warnings-on-the-web).
+
+### NGA World Port Index (WPI)
+
+- **Maintainer:** NGA Maritime Safety Office.
+- **Role:** static global port-location and port-attribute reference.
+- **Documented access:** official ArcGIS FeatureServer; JSON query support is documented and the service says it contains locations and attributes of ports worldwide. The search-visible service metadata reports a maximum record count of 3,000.
+- **Probe candidate:** `https://vcps.nga.mil/nauticalpubs-feature/rest/services/WPI/World_Port_Index_Viewer/FeatureServer/0/query?where=1%3D1&outFields=*&returnGeometry=true&resultRecordCount=3&f=pjson`
+- **Expected data:** port identifiers/names, region/country attributes and point geometry. Confirm actual field names, coordinate reference system, update date and any download conditions in the response.
+- **Cost/auth/licence:** service is publicly queryable in its published ArcGIS metadata; redistribution/licensing still requires review.
+- **Strength:** useful static reference for geolocating ports and joining port-level observations.
+- **Limitation:** not a live port-activity feed and does not say whether a port is open or congested.
+- **Initial disposition:** high-priority reference-data candidate; endpoint and identifier-join test pending.
+- **Official link:** [NGA WPI FeatureServer](https://vcps.nga.mil/nauticalpubs-feature/rest/services/WPI/World_Port_Index_Viewer/FeatureServer).
+
+### UKMTO
+
+- **Maintainer:** United Kingdom Maritime Trade Operations.
+- **Role:** maritime security incident reporting and warnings/advisories in its Voluntary Reporting Area.
+- **Documented access:** official web incident-reporting and warning/advisory pages were found. No supported public API specification was identified during this initial review.
+- **Unverified candidate from the project brief:** `https://sccd.royalnavy.mod.uk/api/ukmto/all`. This is included in the local probe only because the project previously observed JSON from it. A previous HTTP response does not establish official support or production stability.
+- **Expected data to inspect:** source ID, incident/warning title, report/issue time, coordinates/location, warning type, validity, narrative, source URL and update/delete behaviour.
+- **Initial disposition:** `CANDIDATE_ONLY` for the legacy endpoint until its ownership, stability, terms and live response are independently verified.
+- **Official links:** [UKMTO](https://www.ukmto.org/), [about UKMTO](https://www.ukmto.org/about-ukmto), [incident reporting](https://www.ukmto.org/reporting/incident-report).
+
+### SeaRoute — route calculation, not an event source
+
+- **Maintainer:** Eurostat open-source project.
+- **Role:** calculate shortest maritime paths over a predefined shipping network and return route geometry.
+- **Documented approach:** Dijkstra's shortest-path algorithm over a network built from a global maritime transport network, enriched in places with AIS-derived lines. The library supports avoiding or using a number of configured passages, including Suez and Panama.
+- **Strength:** a useful reproducible baseline for route geometry and alternative-route experiments.
+- **Limitations:** static network routing is not live vessel routing, weather routing, capacity estimation, port call prediction or proof that a lane is navigable at a given time. Its underlying network vintage and route realism must be disclosed.
+- **Initial disposition:** evaluate separately as a route-calculation component; not a Monitoring Agent data source.
+- **Official link:** [Eurostat SeaRoute documentation](https://eurostat.github.io/searoute/).
+
+## 3. Road transport
+
+### OpenStreetMap (OSM) and Overpass
+
+- **Maintainer:** OpenStreetMap community; Overpass API is a read-only query service in the OSM ecosystem.
+- **Role:** road and transport network reference: road geometry, classes, intersections, access attributes and mapped restrictions.
+- **Documented access:** Overpass QL queries via public instances; regional extracts are available through providers such as Geofabrik.
+- **Probe:** the initial round does not include a broad Overpass download. Use a small bbox query only after the public service's current load and policy are checked.
+- **Update/licence:** OSM is continuously updated and minutely diffs exist for replication. Data is under ODbL; attribution is required and share-alike obligations can apply to a produced database. Public Overpass instances are shared and have usage limits; the main FOSSGIS instance documents limits of 10,000 queries/day, 1 GB/day and total processing time caps, while advising regular application users to operate at far lower volumes.
+- **Strength:** global open road-network base.
+- **Limitation:** OSM is not a real-time traffic, road-closure or incident feed. Mapped access tags can be incomplete or stale.
+- **Initial disposition:** high-priority road-network reference; use extracts/self-hosting for repeatable larger research workloads.
+- **Official links:** [OSM](https://www.openstreetmap.org/), [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API), [usage policies](https://operations.osmfoundation.org/policies/api/), [ODbL](https://www.openstreetmap.org/copyright).
+
+### HERE Traffic API
+
+- **Maintainer:** HERE Technologies.
+- **Role:** traffic flow and traffic incidents for a requested geographic area.
+- **Documented access:** HERE Traffic API v7 REST endpoints. The documented incident service uses `GET https://data.traffic.hereapi.com/v7/incidents` with a required spatial `in` filter and location-reference options.
+- **Update/coverage:** provider documentation describes frequent updates (roughly minute-level flow and incident updates) and broad multi-country coverage; verify the exact target-country coverage before selection.
+- **Authentication/cost:** an API key/account is expected for developer requests. Exact free quota, paid rate and academic/commercial rights remain to be recorded from current account terms before use.
+- **Strength:** direct traffic incident and flow product; more appropriate for road operations than OSM.
+- **Limitation:** geographic coverage and incident classifications must be checked. A traffic jam score should not automatically be interpreted as a formal closure.
+- **Initial disposition:** compare against TomTom after pricing, coverage and response tests; no key has been created or used.
+- **Official links:** [HERE Traffic API](https://docs.here.com/traffic-api/), [incidents endpoint](https://docs.here.com/traffic-api/reference/traffic-api-v7-getincidents).
+
+### TomTom Traffic API
+
+- **Maintainer:** TomTom.
+- **Role:** real-time traffic incidents and flow.
+- **Documented access:** REST API; the current documentation recommends the newer Orbis Maps-based API for new integrations, so version selection must be fixed before implementation.
+- **Free tier:** current published freemium pricing lists 2,500 monthly Traffic Incidents requests and 20,000 monthly Traffic Flow segment requests. Requests are blocked after the free monthly allowance is exhausted. Verify current terms immediately before use.
+- **Authentication:** API key required.
+- **Strength:** a measurable trial quota makes controlled evaluation possible without starting a paid plan.
+- **Limitation:** a quota does not guarantee the required coverage or incident fields in our regions. API version migration matters.
+- **Initial disposition:** high-priority commercial candidate to compare with HERE; no key or paid service has been started.
+- **Official links:** [TomTom developer portal](https://developer.tomtom.com/), [Traffic Incidents docs](https://docs.tomtom.com/traffic-api/documentation/tomtom-maps/v1/traffic-incidents/traffic-incidents-service), [pricing](https://docs.tomtom.com/pricing).
+
+### India-specific road information — IMD/NHAI and government statistics
+
+- **Maintainers:** India Meteorological Department (IMD) and relevant Indian road authorities.
+- **Role:** IMD's official API catalogue lists an NHAI category with “Highway Nowcast Warning” and “Highway Warning - 5 Days”. IMD also provides district weather warnings and rainfall information.
+- **Documented access:** catalogue entries are visible, but this initial review did not establish a complete highway API URL, sample schema, geographic geometry or a confirmed closure feed. Treat those details as unresolved.
+- **Additional historical data:** Ministry of Road Transport and Highways (MoRTH) / data.gov.in accident datasets provide historical aggregated accident information, not a live road-closure feed.
+- **Limitation:** weather warnings, accident statistics and confirmed road closures are different event types. Do not label an IMD highway weather warning as a verified road closure.
+- **Initial disposition:** investigate IMD highway API details and any NHAI operational feeds; do not claim live closure coverage yet.
+- **Official links:** [IMD API reference](https://api.imd.gov.in/public/api_reference.html), [data.gov.in](https://www.data.gov.in/).
+
+### UK National Highways — country-specific structured road events
+
+- **Maintainer:** National Highways (England).
+- **Role:** roadworks, lane/road closures, restrictions, incidents and traffic-management information on the English strategic road network.
+- **Documented access:** developer portal services require registration and an API subscription key. A newer closures service documents planned and unplanned closure events; the older v1 service is planned-closure focused and should not be chosen for new development without verifying retirement/current status.
+- **Strength:** a concrete example of a structured official road-disruption feed.
+- **Limitations:** country-specific and not an India/global feed. Current key quota and precise service terms need verification.
+- **Initial disposition:** useful optional source for a country-specific road case study, not a global source.
+- **Official link:** [National Highways developer portal](https://developer.data.nationalhighways.co.uk/).
+
+## 4. Air transport
+
+### AviationWeather.gov
+
+- **Maintainer:** US National Weather Service / aviation weather service.
+- **Role:** aviation weather observations, forecasts and warning products.
+- **Documented access:** public machine-to-machine REST API under `/api/site`; METAR, TAF and SIGMET coverage is worldwide. Products include JSON, GeoJSON, XML, CSV and raw text depending on endpoint.
+- **Probe candidate:** `https://aviationweather.gov/api/site/metar?ids=VOMM&format=json`
+- **History/update:** query access to up to the previous 30 days; cache files for current METAR/TAF/SIGMET data are updated once per minute. The actual products update at their own issue cycles (for example, METARs often hourly); cache refresh is not the same as a new observation.
+- **Limits:** 100 requests/minute and most endpoints return up to 400 entries. The service asks clients to use a custom User-Agent and to use cache files for broad queries.
+- **Strength:** authoritative, global aviation weather. METAR/TAF/SIGMET can reveal weather constraints.
+- **Limitation:** weather products do not establish that a particular cargo flight was cancelled, rerouted or delayed.
+- **Initial disposition:** high-priority air-weather candidate; endpoint test pending.
+- **Official links:** [API docs](https://aviationweather.gov/data/api/), [OpenAPI schema](https://aviationweather.gov/data/api/).
+
+### FAA NOTAM Distribution Service
+
+- **Maintainer:** US Federal Aviation Administration.
+- **Role:** Notices to Air Missions affecting components of or hazards in the US National Airspace System.
+- **Documented access:** FNS-NDS web service distributes digital (AIXM) and non-digital NOTAM messages. The FAA Agreement Portal says users must register before signing up for the dataset.
+- **Strength:** official operational restrictions and hazards.
+- **Limitations:** US NAS scope; machine-to-machine access is not an anonymous public query. AIXM parsing is more involved than simple JSON.
+- **Initial disposition:** high-value but access-gated US candidate; registration and terms review required before any authenticated test.
+- **Official link:** [FAA NOTAM Web Service agreement portal](https://aa.data.faa.gov/data/service.jsf?uuid=56910255-54c7-49d9-8577-cf93291bf698).
+
+### EUROCONTROL European AIS Database (EAD)
+
+- **Maintainer:** EUROCONTROL.
+- **Role:** worldwide international NOTAM messages and aeronautical reference information; ECAC area AIP, airspace and route data.
+- **Documented access:** EAD Basic is a limited public-information viewer and is explicitly not for operational use. EAD Pro / MyEAD supports professional users and system-to-system XML/API access under a data-user agreement; service or royalty charges may apply depending on use.
+- **Strength:** potentially valuable international NOTAM and static airspace reference coverage.
+- **Limitations:** not a freely queryable anonymous API. Technical onboarding and commercial/licence terms are required. EAD Basic should not be treated as a live operational feed.
+- **Initial disposition:** investigate terms and eligibility only if airspace restriction data becomes a priority.
+- **Official links:** [EAD](https://www.eurocontrol.int/service/european-ais-database), [MyEAD](https://www.ead.eurocontrol.int/cms-eadbasic/opencms/en/ead-solutions/my-ead/), [EAD Basic limitations](https://www.ead.eurocontrol.int/cms-eadbasic/opencms/en/ead-solutions/ead-basic/).
+
+### OpenSky Network
+
+- **Maintainer:** OpenSky Network research community.
+- **Role:** aircraft state vectors/positions and historical air-traffic observations.
+- **Documented access:** REST API and research datasets. API access now recommends OAuth2 client credentials; account permissions and quotas depend on the account. Research and commercial-use conditions differ.
+- **Useful fields:** ICAO24 identifier, callsign when present, position, altitude, velocity, heading, vertical rate and observation time.
+- **Limitations:** no cargo identity, shipment manifest, scheduled service, confirmed delay, cancellation reason or full flight schedule. Coverage is stronger in Europe and the US than many other regions. Commercial use requires permission/licence.
+- **Initial disposition:** secondary transport-activity candidate, not primary disruption evidence. Defer authenticated tests until a defined research case needs it.
+- **Official links:** [OpenSky](https://opensky-network.org/), [API documentation](https://openskynetwork.github.io/opensky-api/).
+
+## 5. Cross-modal hazards and secondary information
+
+### USGS Earthquake Feeds
+
+- **Maintainer:** United States Geological Survey.
+- **Role:** global earthquake event discovery.
+- **Documented access:** public GeoJSON feed, no API key shown for summary feeds.
+- **Probe candidate:** `https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson`
+- **Fields:** feature ID, magnitude, place, event time, update time, alert/status, tsunami indicator, source/network identifiers and Point geometry (longitude, latitude, depth).
+- **Update:** past-hour/day/7-day/30-day summary feeds update every minute.
+- **Limitation:** earthquake location/magnitude does not itself show infrastructure damage or transport closures.
+- **Initial disposition:** high-priority cross-modal event discovery and evaluation source.
+- **Official link:** [GeoJSON feed specification](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php).
+
+### NASA FIRMS
+
+- **Maintainer:** NASA LANCE / Earthdata.
+- **Role:** satellite fire and thermal-anomaly detections from MODIS/VIIRS and related sensors.
+- **Documented access:** area API requires a free MAP_KEY; request one by email. Limit is 5,000 transactions per 10-minute interval; multi-day requests can consume more than one transaction.
+- **Timeliness:** Near Real-Time data can be available within 60 minutes of satellite overpass; Ultra Real-Time availability under 60 seconds is described for much of the US/Canada. Global product latency varies by sensor/product.
+- **Limitations:** a hotspot is a satellite detection, not proof of a warehouse/road/port fire. Detection confidence, satellite pass time, cloud cover, product type and coordinates must be examined. Key is needed.
+- **Initial disposition:** strong optional hazard source for industrial/transport asset exposure; defer key creation until it passes the value test.
+- **Official links:** [FIRMS API docs](https://firms.modaps.eosdis.nasa.gov/api/), [MAP_KEY request and limit](https://firms.modaps.eosdis.nasa.gov/api/map_key).
+
+### NOAA HURDAT2 and Storm Events Database
+
+- **Maintainer:** NOAA National Hurricane Center and National Centers for Environmental Information.
+- **Role:** historical cyclone tracks and historical US severe-weather/storm events.
+- **HURDAT2 coverage:** Atlantic records from 1851 and Northeast/North Central Pacific records from 1949, currently through 2025 in the reviewed archive. Track entries are at six-hour intervals and include position, maximum sustained wind and central pressure; format is text/CSV-like.
+- **Storm Events coverage:** US and adjacent waters, from 1950 onward, updated monthly with a possible delay of up to 120 days. Annual CSV bulk files are available.
+- **Strength:** reproducible historical hazard cases and test labels.
+- **Limitations:** historical data only; US coverage for Storm Events; location precision and event descriptions vary by record.
+- **Initial disposition:** high-priority historical benchmark set, not a real-time monitoring source.
+- **Official links:** [NHC data](https://www.nhc.noaa.gov/data/), [Storm Events bulk CSV directory](https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/), [Storm Events metadata](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ncdc:C00510).
+
+### EM-DAT
+
+- **Maintainer:** Centre for Research on the Epidemiology of Disasters (CRED), Université catholique de Louvain.
+- **Role:** global disaster-impact records at event/country level.
+- **Documented access:** public data portal; non-commercial access is free after registration, commercial access requires an annual paid subscription. Public data updates weekly. Archive datasets are available through Dataverse under CC BY-NC-ND 4.0.
+- **Strength:** benchmark for event and impact labels across countries and disaster types.
+- **Limitations:** not a live feed and generally not precise enough to establish exact route/asset exposure. Licence prohibits unrestricted redistribution/derivative republishing; prefer archived records for reproducible research with proper citation.
+- **Initial disposition:** research-only evaluation candidate after access/terms review; do not ingest bulk records into public repository.
+- **Official links:** [Data access and licensing](https://doc.emdat.be/docs/data-accessibility/), [EM-DAT](https://www.emdat.be/).
+
+### GDELT DOC 2.0
+
+- **Maintainer:** The GDELT Project.
+- **Role:** broad news discovery over monitored online reporting.
+- **Documented access:** DOC 2.0 API supports query, ArticleList and timeline modes, JSON/CSV/RSS outputs depending on mode, and relative time windows. A simple query can return article titles/URLs/source metadata.
+- **Probe candidate:** a small 7-day, five-record ArticleList query is included in the PowerShell probe.
+- **Strength:** wide discovery and cross-publisher clustering.
+- **Limitations:** news coverage is not an authoritative operational event feed. Search relevance, publisher duplication, stale articles, missing coordinates and rate limiting must be evaluated. Earlier project experiments encountered 429 responses and relevance/duplicate issues; that history argues against depending on GDELT as the only feed.
+- **Initial disposition:** secondary discovery source only; keep the probe small.
+- **Official link:** [GDELT DOC 2.0 announcement and API guide](https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/).
+
+### Google News RSS
+
+- **Maintainer:** Google News.
+- **Role:** secondary discovery of publisher articles via RSS search feeds.
+- **Access:** RSS search URL pattern is widely used, but Google does not publish a formal supported News RSS API specification in the reviewed developer documentation.
+- **Probe candidate:** one small English/India-edition feed is included in the PowerShell probe.
+- **Expected format:** RSS 2.0/XML entries, typically title, link, publication date and publisher/source metadata. Test actual output and redirect behaviour.
+- **Limitations:** not a stable documented API contract; returned items can be duplicate, syndicated, irrelevant or paywalled. A headline is not verification. Store publisher/title/link/date and minimal snippets only; do not archive entire articles without rights.
+- **Initial disposition:** useful secondary discovery if endpoint remains accessible and terms/usage remain acceptable; not primary confirmation.
+
+## 6. Research and evaluation datasets
+
+### Eurostat maritime transport statistics
+
+- **Role:** port-level historical cargo weight, vessel counts/gross tonnage, passenger movements, container units/TEU.
+- **Frequency/lag:** quarterly and annual; quarterly releases can be up to 10 months after quarter end, annual up to 16 months after year end.
+- **Use:** historical port throughput/activity benchmark, primarily European coverage.
+- **Limitation:** not a live feed and not shipment-specific.
+- **Official link:** [Eurostat maritime transport](https://ec.europa.eu/eurostat/web/transport/information-data/maritime-transport).
+
+### UN Comtrade
+
+- **Role:** bilateral trade statistics by reporter, partner, commodity (HS classification), period and trade flow.
+- **Access:** a public no-key preview is limited to 500 rows. Free registered accounts can obtain a key; the official subscription page lists 500 API calls/day at one call/second and up to 100,000 rows per call for the free tier. Premium unlocks bulk and larger query capacity.
+- **Use:** commodity/country trade exposure context and scenario calibration at aggregated levels.
+- **Limitations:** not shipment tracking, supplier identity, inventory or route-level flow; reporting lag and classification changes apply.
+- **Official links:** [API docs](https://comtrade.un.org/en/api-docs), [subscription limits](https://comtrade.un.org/en/subscriptions).
+
+### World Bank Logistics Performance Index (LPI)
+
+- **Role:** national-level benchmark of customs, logistics infrastructure, shipment arrangement, service quality, tracking and timeliness perceptions.
+- **Format:** downloadable CSV/Excel from World Bank DataBank.
+- **Use:** background priors for country-level scenario context.
+- **Limitations:** national aggregate and periodic survey index, not route-specific or live; it must not be used as an individual shipment delay predictor.
+- **Official links:** [DataBank](https://databank.worldbank.org/id/1aecc4e9), [data catalog](https://datacatalog.worldbank.org/infrastructure-data/search/dataset/0038649/logistics-performance-index).
+
+## 7. Initial role-based shortlist (not final approval)
+
+| Need | First candidates | Important caveat |
+|---|---|---|
+| Cross-modal official hazard discovery | GDACS, USGS; NASA FIRMS after key/terms | Hazard near asset ≠ confirmed asset/route impact |
+| Maritime forecast/environment | Open-Meteo Marine; IMD marine products for India | Forecast/briefing ≠ navigation closure |
+| Maritime port activity | IMF PortWatch | Estimated AIS-derived activity, not shipment manifests |
+| Port reference geometry | NGA World Port Index | Static; check identifier compatibility with PortWatch |
+| Maritime security/navigation warning | UKMTO and region-specific NGA/NAVAREA sources | Programmatic access not yet proven |
+| Road network | OpenStreetMap | Network only, not live closure/traffic |
+| Road incidents/flow | Compare TomTom vs HERE; UK National Highways for a regional example | Key, quota, region and licence checks |
+| India road-weather context | IMD NHAI highway-warning category | API details and closure semantics unresolved |
+| Air weather | AviationWeather.gov | Weather hazard, not flight cancellation evidence |
+| Airspace restrictions | FAA NOTAM (US) and EUROCONTROL EAD (contractual) | Registration/agreement and geographic scope |
+| Aircraft movement | OpenSky Network | No cargo identity or operational delay reasons |
+| News discovery | Google News RSS, GDELT | Secondary, duplication/relevance; not ground truth |
+| Historical benchmarks | NOAA HURDAT2/Storm Events, EM-DAT, CPPI, Eurostat, UN Comtrade | Each has distinct scope, lag, licence and granularity |
+
+## 8. Open questions before integration
+
+1. Do the public GDACS, PortWatch, WPI, IMD and AviationWeather sample queries return valid and sufficiently current payloads from the user's Windows network?
+2. Does IMD's newer `api.imd.gov.in/api/v1` access require IP whitelisting, authentication, or a registration process, given that its older API guide explicitly required a whitelisted public IP?
+3. Which IMD NHAI highway-warning endpoint URL and sample schema are currently supported?
+4. Can the UKMTO legacy endpoint be shown to be officially supported, stable and legally reusable?
+5. Are PortWatch daily rows sufficiently complete and recent for the ports in our network, and can their `portid` values be joined to NGA WPI?
+6. Which single road traffic provider (if any) provides sufficient target-region coverage within an acceptable free quota and licence?
+7. What access agreement, pricing and use rights would be required for FAA, EUROCONTROL or OpenSky data in an academic prototype?
+8. Can we construct reproducible historical event cases with enough source detail to create defensible event/verification labels?
+
+## 9. Source classification caution
+
+The candidate sources in this catalogue do not all report the same thing. Do not fuse them into one generic “disruption event” without retaining source type and semantics. In particular:
+- METAR/TAF/wave/cyclone forecasts are weather/environment data.
+- GDACS/USGS/FIRMS are hazard detections or alerts.
+- NOTAM/NAVAREA/road closure bulletins may represent formal operational restrictions, subject to exact source semantics and validity.
+- PortWatch and OpenSky are transport-activity indicators.
+- OSM and WPI are network/reference data.
+- RSS/GDELT are secondary reports.
+- Synthetic supplier/shipment/inventory records are test fixtures, never real-world observations.
