@@ -402,3 +402,31 @@ The candidate sources in this catalogue do not all report the same thing. Do not
 ## 10. Additional-source conclusion
 
 CEMS and GloFAS improve the cross-modal hazard/geospatial layer. OSRM and GraphHopper improve road-route calculation. None should be mistaken for a live transport closure source. Each candidate remains subject to endpoint/format tests and source-specific terms review.
+
+
+## 11. Additional maritime vessel-activity datasets
+
+### NOAA Marine Cadastre / AccessAIS — Nationwide AIS vessel data
+
+- **Maintainers:** NOAA Office for Coastal Management and Bureau of Ocean Energy Management, using U.S. Coast Guard Nationwide AIS receiver data.
+- **Role:** historical vessel-position and vessel-characteristic observations for maritime traffic analysis.
+- **Coverage/history:** U.S. coastal waters, territorial/EEZ and associated ocean-planning coverage. Annual historical vessel-traffic data are listed from 2009 through 2026; the reviewed 2026 InPort metadata has a current time extent of 2026-01-01 to 2026-09-30. Do not call this a global AIS feed.
+- **Formats/access:** AccessAIS offers area/time-filtered downloads in CSV and GeoParquet. Bulk annual products are available through Marine Cadastre; additional vessel track GeoParquet products are described for 2024–2026. Broader catalog pages also list GeoPackage, GeoTIFF and Esri services for vessel-traffic products.
+- **Fields:** MMSI, base date/time, longitude, latitude, SOG, COG, heading, vessel name, IMO, call sign, vessel type, navigation status, vessel length/width/draft, cargo classification and transceiver, according to the 2026 metadata.
+- **Sampling:** original records are filtered to one-minute intervals. AccessAIS says new records are added quarterly. The 2026 metadata indicates a Jan–Sep 2026 extent at the time reviewed.
+- **Strength:** useful actual vessel broadcast positions for route-density, port-approach and historical vessel-movement studies. This is a stronger historical activity benchmark than aggregate port calls alone.
+- **Limitations:** geographic scope is U.S.-centred, not global. AIS receiver coverage and vessel equipment/behavior cause gaps. Vessel classification does not identify actual shipment cargo contents or supplier. USCG says nationwide AIS feeds are not generally available to the public as an unrestricted real-time feed; some historical data are publicly available through Marine Cadastre.
+- **Licence/terms caution:** AccessAIS currently describes content as CC0 1.0, while the 2026 InPort metadata includes “For coastal and ocean planning” as a use constraint. Resolve the applicable product/distribution terms before redistribution or broader commercial use.
+- **Initial disposition:** high-value historical maritime activity benchmark for U.S. coastal scenarios; not a live/global Monitoring Agent dependency. Use a small geographic/time window first.
+- **Official links:** [AccessAIS](https://coast.noaa.gov/accessais/), [Vessel Traffic data](https://coast.noaa.gov/digitalcoast/data/vesseltraffic.html), [2026 InPort metadata](https://www.fisheries.noaa.gov/inport/item/80362), [NOAA OCM data repository](https://github.com/NOAA-OCM/ocm-marinecadastre-ais-vessel-traffic).
+
+### Global Fishing Watch — fishing-vessel activity only
+
+- **Maintainer:** Global Fishing Watch.
+- **Role:** API and datasets for apparent fishing activity, vessel identity, encounters/transshipment indicators and potential dark-vessel activity.
+- **Access:** requires account registration, API token and agreement to usage terms. The API documentation states that its APIs are available only for non-commercial purposes.
+- **Strength:** global ocean activity context and research on fishing vessels, encounters and potential AIS-dark activity.
+- **Limitations:** fishing-focused activity is not a representative feed of container ships, bulk carriers or the overall commercial freight fleet. Some underlying information combines AIS with government vessel-monitoring data available through partnerships. It does not replace general commercial-vessel AIS tracking.
+- **Initial disposition:** do not integrate as a general maritime freight activity source. Revisit only if a clearly scoped fishing-vessel or illegal-fishing risk use case emerges and non-commercial terms fit.
+- **Official links:** [Global Fishing Watch API documentation](https://api-doc.globalfishingwatch.org/), [API overview and access requirements](https://globalfishingwatch.org/our-apis/).
+
