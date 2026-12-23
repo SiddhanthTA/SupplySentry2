@@ -49,6 +49,9 @@
 | OSRM | Road route calculation | Medium/High | High (open-source project) | High | Local/self-hosted test pending | High route geometry | Based on OSM extract snapshot, not real-time | Software open source; OSM ODbL data requirements | Compare |
 | GraphHopper | Road route calculation and profile-aware alternatives | Medium/High | High (open-source project/vendor) | High | Local test pending | High route geometry | Depends on OSM snapshot/profile; hosted traffic services are separate | Self-hosted engine Apache 2.0; OSM ODbL; hosted API terms separate | Compare |
 
+| NOAA Marine Cadastre / AccessAIS | Historical AIS vessel positions and attributes | High for U.S. maritime research | High | High (data portal, bulk files and metadata) | Download sample pending | High point positions; approx. one-minute filtered broadcasts | Historical from 2009; 2026 metadata through Sep; quarterly additions | AccessAIS describes CC0, but InPort metadata has coastal/ocean-planning use constraint; reconcile | Prioritise historical U.S. maritime benchmark |
+| Global Fishing Watch | Fishing-vessel activity and identity | Low/Medium for freight scope | High | High | Not tested; token/account required | High vessel tracks / activity layers | Historical/current product-specific | Non-commercial API only; token and terms acceptance | Defer unless fishing risk use case |
+
 ## Readiness status
 
 The formal lifecycle is:
