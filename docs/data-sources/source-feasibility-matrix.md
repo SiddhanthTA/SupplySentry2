@@ -12,7 +12,6 @@
 - **Pending:** a required validation has not been performed.
 
 ## Candidate matrix
-
 | Source | Main data role | Relevance | Provider authority | API / documentation | Endpoint result | Geographic precision | Timeliness / history | Access / cost status | Initial decision |
 |---|---|---:|---:|---:|---|---:|---|---|---|
 | GDACS | Global disaster events | High | High | High | Pending local probe | High (event geometry varies) | Recent + historical search | Public API docs; exact current quota/terms to verify | Prioritise |
@@ -46,14 +45,11 @@
 | World Bank LPI | National logistics performance | Medium | High | High | Download pending | Country-level | Periodic survey index, not live | Public DataBank download | Context benchmark |
 | Google News RSS | Secondary news discovery | Medium | High publisher mix; Google RSS interface | Low (not formal documented API) | Pending local probe | Usually missing/indirect | Recent articles; feed/redirect behaviour to test | No key observed pattern; terms/contract not established | Secondary only |
 | GDELT DOC 2.0 | Secondary news discovery | Medium | Medium | Medium/High | Pending local probe | Usually article metadata; often no geometry | Query time window / monitored coverage | Public API docs; current rate/usage details to verify | Secondary only |
-
-
 | Copernicus EMS Rapid Mapping | Cross-modal mapped disaster extents/products | High | High | High (public activation API + OpenAPI description) | Pending local/API query | High when vector/raster AOI product exists | Activation/update timestamps; mapping may lag event | Products generally free/open; security/third-party exceptions | Prioritise |
 | Copernicus GloFAS | Global river-flood forecast | High | High | High (Copernicus Early Warning Data Store, WMS-T; registered access may apply) | Pending dataset access/download test | Medium/High, river-network/grid based; inspect product | Daily medium-range up to 15 days; seasonal outlook up to 7 months; historical hindcasts | Generally free/open, some registration/restrictions; attribution | Investigate after access test |
 | Copernicus Global Flood Monitoring (GFM) | Satellite-observed flood extent | High | High | High (temporal WMS, notifications, product REST APIs) | Pending historic product test | High raster detail; 20 m pixel sampling described, not guaranteed accuracy | Near-real-time, approx. 8 h after Sentinel-1 acquisition; archive from 2015 described | Generally free/open, product restrictions and attribution | Prioritise one historic product test |
 | OSRM | Road route calculation | Medium/High | High (open-source project) | High | Local/self-hosted test pending | High route geometry | Based on OSM extract snapshot, not real-time | Software open source; OSM ODbL data requirements | Compare |
 | GraphHopper | Road route calculation and profile-aware alternatives | Medium/High | High (open-source project/vendor) | High | Local test pending | High route geometry | Depends on OSM snapshot/profile; hosted traffic services are separate | Self-hosted engine Apache 2.0; OSM ODbL; hosted API terms separate | Compare |
-
 | NOAA Marine Cadastre / AccessAIS | Historical AIS vessel positions and attributes | High for U.S. maritime research | High | High (data portal, bulk files and metadata) | Download sample pending | High point positions; approx. one-minute filtered broadcasts | Historical from 2009; 2026 metadata through Sep; quarterly additions | AccessAIS describes CC0, but InPort metadata has coastal/ocean-planning use constraint; reconcile | Prioritise historical U.S. maritime benchmark |
 | Global Fishing Watch | Fishing-vessel activity and identity | Low/Medium for freight scope | High | High | Not tested; token/account required | High vessel tracks / activity layers | Historical/current product-specific | Non-commercial API only; token and terms acceptance | Defer unless fishing risk use case |
 
@@ -72,8 +68,8 @@ The formal lifecycle is:
 ### Current observed status
 
 - **Documentation verified:** official docs or official provider data metadata inspected for most priority rows above.
-- **Endpoint tested:** no source data endpoint has yet passed the local PowerShell test in this research branch.
-- **Response parsed:** no local sample response has been parsed for this phase yet.
+- **Endpoint tested:** no source endpoint has yet passed the local PowerShell probe. Separately, USGS past-day GeoJSON was retrieved through hosted web access on 2026-12-23.
+- **Response parsed:** USGS response structure was parsed through hosted retrieval; no local PowerShell sample has yet been parsed.
 - **Data quality checked:** pending actual records.
 - **Usage terms reviewed:** partial; licensing and pricing are being reviewed source by source.
 - **Approved for integration:** none at this stage.
@@ -82,14 +78,15 @@ Do not convert a provisional recommendation into `APPROVED_FOR_INTEGRATION` unti
 
 ## Highest-value tests in the first local round
 
-1. GDACS recent-event feed.
+1. GDACS seven-day SEARCH feed.
 2. Open-Meteo Marine at Chennai coordinates.
 3. IMF PortWatch daily port table.
-4. IMD port-warning and sea-area bulletin endpoints.
+4. IMD port warning, sea-area bulletin and coastal bulletin (Port Signal).
 5. NGA World Port Index query.
 6. AviationWeather METAR for Chennai (VOMM).
-7. USGS past-day GeoJSON.
-8. GDELT and Google News RSS as secondary discovery tests.
-9. UKMTO legacy endpoint only as an unverified endpoint check.
+7. USGS past-day GeoJSON (already parsed once through hosted retrieval; local check still useful).
+8. Copernicus EMS activations and GloFAS product index.
+9. GDELT and Google News RSS as secondary discovery tests.
+10. UKMTO legacy endpoint only as an unverified endpoint check.
 
 See [the API testing report](api-testing-report.md) and the [PowerShell probe instructions](../../experiments/source-probes/README.md).
