@@ -1,0 +1,81 @@
+# Source Feasibility Matrix — Initial Pass
+
+**Checked:** 2026-12-23  
+**Scope:** documentation and known capability assessment. This matrix does not mark any source as endpoint-tested unless a test record is added below.
+
+## Rating meaning
+
+- **High:** evidence supports a strong fit for the stated purpose.
+- **Medium:** useful but narrow, incomplete or conditional.
+- **Low:** poor fit for the stated purpose.
+- **Unknown:** not enough evidence to rate.
+- **Pending:** a required validation has not been performed.
+
+## Candidate matrix
+
+| Source | Main data role | Relevance | Provider authority | API / documentation | Endpoint result | Geographic precision | Timeliness / history | Access / cost status | Initial decision |
+|---|---|---:|---:|---:|---|---:|---|---|---|
+| GDACS | Global disaster events | High | High | High | Pending local probe | High (event geometry varies) | Recent + historical search | Public API docs; exact current quota/terms to verify | Prioritise |
+| Open-Meteo Marine | Marine forecast/reanalysis | High | Medium/High | High | Pending local probe | Medium (model grid; inspect returned grid point) | Forecast + ERA5-Ocean history | Free tier non-commercial; CC BY 4.0 data attribution | Prioritise |
+| IMF PortWatch | Port activity indicators | High | High | High (ArcGIS REST metadata) | Pending data query | Low from daily table alone; join to port reference | Daily data, historical from 2019 described | Query appears public; dataset reuse terms to review | Prioritise |
+| IMD marine / cyclone | India marine warnings and forecasts | High for India | High | High | Pending local probe | Medium/High for cyclone track/polygons; port warning has port ID | Forecast/briefing and issue/update times | Current auth/IP-whitelist details unresolved | Prioritise India case |
+| IMD NHAI highway warning | India highway weather warnings | Medium/High | High | Medium (listed in API catalogue; endpoint schema not confirmed) | Pending | Unknown | Nowcast + five-day category listed | Access/schema unknown | Investigate |
+| NGA WPI | Global port reference | High | High | High (ArcGIS FeatureServer described) | Pending query | High (point geometry expected) | Static/reference updates | Public service visible; redistribution terms pending | Prioritise reference |
+| NGA MSI/NAVAREA web products | Navigation warnings | High | High | Medium for web products; machine API unknown | Not yet testable | Variable, often area text/coordinates | Warnings/notice products | Access by regional source; use restrictions to check | Investigate region by region |
+| UKMTO legacy endpoint | Maritime security incident data | High | High provider, uncertain endpoint | Low | Pending; URL is unverified | Unknown until payload reviewed | Unknown | Ownership/support/terms unknown | Hold |
+| SeaRoute | Maritime route geometry | Medium | Medium/High | High (library docs) | Not applicable as feed; local library test later | Route line | Static network-based calculation | Code/data licence audit pending | Separate routing component |
+| OpenStreetMap | Road/network reference | High | High community source | High | No probe in first script | High geometry | Continuously updated map; not traffic | ODbL; Overpass public servers restricted | Prioritise network |
+| HERE Traffic API | Road flow/incidents | High | High | High | Pending; key required | High area/incident geometry in API product | Frequent updates, provider-specific | Key/pricing/coverage terms pending | Compare |
+| TomTom Traffic | Road flow/incidents | High | High | High | Pending; key required | High, depending endpoint | Real-time traffic | Freemium quotas published; key needed | Compare |
+| UK National Highways | Road closures/traffic management | Medium (UK only) | High | High | Pending; registration/key | Event-specific | Planned + unplanned closure products | Registered subscription key; terms pending | Optional regional source |
+| AviationWeather.gov | Global aviation weather | High | High | High | Pending local probe | High for GeoJSON products; station point for METAR | Current products + 30-day historical query | Public API; 100 req/min; max 400 common | Prioritise |
+| FAA FNS-NDS NOTAM | US airspace restrictions | High | High | High | Not tested; access-gated | AIXM geometry/areas, format parsing needed | Current NOTAM messages | Registration and data-service signup | Conditional |
+| EUROCONTROL EAD/MyEAD | Worldwide NOTAM + ECAC aeronautical data | High | High | High | Not tested; agreement-gated | High for aeronautical data products | EAD Pro operational; Basic limited/non-operational | Agreement; fees may apply | Conditional |
+| OpenSky Network | Aircraft positions/activity | Medium | Medium/High research network | High | Not tested; credentials likely | High for state vector positions | Live + limited historical | OAuth/API account; commercial permission required | Secondary/defer |
+| USGS Earthquakes | Global hazard events | High | High | High | Pending local probe | High point geometry | Feeds update every minute; 30-day feed | Public GeoJSON feed | Prioritise |
+| NASA FIRMS | Active fire detections | Medium/High | High | High | Not tested; MAP_KEY required | High hotspot point, pixel uncertainty | Near-real-time; product latency varies | Free MAP_KEY; 5,000 transactions / 10 minutes | Conditional |
+| NOAA HURDAT2 | Historical cyclone tracks | High for evaluation | High | High | Download/parse pending | High track points | 1851/1949 through 2025 in reviewed archive | Public data; check attribution | Prioritise historical |
+| NOAA Storm Events | Historical US weather events | High for evaluation | High | High | Download/parse pending | Variable; county/location fields | 1950+, monthly with possible 120-day delay | Public CSV download; cite dataset | Prioritise historical |
+| EM-DAT | Global disaster impacts | High for evaluation | High | High | Portal download not tested | Country/event level, not route-level | Weekly updates; archive available | Free non-commercial after registration; redistribution limits | Research-only |
+| Eurostat maritime transport | European port activity benchmarks | Medium | High | High | Download/API test pending | Port/country/regional | Quarterly/annual, up to 10/16-month release lag | Public statistical data; terms/attribution to check | Historical benchmark |
+| UN Comtrade | Trade statistics by commodity/country | Medium | High | High | Public preview test pending | Country/partner only | Historical trade periods; reporting lag | Public preview no key 500 rows; free registered API up to 500 calls/day | Context benchmark |
+| World Bank LPI | National logistics performance | Medium | High | High | Download pending | Country-level | Periodic survey index, not live | Public DataBank download | Context benchmark |
+| Google News RSS | Secondary news discovery | Medium | High publisher mix; Google RSS interface | Low (not formal documented API) | Pending local probe | Usually missing/indirect | Recent articles; feed/redirect behaviour to test | No key observed pattern; terms/contract not established | Secondary only |
+| GDELT DOC 2.0 | Secondary news discovery | Medium | Medium | Medium/High | Pending local probe | Usually article metadata; often no geometry | Query time window / monitored coverage | Public API docs; current rate/usage details to verify | Secondary only |
+
+## Readiness status
+
+The formal lifecycle is:
+
+1. `CANDIDATE_ONLY`
+2. `DOCUMENTATION_VERIFIED`
+3. `ENDPOINT_TESTED`
+4. `RESPONSE_PARSED`
+5. `DATA_QUALITY_CHECKED`
+6. `USAGE_TERMS_REVIEWED`
+7. `APPROVED_FOR_INTEGRATION`
+
+### Current observed status
+
+- **Documentation verified:** official docs or official provider data metadata inspected for most priority rows above.
+- **Endpoint tested:** no source data endpoint has yet passed the local PowerShell test in this research branch.
+- **Response parsed:** no local sample response has been parsed for this phase yet.
+- **Data quality checked:** pending actual records.
+- **Usage terms reviewed:** partial; licensing and pricing are being reviewed source by source.
+- **Approved for integration:** none at this stage.
+
+Do not convert a provisional recommendation into `APPROVED_FOR_INTEGRATION` until endpoint testing, parsing, quality and usage rights have all passed.
+
+## Highest-value tests in the first local round
+
+1. GDACS recent-event feed.
+2. Open-Meteo Marine at Chennai coordinates.
+3. IMF PortWatch daily port table.
+4. IMD port-warning and sea-area bulletin endpoints.
+5. NGA World Port Index query.
+6. AviationWeather METAR for Chennai (VOMM).
+7. USGS past-day GeoJSON.
+8. GDELT and Google News RSS as secondary discovery tests.
+9. UKMTO legacy endpoint only as an unverified endpoint check.
+
+See [the API testing report](api-testing-report.md) and the [PowerShell probe instructions](../../experiments/source-probes/README.md).
