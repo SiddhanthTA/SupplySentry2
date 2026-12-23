@@ -22,7 +22,7 @@ The script records a UTC timestamp for each request and performs one small GET r
 
 | ID | Source | Method | Request | Expected native format | Endpoint status |
 |---|---|---|---|---|---|
-| P01 | GDACS | GET | `/gdacsapi/api/events/geteventlist/EVENTS4APP` | GeoJSON/event JSON | PENDING_LOCAL_TEST |
+| P01 | GDACS | GET | Documented SEARCH endpoint, rolling seven-day window, EQ/TC/FL event types | GeoJSON | PENDING_LOCAL_TEST |
 | P02 | Open-Meteo Marine | GET | Chennai coordinates, one-day wave forecast | JSON | PENDING_LOCAL_TEST |
 | P03 | IMF PortWatch | GET | ArcGIS `FeatureServer/0/query`, max 3 records | ArcGIS JSON | PENDING_LOCAL_TEST |
 | P04 | IMD Port Warning | GET | `/api/v1/portwarning` | JSON | PENDING_LOCAL_TEST |
