@@ -43,6 +43,12 @@
 | Google News RSS | Secondary news discovery | Medium | High publisher mix; Google RSS interface | Low (not formal documented API) | Pending local probe | Usually missing/indirect | Recent articles; feed/redirect behaviour to test | No key observed pattern; terms/contract not established | Secondary only |
 | GDELT DOC 2.0 | Secondary news discovery | Medium | Medium | Medium/High | Pending local probe | Usually article metadata; often no geometry | Query time window / monitored coverage | Public API docs; current rate/usage details to verify | Secondary only |
 
+
+| Copernicus EMS Rapid Mapping | Cross-modal mapped disaster extents/products | High | High | High (public activation API + OpenAPI description) | Pending local/API query | High when vector/raster AOI product exists | Activation/update timestamps; mapping may lag event | Products generally free/open; security/third-party exceptions | Prioritise |
+| Copernicus GloFAS / Global Flood Monitoring | Global flood forecast and satellite flood monitoring | High | High | High (data store, WMS-T and product REST APIs) | Pending access/API test | Medium/High depending product resolution | Forecast horizon and monitoring cadence depend on product | Free/open service; some restricted data and registration; attribution | Prioritise |
+| OSRM | Road route calculation | Medium/High | High (open-source project) | High | Local/self-hosted test pending | High route geometry | Based on OSM extract snapshot, not real-time | Software open source; OSM ODbL data requirements | Compare |
+| GraphHopper | Road route calculation and profile-aware alternatives | Medium/High | High (open-source project/vendor) | High | Local test pending | High route geometry | Depends on OSM snapshot/profile; hosted traffic services are separate | Self-hosted engine Apache 2.0; OSM ODbL; hosted API terms separate | Compare |
+
 ## Readiness status
 
 The formal lifecycle is:
