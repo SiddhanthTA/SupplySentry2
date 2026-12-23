@@ -22,6 +22,7 @@ For PowerShell 7, `pwsh -NoProfile -File ...` is also fine.
 - AviationWeather METAR for Chennai airport (VOMM)
 - USGS global earthquake daily GeoJSON feed
 - Copernicus EMS first three public mapping activations
+- GloFAS published flood-forecast product download API index
 - Google News RSS search feed
 - GDELT DOC 2.0 news search
 - The historical UKMTO endpoint supplied in the project brief
