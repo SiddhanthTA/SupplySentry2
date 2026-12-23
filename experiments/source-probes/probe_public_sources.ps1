@@ -279,6 +279,10 @@ $probes = @(
         Uri = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson"
     },
     @{
+        Name = "Copernicus EMS - first three mapping activations"
+        Uri = "https://mapping.emergency.copernicus.eu/activations/api/activations/?limit=3"
+    },
+    @{
         Name = "Google News RSS - supply-chain disruption search"
         Uri = "https://news.google.com/rss/search?q=%22port%20closure%22%20OR%20%22road%20closure%22%20OR%20%22airport%20closure%22&hl=en-IN&gl=IN&ceid=IN:en"
     },
