@@ -67,3 +67,4 @@ The hosted research runtime could not resolve external source API hosts during d
 ## Research change log
 
 - **2026-12-23:** Created the Phase 2 branch and this research index. Inspected repository metadata, README, Compose configuration, backend health route/tests, dependency files, frontend package metadata and CI workflow. Started official-source review.
+- **2026-12-23:** Successfully retrieved and parsed the USGS past-day GeoJSON endpoint via the hosted web retrieval path: feed metadata reported HTTP status 200, 225 features, and generated timestamp `2026-12-23T12:14:59Z`. Other direct endpoint retrievals remain pending local PowerShell tests.
