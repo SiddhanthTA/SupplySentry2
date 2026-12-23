@@ -56,7 +56,7 @@ Read-only probes live under [`experiments/source-probes/`](../../experiments/sou
 - Default branch: `main`
 - Phase 2 branch was created from `main` on 2026-12-23.
 - The latest inspected `main` commit was `03b8ff50b94e3acca0397ce38b60d16d70a41d07`.
-- GitHub Actions run [51324149362](https://github.com/SiddhanthTA/SupplySentry2/actions/runs/51324149362) completed with conclusion `success`. The workflow runs Ruff, backend pytest and the frontend Vite production build.
+- GitHub Actions run [51324149362](https://github.com/SiddhanthTA/SupplySentry2/actions/runs/51324149362) completed with conclusion `success` for the inspected base `main` commit `03b8ff50b94e3acca0397ce38b60d16d70a41d07`, before Phase 2 commits were added. The workflow runs Ruff, backend pytest and the frontend Vite production build. This is not a CI result for the new Phase 2 branch commits.
 - This CI run does **not** prove the local Docker/PostgreSQL/PostGIS service is running. The local `/api/v1/health/db` check still needs confirmation.
 - Repository configuration and individual files were inspected. The GitHub connector did not provide a complete recursive file listing in this research session, so this is not claimed as a complete tree audit.
 
