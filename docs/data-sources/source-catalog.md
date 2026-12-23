@@ -339,3 +339,59 @@ The candidate sources in this catalogue do not all report the same thing. Do not
 - OSM and WPI are network/reference data.
 - RSS/GDELT are secondary reports.
 - Synthetic supplier/shipment/inventory records are test fixtures, never real-world observations.
+
+
+## 8. Additional cross-modal disaster mapping and flood sources
+
+### Copernicus Emergency Management Service (CEMS) Rapid Mapping
+
+- **Maintainer:** European Commission Joint Research Centre / Copernicus Emergency Management Service.
+- **Role:** mapping activations for floods, wildfires, earthquakes, storms, industrial accidents and other emergencies. It can expose affected-area boundaries and derived mapping products.
+- **Documented API:** public activation API:
+  https://mapping.emergency.copernicus.eu/activations/api/activations/
+- **Documented fields:** activation code, countries, event category/name, centroid, activation time, last update, response phase, closed flag, number of areas of interest and number of products.
+- **Products:** activation-specific metadata links to vector/raster mapping products and GIS services; products may include flood extent, fire scar or other event delineation.
+- **Access/cost:** public information and non-sensitive mapping products are generally made available free and open. Exceptional restrictions may apply for security or third-party rights. CEMS service activation itself is restricted to authorised users; SupplySentry should consume already published activations/products.
+- **Strength:** spatially explicit, satellite-supported evidence about an affected area. This may be more useful for exposure analysis than a generic article.
+- **Limitations:** coverage depends on activation decisions; mapping products may arrive hours or days after an event; the product may describe damage/extent rather than a live transport restriction. Store product version and acquisition/processing dates.
+- **Initial disposition:** high-priority cross-modal mapping/evidence source; add an endpoint probe after checking current API schema and sample product access.
+- **Official links:** [CEMS API guide](https://mapping.emergency.copernicus.eu/about/how-to-harvest-cems-mapping-data/), [citation guidelines](https://mapping.emergency.copernicus.eu/about/citation-guidelines/), [Copernicus data access](https://emergency.copernicus.eu/data/).
+
+### Copernicus Global Flood Awareness System (GloFAS)
+
+- **Maintainer:** Copernicus Emergency Management Service with ECMWF.
+- **Role:** global river-flood forecasts and monitoring products.
+- **Documented access:** forecast downloads through the Copernicus Early Warning Data Store and other data channels; global flood monitoring data has temporal WMS and product-specific REST APIs.
+- **Access/cost:** Copernicus early warning/monitoring data is generally provided free. Some datasets are restricted and may require registration. Public communication/distribution requires a source acknowledgement such as “Generated using Copernicus Emergency Management Service information [Year]”.
+- **Strength:** potentially valuable for river-flood exposure across road and inland networks; forecast and observed flood-monitoring layers offer different evidence types.
+- **Limitations:** a forecast flood signal is not a confirmed road closure. Distinguish river discharge forecasts from satellite-detected flood extent; validate the time step, spatial resolution, uncertainty and regional performance.
+- **Initial disposition:** high-priority cross-modal hazard source, especially if a GloFAS/GFM endpoint can be queried without complex account setup. API and data-store access test pending.
+- **Official links:** [GloFAS data and services](https://global-flood.emergency.copernicus.eu/general-information/data-and-services/), [GloFAS terms](https://global-flood.emergency.copernicus.eu/terms-of-service/), [Copernicus access portal](https://emergency.copernicus.eu/data/).
+
+## 9. Road routing engines (not disruption sources)
+
+### OSRM — Open Source Routing Machine
+
+- **Maintainer:** OSRM open-source community.
+- **Role:** route calculation, distance/duration, map matching and network-based routing using OpenStreetMap extracts.
+- **Access:** self-hosted server can be run against selected OSM data. Public demo servers are for limited testing and should not become a production dependency.
+- **Strength:** reproducible, self-hosted route calculations without a commercial routing API quota.
+- **Limitations:** routing profile and map snapshot affect results; standard OSM routing does not know live traffic or current road closures unless such information is separately incorporated. It does not prove route capacity or a real shipment ETA.
+- **Licence:** OSRM software is open-source; review its project licence and the OSM ODbL obligations for the map data used.
+- **Initial disposition:** candidate for local road route baseline after OSM extract/licence and profile tests.
+- **Official links:** [OSRM project](https://github.com/Project-OSRM/osrm-backend), [OSM routing description](https://wiki.openstreetmap.org/wiki/OSRM).
+
+### GraphHopper
+
+- **Maintainer:** GraphHopper open-source project and commercial services.
+- **Role:** route calculation, travel distance/time, profiles, restrictions, map matching and alternative routes over OSM by default.
+- **Access:** can be run as a Java library or standalone server. Hosted GraphHopper APIs have separate account/pricing conditions and must not be confused with the self-hosted engine.
+- **Licence:** GraphHopper open-source engine is released under Apache License 2.0; underlying map data is typically OSM and remains subject to ODbL attribution/share-alike considerations.
+- **Strength:** configurable truck/car/bike and other profiles, road attributes/restrictions, alternatives and self-hosting.
+- **Limitations:** calculated route/time is a model output over a map snapshot, not a traffic observation or guaranteed operational route. Live traffic and closure restrictions must come from separate feeds.
+- **Initial disposition:** compare with OSRM for route feasibility and implementation complexity; do not adopt both without a clear reason.
+- **Official links:** [GraphHopper project](https://github.com/graphhopper/graphhopper), [routing profiles and map data](https://docs.graphhopper.com/guides/map-data-and-routing-profiles).
+
+## 10. Additional-source conclusion
+
+CEMS and GloFAS improve the cross-modal hazard/geospatial layer. OSRM and GraphHopper improve road-route calculation. None should be mistaken for a live transport closure source. Each candidate remains subject to endpoint/format tests and source-specific terms review.
