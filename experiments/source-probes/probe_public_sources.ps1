@@ -1,12 +1,15 @@
 # SupplySentry2 Phase 2 — minimal public source probes
-# One read-only request per source. No credentials. No response bodies are saved.
-# Tested manually by the user from Windows PowerShell; UTC timestamps are recorded at runtime.
+# One read-only GET request per source. No credentials. No response bodies are saved.
+# Compatible with Windows PowerShell 5.1+ and PowerShell 7+.
+# UTC timestamps are recorded at runtime.
 
 $ErrorActionPreference = "Continue"
-$headers = @{
-    "User-Agent" = "SupplySentry2-Phase2-ReadOnlyProbe/0.1 (academic source feasibility)"
-    "Accept" = "application/json, application/geo+json, application/xml, application/rss+xml, */*"
-}
+Add-Type -AssemblyName System.Net.Http
+
+$httpClient = New-Object System.Net.Http.HttpClient
+$httpClient.Timeout = [TimeSpan]::FromSeconds(35)
+[void]$httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("SupplySentry2-Phase2-ReadOnlyProbe/0.2")
+[void]$httpClient.DefaultRequestHeaders.Accept.ParseAdd("*/*")
 
 function Get-ShortValue {
     param([object]$Value, [int]$MaximumLength = 140)
@@ -44,7 +47,7 @@ function Get-JsonSummary {
     }
     else {
         $topKeys = @($parsed.PSObject.Properties.Name)
-        foreach ($candidate in @("features", "results", "items", "observations", "records")) {
+        foreach ($candidate in @("features", "articles", "events", "results", "items", "observations", "records")) {
             $property = $parsed.PSObject.Properties[$candidate]
             if ($null -ne $property -and $property.Value -is [System.Array]) {
                 $recordList = @($property.Value)
@@ -76,16 +79,42 @@ function Get-JsonSummary {
 
     $sampleFields = @()
     $sample = [ordered]@{}
-    if ($recordList.Count -gt 0 -and $recordList[0] -is [System.Management.Automation.PSCustomObject]) {
-        $sampleFields = @($recordList[0].PSObject.Properties.Name)
-        foreach ($property in $recordList[0].PSObject.Properties) {
-            $sample[$property.Name] = Get-ShortValue -Value $property.Value
+    $geometrySummary = $null
+
+    if ($recordList.Count -gt 0) {
+        $sampleRecord = $recordList[0]
+        $details = $sampleRecord
+
+        # GeoJSON and ArcGIS commonly place source attributes under properties/attributes.
+        if ($sampleRecord -is [System.Management.Automation.PSCustomObject]) {
+            foreach ($wrapper in @("properties", "attributes")) {
+                $nestedRecord = $sampleRecord.PSObject.Properties[$wrapper]
+                if ($null -ne $nestedRecord -and $nestedRecord.Value -is [System.Management.Automation.PSCustomObject]) {
+                    $details = $nestedRecord.Value
+                    break
+                }
+            }
+
+            $geometryProperty = $sampleRecord.PSObject.Properties["geometry"]
+            if ($null -ne $geometryProperty -and $geometryProperty.Value -is [System.Management.Automation.PSCustomObject]) {
+                $geometrySummary = [ordered]@{
+                    Type = $geometryProperty.Value.type
+                    Coordinates = Get-ShortValue -Value $geometryProperty.Value.coordinates
+                }
+            }
         }
-    }
-    elseif ($recordList.Count -gt 0 -and $recordList[0] -is [System.Collections.IDictionary]) {
-        $sampleFields = @($recordList[0].Keys)
-        foreach ($key in $recordList[0].Keys) {
-            $sample[$key] = Get-ShortValue -Value $recordList[0][$key]
+
+        if ($details -is [System.Management.Automation.PSCustomObject]) {
+            $sampleFields = @($details.PSObject.Properties.Name)
+            foreach ($property in $details.PSObject.Properties) {
+                $sample[$property.Name] = Get-ShortValue -Value $property.Value
+            }
+        }
+        elseif ($details -is [System.Collections.IDictionary]) {
+            $sampleFields = @($details.Keys)
+            foreach ($key in $details.Keys) {
+                $sample[$key] = Get-ShortValue -Value $details[$key]
+            }
         }
     }
 
@@ -96,6 +125,13 @@ function Get-JsonSummary {
                 $nestedShapes += [PSCustomObject]@{
                     Name = $property.Name
                     Keys = @($property.Value.PSObject.Properties.Name)
+                    ArrayLengths = @(
+                        foreach ($nestedProperty in $property.Value.PSObject.Properties) {
+                            if ($nestedProperty.Value -is [System.Array]) {
+                                "$($nestedProperty.Name)=$($nestedProperty.Value.Count)"
+                            }
+                        }
+                    )
                 }
             }
             elseif ($property.Value -is [System.Array] -and $property.Value.Count -gt 0 -and $property.Value[0] -is [System.Array]) {
@@ -116,6 +152,7 @@ function Get-JsonSummary {
         RecordCount = if ($collectionName) { $recordList.Count } else { $null }
         SampleFieldNames = $sampleFields
         SampleRecord = $sample
+        Geometry = $geometrySummary
         NestedShapes = $nestedShapes
     }
 }
@@ -132,14 +169,20 @@ function Invoke-SourceProbe {
     Write-Host "Request UTC: $startedUtc"
     Write-Host "URL: $Uri"
 
+    $response = $null
     try {
-        $response = Invoke-WebRequest -Uri $Uri -Method Get -Headers $headers -TimeoutSec 35 -UseBasicParsing -ErrorAction Stop
-        $body = [string]$response.Content
-        $contentType = [string]$response.Headers["Content-Type"]
+        $response = $httpClient.GetAsync($Uri).GetAwaiter().GetResult()
+        $body = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
         $statusCode = [int]$response.StatusCode
+        $contentType = if ($null -ne $response.Content.Headers.ContentType) {
+            $response.Content.Headers.ContentType.ToString()
+        } else {
+            "(not supplied)"
+        }
         $byteCount = [System.Text.Encoding]::UTF8.GetByteCount($body)
 
         Write-Host "HTTP status: $statusCode"
+        Write-Host "Reason: $($response.ReasonPhrase)"
         Write-Host "Content-Type: $contentType"
         Write-Host "Body bytes (UTF-8 estimate): $byteCount"
 
@@ -172,10 +215,14 @@ function Invoke-SourceProbe {
                         }
                     }
                 }
+
+                $titleNode = $xml.SelectSingleNode("//*[local-name()='channel']/*[local-name()='title'] | /*[local-name()='feed']/*[local-name()='title']")
+                $feedTitle = if ($null -ne $titleNode) { $titleNode.InnerText } else { $null }
+
                 [PSCustomObject]@{
                     ParseType = "XML/RSS"
                     RootElement = $xml.DocumentElement.LocalName
-                    FeedTitle = Get-ShortValue -Value $xml.SelectSingleNode("//*[local-name()='channel']/*[local-name()='title'] | /*[local-name()='feed']/*[local-name()='title']").InnerText
+                    FeedTitle = Get-ShortValue -Value $feedTitle
                     EntryCount = $itemNodes.Count
                     FirstEntry = $firstItem
                 } | ConvertTo-Json -Depth 6
@@ -190,28 +237,11 @@ function Invoke-SourceProbe {
         }
     }
     catch {
-        $statusCode = $null
-        $responseBody = $null
-
-        try {
-            if ($null -ne $_.Exception.Response) {
-                $statusCode = [int]$_.Exception.Response.StatusCode
-                $stream = $_.Exception.Response.GetResponseStream()
-                if ($null -ne $stream) {
-                    $reader = New-Object System.IO.StreamReader($stream)
-                    $responseBody = $reader.ReadToEnd()
-                    $reader.Dispose()
-                }
-            }
-        }
-        catch { }
-
-        Write-Host "Request error: $($_.Exception.Message)"
-        if ($null -ne $statusCode) { Write-Host "HTTP status: $statusCode" }
-        if (-not [string]::IsNullOrWhiteSpace($responseBody)) {
-            Write-Host "Error response beginning: $(Get-ShortValue -Value $responseBody -MaximumLength 500)"
-        }
+        Write-Host "Request error: $($_.Exception.GetType().FullName): $($_.Exception.Message)"
         Write-Host "Request UTC: $startedUtc"
+    }
+    finally {
+        if ($null -ne $response) { $response.Dispose() }
     }
 }
 
@@ -274,3 +304,5 @@ foreach ($probe in $probes) {
 Write-Host ""
 Write-Host "Finished UTC: $([DateTimeOffset]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ss.fffZ'))" -ForegroundColor Green
 Write-Host "A successful HTTP response is not an integration approval. Review data meaning, fields, timestamps, geometry and usage terms."
+
+$httpClient.Dispose()
