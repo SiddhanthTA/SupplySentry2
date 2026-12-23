@@ -89,7 +89,7 @@ All other source data endpoints remain pending local tests.
 
 ## 5. Phase 1 checks to confirm locally
 
-GitHub Actions run [51324149362](https://github.com/SiddhanthTA/SupplySentry2/actions/runs/51324149362) completed successfully for the inspected base `main` commit (`03b8ff50b94e3acca0397ce38b60d16d70a41d07`), before Phase 2 branch commits were added. This is not a CI result for the Phase 2 branch. That workflow ran:
+GitHub Actions run [51324149362](https://github.com/SiddhanthTA/SupplySentry2/actions/runs/51324149362) completed successfully for the inspected base `main` commit (`03b8ff50b94e3acca0397ce38b60d16d70a41d07`), before Phase 2 branch commits were added. This is not a CI result for the Phase 2 branch. The checked workflow is configured to run on pushes to `main` and pull requests targeting `main`, so the Phase 2 branch has not triggered CI. No pull request has been opened. That workflow ran:
 - `ruff check backend`
 - `pytest`
 - `npm run build`
