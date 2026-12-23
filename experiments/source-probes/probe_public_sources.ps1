@@ -97,9 +97,14 @@ function Get-JsonSummary {
 
             $geometryProperty = $sampleRecord.PSObject.Properties["geometry"]
             if ($null -ne $geometryProperty -and $geometryProperty.Value -is [System.Management.Automation.PSCustomObject]) {
+                # Include a short coordinate preview so lon/lat order can be inspected.
+                $coordinateJson = ConvertTo-Json -InputObject $geometryProperty.Value.coordinates -Depth 8 -Compress
+                if ($coordinateJson.Length -gt 180) {
+                    $coordinateJson = $coordinateJson.Substring(0, 180) + "..."
+                }
                 $geometrySummary = [ordered]@{
                     Type = $geometryProperty.Value.type
-                    Coordinates = Get-ShortValue -Value $geometryProperty.Value.coordinates
+                    CoordinatesPreview = $coordinateJson
                 }
             }
         }
@@ -122,16 +127,23 @@ function Get-JsonSummary {
     if ($parsed -isnot [System.Array]) {
         foreach ($property in $parsed.PSObject.Properties) {
             if ($property.Value -is [System.Management.Automation.PSCustomObject]) {
+                $nestedSamples = [ordered]@{}
+                foreach ($nestedProperty in $property.Value.PSObject.Properties) {
+                    if ($nestedProperty.Value -is [System.Array]) {
+                        $firstValues = @($nestedProperty.Value | Select-Object -First 3)
+                        $nestedSamples[$nestedProperty.Name] = [ordered]@{
+                            Count = $nestedProperty.Value.Count
+                            FirstValues = $firstValues
+                        }
+                    }
+                    else {
+                        $nestedSamples[$nestedProperty.Name] = Get-ShortValue -Value $nestedProperty.Value
+                    }
+                }
                 $nestedShapes += [PSCustomObject]@{
                     Name = $property.Name
                     Keys = @($property.Value.PSObject.Properties.Name)
-                    ArrayLengths = @(
-                        foreach ($nestedProperty in $property.Value.PSObject.Properties) {
-                            if ($nestedProperty.Value -is [System.Array]) {
-                                "$($nestedProperty.Name)=$($nestedProperty.Value.Count)"
-                            }
-                        }
-                    )
+                    Sample = $nestedSamples
                 }
             }
             elseif ($property.Value -is [System.Array] -and $property.Value.Count -gt 0 -and $property.Value[0] -is [System.Array]) {
