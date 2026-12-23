@@ -1,6 +1,6 @@
 # Read-only source probes
 
-Run these scripts from the repository root in Windows PowerShell. They perform a single, small GET request to each listed public endpoint and print a compact response summary. They do not save complete source responses.
+Run these scripts from the repository root in Windows PowerShell. They perform 14 single, small GET requests and print compact response summaries. The script does not save complete source responses or make repeated calls to test limits.
 
 ## Run
 
@@ -17,7 +17,7 @@ For PowerShell 7, `pwsh -NoProfile -File ...` is also fine.
 - GDACS recent event feed
 - Open-Meteo Marine forecast at Chennai
 - IMF PortWatch daily port activity service
-- IMD port warning and sea-area bulletin
+- IMD port warning, sea-area bulletin and coastal bulletin (includes port-signal text)
 - NGA World Port Index query
 - AviationWeather METAR for Chennai airport (VOMM)
 - USGS global earthquake daily GeoJSON feed
