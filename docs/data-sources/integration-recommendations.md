@@ -33,7 +33,6 @@ A source can be primary for weather and still not be primary evidence of a trans
 **Maritime conclusion:** PortWatch + WPI can add an activity/reference layer; Open-Meteo and IMD add environment/warning context; GDACS/CEMS add event evidence. They do not provide actual named shipments, cargo content, carrier delay or confirmed closure for every route. Do not promise live maritime congestion or shipment tracking from this set.
 
 ### Road
-
 | Priority | Candidate | Intended role | Why it is shortlisted | Gate before integration |
 |---|---|---|---|---|
 | 1 | OpenStreetMap | Road network reference | Worldwide mapped road geometry, road classification and access attributes | Use a regional extract or carefully controlled Overpass query; decide ODbL compliance and update strategy |
@@ -46,7 +45,6 @@ A source can be primary for weather and still not be primary evidence of a trans
 **Road conclusion:** OSM supplies the map; OSRM/GraphHopper calculates candidate routes; a traffic/official road feed supplies dynamic conditions. Do not describe OSM as real-time traffic. Do not claim one provider covers all Indian or global roads. Prefer a single traffic provider, not HERE and TomTom simultaneously, unless test evidence shows complementary coverage.
 
 ### Air
-
 | Priority | Candidate | Intended role | Why it is shortlisted | Gate before integration |
 |---|---|---|---|---|
 | 1 | AviationWeather.gov | Worldwide aviation weather observations, forecasts and warnings | Documented machine-readable METAR/TAF/SIGMET endpoints and 30-day query history | Local query for target airport(s); inspect no-data responses, station/time fields, update cycle and intended use |
@@ -61,7 +59,6 @@ A source can be primary for weather and still not be primary evidence of a trans
 **Air conclusion:** AviationWeather covers the weather layer. AAI, FAA SFDPS and NOTAM services may provide official operational information where access is approved. FlightAware and Cirium can supply actual flight status/delay/cancellation data, which closes part of the flight-activity gap for research. None of these sources identifies the cargo manifest or proves that a specific supply-chain shipment was loaded onto that flight. A fictional shipment must be linked to a flight ID through an explicit synthetic scenario assumption.
 
 ## 3. Cross-modal shortlist
-
 | Candidate | Main role | Recommendation |
 |---|---|---|
 | USGS earthquake GeoJSON | Global hazard event discovery | Retain as an early candidate; endpoint was reached and parsed once in hosted retrieval, but local and full quality tests are pending |
