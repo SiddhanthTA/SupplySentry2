@@ -1,0 +1,219 @@
+.page-shell {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.topbar {
+  display: flex;
+  min-height: 82px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #222b3e;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: #f3f6fb;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid #4c9b91;
+  border-radius: 10px;
+  color: #9de3d2;
+  background: #15302f;
+}
+
+.brand-light {
+  color: #9de3d2;
+}
+
+.environment-label,
+.eyebrow,
+.service-index {
+  color: #8492a9;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+}
+
+.hero {
+  max-width: 760px;
+  padding: 104px 0 76px;
+}
+
+.eyebrow {
+  margin: 0 0 20px;
+  color: #92d9c8;
+}
+
+.hero h1 {
+  margin: 0;
+  color: #f4f6fb;
+  font-size: clamp(42px, 7vw, 76px);
+  font-weight: 650;
+  letter-spacing: -4px;
+  line-height: 1.04;
+}
+
+.hero h1 span {
+  color: #91d9c8;
+}
+
+.hero-copy {
+  max-width: 570px;
+  margin: 25px 0 34px;
+  color: #a7b2c4;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.status-card {
+  display: flex;
+  max-width: 670px;
+  min-height: 88px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 21px;
+  border: 1px solid #29364a;
+  border-radius: 14px;
+  background: #111a2b;
+}
+
+.status-copy {
+  display: grid;
+  gap: 6px;
+}
+
+.status-heading {
+  color: #edf2fa;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.status-description {
+  color: #9ba8bb;
+  font-size: 12px;
+}
+
+.status-pill {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid #445066;
+  border-radius: 999px;
+  color: #c3ccda;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.status-pill.online {
+  border-color: #286d5d;
+  color: #a2e6d1;
+  background: #15352f;
+}
+
+.status-pill.unavailable {
+  border-color: #89504b;
+  color: #ffc0b7;
+  background: #3a2226;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.foundation-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  padding-bottom: 82px;
+}
+
+.service-card {
+  min-height: 170px;
+  padding: 22px;
+  border: 1px solid #273247;
+  border-radius: 14px;
+  background: #101829;
+}
+
+.service-index {
+  color: #78bcae;
+}
+
+.service-card h2 {
+  margin: 22px 0 7px;
+  color: #edf2fa;
+  font-size: 17px;
+  letter-spacing: -0.3px;
+}
+
+.service-card p {
+  margin: 0 0 18px;
+  color: #9ba8bb;
+  font-size: 13px;
+}
+
+.service-detail {
+  color: #8fd9c8;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.service-detail[href]:hover {
+  text-decoration: underline;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 22px 0 34px;
+  border-top: 1px solid #222b3e;
+  color: #78869b;
+  font-size: 11px;
+}
+
+@media (max-width: 700px) {
+  .page-shell {
+    width: min(100% - 32px, 540px);
+  }
+
+  .hero {
+    padding: 76px 0 54px;
+  }
+
+  .hero h1 {
+    letter-spacing: -2.5px;
+  }
+
+  .status-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .foundation-grid {
+    grid-template-columns: 1fr;
+    padding-bottom: 54px;
+  }
+
+  .environment-label {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+}
