@@ -63,7 +63,7 @@ A source can be primary for weather and still not be primary evidence of a trans
 | USGS earthquake GeoJSON | Global hazard event discovery | Retain as an early candidate; endpoint was reached and parsed once in hosted retrieval, but local and full quality tests are pending |
 | GDACS | Multi-hazard global alerts | Prioritise for event discovery |
 | Copernicus EMS Mapping | Satellite-mapped event impact/extent | Prioritise for geospatial corroboration where products exist |
-| GloFAS / Global Flood Monitoring | River-flood forecasting and monitoring | Investigate access and data model; keep forecast and detected-flood layers distinct |
+| GloFAS | River-flood forecast, daily medium-range up to 15 days | Useful for forward-looking river-corridor risk, but river-only; data-store access and valid-time metadata must be tested |\n| Global Flood Monitoring (GFM) | Satellite-observed flood extent from Sentinel-1 | Useful for retrospective or near-real-time geospatial exposure when a suitable product exists; verify acquisition/processing lag, quality flags and geometry |
 | NASA FIRMS | Active fire detections | Optional later source after free key, product latency and confidence fields are reviewed |
 | IMD | India weather/disaster warnings | Important regional source for India; do not generalise beyond national/adjacent coverage |
 | Google News RSS / GDELT | Secondary narrative discovery | Optional, never primary verification; keep rate-controlled and evaluate relevance/duplicates |
@@ -74,7 +74,7 @@ A source can be primary for weather and still not be primary evidence of a trans
 |---|---|---|
 | Frequent current event feeds | USGS, GDACS (provider-specific alert/update behaviour) | Event/alert reports, not confirmed transport impact |
 | Current weather observations | AviationWeather METAR; selected IMD observations/bulletins | Conditions observed/issued by the provider at stated times |
-| Forecasts | Open-Meteo Marine, AviationWeather TAF/SIGMET, IMD cyclone/sea bulletins, GloFAS | Predicted conditions valid at future times; not actual closures |
+| Forecasts | Open-Meteo Marine, AviationWeather TAF/SIGMET, IMD cyclone/sea bulletins, GloFAS | Predicted river discharge/flood conditions valid at future times; not actual closures |
 | Activity indicators | PortWatch daily port indicators; OpenSky aircraft state vectors; traffic provider flow | Observed/estimated activity within source coverage; not shipments |
 | Operational restrictions | Official NOTAM, NAVAREA/MSI, road-authority closure bulletins | Restriction only within published scope and validity |
 | Network/reference | OSM, NGA WPI | Physical network/location baseline; not live operating state |
@@ -148,7 +148,7 @@ Unless further evidence changes these findings, the paper should disclose:
 - Check current dataset terms and attribution before raw data retention.
 - Test PortWatch date freshness, WPI joinability and IMD current API authentication.
 - Establish official or agreement-based machine-readable sources for road closures and aviation NOTAM in target countries.
-- Review CEMS/GloFAS access and select one flood product with suitable time/geometry.
+- Review CEMS, GloFAS and GFM access; select one forecast product and one satellite-observed flood extent product only if their geometry, timing, quality and terms pass.
 - Finalise evaluation sample and synthetic-network design only after source data shape is observed.
 
 **Current final decision:** no source has yet reached APPROVED_FOR_INTEGRATION. USGS is the strongest first technical candidate because one actual feed response was parsed; the rest remain conditional until their local tests and usage checks are complete.
