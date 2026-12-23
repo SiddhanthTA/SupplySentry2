@@ -21,10 +21,10 @@
 - **Maintainer:** European Commission Joint Research Centre with participating international organisations.
 - **Role:** global disaster discovery for tropical cyclones, floods and earthquakes.
 - **Documented access:** public API and Swagger documentation. The API supports event search and GeoJSON-style event retrieval; the documented search API is paginated and returns up to 100 records per response.
-- **Probe candidate:** `https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP`
+- **Probe candidate:** the documented SEARCH endpoint, with a rolling seven-day UTC date range: `https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=EQ%3BTC%3BFL&fromdate={fromdate}&todate={todate}&alertlevel=red%3Borange%3Bgreen`. The PowerShell probe computes the date range at runtime.
 - **Expected structure:** GeoJSON/event feed. Inspect returned event identifier, event type, alert level, event dates, coordinates/geometry, source metadata and update fields.
-- **History/update:** recent-event feed plus search over historical event windows; pagination is required for larger searches.
-- **Cost/auth:** basic public documentation and public feed are available; confirm actual anonymous access, current rate policy and reuse conditions during the endpoint/terms review.
+- **History/update:** recent-event feed plus custom historical searches. The quickstart documents 100 records per page by default and pagination with page number/page size parameters.
+- **Cost/auth:** GDACS states data are free through its APIs and asks users to acknowledge “Global Disaster Awareness and Coordination System, GDACS”; its disclaimer/terms must still be reviewed before storing and redistributing records.
 - **Strength:** global, structured, geospatial disaster alerts.
 - **Limitation:** a cyclone/flood alert near a port or road does not establish a port closure, road closure or shipment impact.
 - **Initial disposition:** high-priority cross-modal event-discovery candidate; endpoint and payload tests pending.
@@ -144,11 +144,17 @@
 ### India-specific road information — IMD/NHAI and government statistics
 
 - **Maintainers:** India Meteorological Department (IMD) and relevant Indian road authorities.
-- **Role:** IMD's official API catalogue lists an NHAI category with “Highway Nowcast Warning” and “Highway Warning - 5 Days”. IMD also provides district weather warnings and rainfall information.
-- **Documented access:** catalogue entries are visible, but this initial review did not establish a complete highway API URL, sample schema, geographic geometry or a confirmed closure feed. Treat those details as unresolved.
+- **Role:** India-focused meteorological observations, forecasts and warnings. The current official API reference documents:
+  - Port Warning: `https://api.imd.gov.in/api/v1/portwarning`; fields include Port Id, Port Name, Issued By, Date of Issue and Warning.
+  - Sea Area Bulletin: `https://api.imd.gov.in/api/v1/seabulletin`; fields include date of observation, area/layer, issued by, valid-from time, validity duration, wind, synoptic situation, weather, visibility, sea condition and update time.
+  - River Basin QPF: `https://api.imd.gov.in/api/v1/basinqpf`; fields include basin/sub-basin, issue date and Day1–Day5 quantitative precipitation forecast values. This is basin rainfall forecasting, not a river-stage or confirmed flood product.
+  - Cyclone Track: `https://api.imd.gov.in/api/v1/cyclonetrack`; documentation describes observed and forecast track points with coordinates, dates and wind values.
+  - Cyclone Wind Warning / uncertainty geometry: current reference includes cyclone wind polygon and cyclone cone geometry endpoints. Inspect their actual GeoJSON/geometry type and field semantics before use.
+  - The API catalogue also lists an NHAI category with “Highway Nowcast Warning” and “Highway Warning - 5 Days”; exact highway request URLs and schemas remain unresolved in the reviewed page.
+- **Documented access:** current v1 endpoint paths are documented, but anonymous access, token requirements, IP restrictions and data reuse terms still need an actual test. An older 2023 IMD API guide describes IP whitelisting for its older API family; do not assume that legacy rule applies unchanged to the current v1 endpoints.
 - **Additional historical data:** Ministry of Road Transport and Highways (MoRTH) / data.gov.in accident datasets provide historical aggregated accident information, not a live road-closure feed.
-- **Limitation:** weather warnings, accident statistics and confirmed road closures are different event types. Do not label an IMD highway weather warning as a verified road closure.
-- **Initial disposition:** investigate IMD highway API details and any NHAI operational feeds; do not claim live closure coverage yet.
+- **Limitation:** IMD weather warnings and precipitation forecasts are not confirmed road closures or port closures. Do not label a highway weather warning as a verified road restriction. IMD is India-focused and does not supply global coverage.
+- **Initial disposition:** high-priority India weather/marine candidate, with basin rainfall potentially useful for cross-modal flood exposure; highway API still needs endpoint/schema discovery.
 - **Official links:** [IMD API reference](https://api.imd.gov.in/public/api_reference.html), [data.gov.in](https://www.data.gov.in/).
 
 ### UK National Highways — country-specific structured road events
