@@ -184,6 +184,55 @@
 - **Initial disposition:** high-priority air-weather candidate; endpoint test pending.
 - **Official links:** [API docs](https://aviationweather.gov/data/api/), [OpenAPI schema](https://aviationweather.gov/data/api/).
 
+### Airports Authority of India (AAI) Central Aeronautical Data Access Portal
+
+- **Maintainer:** Airports Authority of India (AAI).
+- **Role:** India-specific flight-planning and aeronautical operations portal. The official portal advertises pre-flight briefing, flight-plan (FPL) filing/retrieval, ATS messages, NOTAM and meteorological message retrieval, route/airport-related information and real-time status of allocated FIC/ADC numbers.
+- **Access:** registration and administrator approval are required before credentials are activated. It is not an anonymous public API. The portal is designed for aviation stakeholders; student/research access eligibility is not established.
+- **Formats / interface:** the public portal description does not establish a general-purpose public REST API, response schema, bulk export endpoint or research redistribution permission. Do not scrape the authenticated portal.
+- **Geographic scope:** Indian airspace and associated AAI aviation services. India's official eAIP says AAI provides AIS for Indian territory and designated oceanic airspace; NOTAM offices at Chennai, Delhi, Kolkata and Mumbai handle publication/distribution.
+- **Strength:** potentially the most authoritative India-specific route to aeronautical notices and pre-flight information if the project obtains an approved account and the terms permit research use.
+- **Limitations:** access controlled, intended user group is aviation stakeholders, and no public machine-readable API contract has yet been verified. AAI NOTAM and weather messages must be accessed and interpreted according to their operational validity and distribution rules.
+- **Initial disposition:** high-value access-gated India source. Investigate account eligibility and whether a documented machine interface is offered; do not treat portal login as permission for automated extraction.
+- **Official links:** [AAI Central Aeronautical Data Access Portal](https://amhs.aai.aero/cadas-ats/webportal.html), [eAIP India AIS responsibility](https://aim-india.aai.aero.in/eaip/eaip-v2-01-2026/eAIP/IN-GEN%203.1-en-GB.html).
+
+### FAA SWIM Flight Data Publication Service (SFDPS)
+
+- **Maintainer:** US Federal Aviation Administration.
+- **Role:** real-time en-route flight and airspace operational data for National Airspace System (NAS) consumers, with request/response archive queries for authorised consumers.
+- **Native format:** SWIM-compliant XML messages, with transformation support into FIXM and AIXM. Services include en-route flight, airspace, general-message and operational-data publication/query.
+- **Access:** authorized consumers connect through the NAS Enterprise Security Gateway and FAA SWIM/NEMS distribution mechanisms. This is not an anonymous public REST endpoint; account, security onboarding and technical agreements are required.
+- **Geographic scope:** US NAS; source architecture references the 20 contiguous-US Air Route Traffic Control Centers.
+- **Strength:** official flight/airspace operations data that is closer to real operations than crowdsourced aircraft positions.
+- **Limitations:** US-only and access-gated; it is not a global cargo manifest or shipment-level service. Requires more complex XML/message-based integration.
+- **Initial disposition:** strong official US research candidate only if the team can qualify as an authorised consumer; defer implementation pending access and documentation.
+- **Official link:** [FAA SFDPS overview](https://www.faa.gov/air_traffic/technology/swim/sfdps).
+
+### FlightAware AeroAPI
+
+- **Maintainer:** FlightAware.
+- **Role:** current and historical commercial flight status/tracking. The provider describes current flight status, tracks, ETAs, actual flight times, positions, speed, altitude, departure/arrival, cancellations, diversions and flight alerts.
+- **Access:** API key/account required; REST API with 60+ documented endpoints.
+- **History/coverage:** provider advertises global flight coverage and historical data from 2011. The Personal tier includes current flight status/tracks, but not the historical-data or alerting products available in higher tiers.
+- **Pricing:** Personal tier has no monthly minimum and uses per-query pricing; the published tier table currently states up to US$5 free usage credit per month and a 10 result-set/minute limit. A result set is up to 15 records. Standard has a US$100/month minimum; Premium has a US$1,000/month minimum. Prices and limits can change.
+- **Licence:** Personal tier permits storage/distribution of derivative works for personal or academic purposes only; no business/B2B commercialization. Standard permits business/B2C use but not B2B commercialization; Premium includes B2B rights.
+- **Strength:** an unusually practical academic evaluation candidate for checking whether an identified flight is scheduled, airborne, delayed, diverted or landed.
+- **Limitations:** flight-level data is not a cargo manifest, airway bill, commodity record or shipment-to-flight linkage. The free allowance is small, and Personal has no uptime guarantee. It only helps once the fictional company model associates a shipment with a known flight/flight identifier.
+- **Initial disposition:** best first commercial flight-status candidate for a tightly bounded academic test, but create an account/key only after explicit approval and confirmation the use case qualifies as academic.
+- **Official links:** [AeroAPI product and pricing tiers](https://www.flightaware.com/commercial/aeroapi/), [developer documentation](https://www.flightaware.com/commercial/aeroapi/).
+
+### Cirium Flight Status APIs
+
+- **Maintainer:** Cirium.
+- **Role:** current scheduled/estimated/actual flight departure and arrival times, flight status, delays, cancellation, equipment, gate, terminal and baggage carousel information.
+- **Access:** account/API credentials required. Cirium's current developer portal offers a 30-day free evaluation plan with a maximum of 20,000 total lifetime API transactions; some airport/alerts products are contract-only. Commercial access is usage-based and contract options apply.
+- **History/horizon:** current flight-status APIs cover flights roughly three days before departure through seven days after arrival, depending on endpoint.
+- **Formats:** REST API, JSON/XML/JSONP; OpenAPI specs are available in the developer portal. Flight status by flight is a standard API; by airport and by route can be premium/contract-only depending on the product plan.
+- **Strength:** structured flight-status changes can support tests for delays and cancellations and potentially build a labelled operational flight-status set.
+- **Limitations:** paid commercial terms for ongoing use, trial is limited/lifetime-capped, airport/route coverage endpoints are plan-dependent, and the data describes flights rather than cargo/shipment contents.
+- **Initial disposition:** compare against FlightAware only if a short official evaluation is worth using; do not sign up or transition to a paid plan without explicit approval.
+- **Official links:** [Cirium Flight Status API](https://developer.cirium.com/apis/flightstats-apis/flight-status), [evaluation account and plan limits](https://developer.flightstats.com/getting-started).
+
 ### FAA NOTAM Distribution Service
 
 - **Maintainer:** US Federal Aviation Administration.
