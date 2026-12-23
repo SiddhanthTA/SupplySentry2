@@ -67,7 +67,19 @@ The script prints only compact summaries. It does not save a full copy of the fe
 
 ### Observed source data responses
 
-**None yet.** This section is intentionally empty until local test output is received and inspected.
+**USGS — past-day earthquake GeoJSON (2026-12-23):**
+
+- Retrieved feed: `https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson`
+- Response content type: JSON.
+- Feed metadata: `status = 200`, `count = 225`, `generated = 1798028099000` milliseconds, equivalent to `2026-12-23T12:14:59Z`.
+- Root structure: `FeatureCollection`; each inspected feature includes a string `id`, `properties` and `geometry`.
+- Sample property names include `mag`, `place`, `time`, `updated`, `url`, `detail`, `alert`, `status`, `tsunami`, `net`, `code` and `type`.
+- Geometry: `Point`; coordinate order is longitude, latitude, depth.
+- Some optional properties (for example `tz`, `felt` and `alert` in inspected examples) are null. This is expected source variability, not a parsing error.
+- The feed's own `generated` timestamp is recorded. The hosted fetch did not expose a separately instrumented request timestamp, and the local PowerShell probe has not yet been run.
+- Assessment: the endpoint and schema are usable for hazard discovery. This is not evidence of transport impact, and full-feed quality, history retention, licence/terms and local network behaviour remain to be checked.
+
+All other source data endpoints remain pending local tests.
 
 ## 5. Phase 1 checks to confirm locally
 
