@@ -121,6 +121,8 @@ Every generated row must be explicitly marked synthetic.
 | Eurostat maritime transport | European port cargo weight, vessel counts/tonnage, TEU and passengers | Historical port throughput context | Live global activity or named shipment |
 | UN Comtrade | Bilateral country trade by commodity code and period | Country/commodity dependency context | Named firm, shipment, route or delivery date |
 | World Bank LPI | National logistics-performance dimensions | Country-level scenario context | Live network condition or route-specific delay |
+| NOAA Marine Cadastre AIS | Historical vessel positions and attributes from U.S. Coast Guard AIS receivers | U.S. vessel movement and route-density benchmark, including vessel categories and position history | Global live coverage, cargo manifest or proof of shipment contents |
+| Global Fishing Watch | Apparent fishing activity, vessel identity and encounters | Fishing vessel research / ocean activity context | Representative commercial freight fleet or general cargo-vessel tracking |
 | OpenSky Network | Aircraft state-vector activity | Aircraft movement research | Cargo manifest, cargo status or delay cause |
 | OpenStreetMap | Road network features | Road geometry and network attributes | Live traffic or closure |
 
