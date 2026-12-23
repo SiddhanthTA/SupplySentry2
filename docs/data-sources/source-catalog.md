@@ -364,16 +364,30 @@ The candidate sources in this catalogue do not all report the same thing. Do not
 - **Initial disposition:** high-priority cross-modal mapping/evidence source; add an endpoint probe after checking current API schema and sample product access.
 - **Official links:** [CEMS API guide](https://mapping.emergency.copernicus.eu/about/how-to-harvest-cems-mapping-data/), [citation guidelines](https://mapping.emergency.copernicus.eu/about/citation-guidelines/), [Copernicus data access](https://emergency.copernicus.eu/data/).
 
-### Copernicus Global Flood Awareness System (GloFAS)
+### Copernicus Global Flood Awareness System (GloFAS) — forecast
 
 - **Maintainer:** Copernicus Emergency Management Service with ECMWF.
-- **Role:** global river-flood forecasts and monitoring products.
-- **Documented access:** forecast downloads through the Copernicus Early Warning Data Store and other data channels; global flood monitoring data has temporal WMS and product-specific REST APIs.
-- **Access/cost:** Copernicus early warning/monitoring data is generally provided free. Some datasets are restricted and may require registration. Public communication/distribution requires a source acknowledgement such as “Generated using Copernicus Emergency Management Service information [Year]”.
-- **Strength:** potentially valuable for river-flood exposure across road and inland networks; forecast and observed flood-monitoring layers offer different evidence types.
-- **Limitations:** a forecast flood signal is not a confirmed road closure. Distinguish river discharge forecasts from satellite-detected flood extent; validate the time step, spatial resolution, uncertainty and regional performance.
-- **Initial disposition:** high-priority cross-modal hazard source, especially if a GloFAS/GFM endpoint can be queried without complex account setup. API and data-store access test pending.
-- **Official links:** [GloFAS data and services](https://global-flood.emergency.copernicus.eu/general-information/data-and-services/), [GloFAS terms](https://global-flood.emergency.copernicus.eu/terms-of-service/), [Copernicus access portal](https://emergency.copernicus.eu/data/).
+- **Role:** global river-flood forecasting. It estimates river discharge and flood probabilities at river-network/grid locations. This is a forecast product, not a satellite map of currently inundated roads.
+- **History and horizon:** operational since 2018; daily medium-range forecasts, up to 15 days, with historical hindcast/forecast archives described by the provider. Seasonal outlooks extend to seven months and are monthly. Forecast product versions and exact archive access must be checked per dataset.
+- **Access:** forecast datasets are downloadable through the Copernicus Early Warning Data Store (registration may be required). MARS is described for operational users; FTP access may be arranged on request. GloFAS also publishes WMS-T services for visual/temporal access. A simple anonymous public JSON API should not be assumed.
+- **Cost and attribution:** Copernicus early warning data are generally free/open, with some registration-gated products and restrictions. Reuse/communication must follow product terms and source acknowledgement, such as “Generated using Copernicus Emergency Management Service information [Year]”.
+- **Strength:** forward-looking river-flood risk for road and inland supply-chain corridors, before a flood extent is mapped.
+- **Limitations:** river-focused; the service does not provide real-time flash-flood forecasts, coastal flood forecasts or a direct inundated-area map. A forecast is not a road closure or proven asset impact.
+- **Initial disposition:** high-value forecast candidate, but access/data-product test is pending. Do not add it to the first integration set until the relevant dataset can be downloaded and its time/geometry/uncertainty fields understood.
+- **Official links:** [GloFAS data and services](https://global-flood.emergency.copernicus.eu/general-information/data-and-services/), [GloFAS about and limitations](https://global-flood.emergency.copernicus.eu/), [Copernicus access portal](https://emergency.copernicus.eu/data/).
+
+### Global Flood Monitoring (GFM) — satellite-observed flood extent
+
+- **Maintainer:** Copernicus Emergency Management Service / European Commission Joint Research Centre.
+- **Role:** near-real-time satellite-based flood monitoring using Sentinel-1 Synthetic Aperture Radar (SAR). It produces flood/water extent layers and related quality/impact information. This is a remotely sensed observation/product, not a forecast.
+- **Timeliness/history:** service information describes monitoring with an approximate eight-hour lag from Sentinel-1 image acquisition, subject to satellite acquisition and product processing. Historical product availability is described from 2015 onward; verify product archive coverage for a selected event.
+- **Spatial detail:** provider product documentation describes 20 m pixel sampling for global flood extent products (product resolution, not guaranteed 20 m positional accuracy). Product-specific quality flags, acquisition metadata and reference-water layers must be inspected.
+- **Access:** the service offers temporal WMS, notifications and product-specific REST APIs. The exact data product and API path should be chosen from current service documentation; do not infer a permanent endpoint from a map viewer URL.
+- **Cost and attribution:** Copernicus data are generally free/open, but individual product restrictions can apply. Follow the specific product licence/terms and required Copernicus acknowledgement.
+- **Strength:** geospatial flood extent that may support post-event road/facility exposure checks. It provides evidence of detected surface water/flooding, stronger for spatial exposure than a generic forecast polygon.
+- **Limitations:** coverage depends on Sentinel-1 acquisition and processing; water classification and flood extent have uncertainty, and urban/vegetated terrain can be difficult. It does not identify road closures, building access, transport status or shipment impact.
+- **Initial disposition:** high-value cross-modal geospatial evidence candidate. Test one known historic flood activation/product and verify geometry, timestamp, quality flags, retrieval mechanism and reuse rights before recommending Phase 3.
+- **Official links:** [GFM data and services](https://global-flood.emergency.copernicus.eu/general-information/data-and-services/), [Copernicus flood monitoring](https://global-flood.emergency.copernicus.eu/), [Copernicus terms](https://global-flood.emergency.copernicus.eu/terms-of-service/).
 
 ## 9. Road routing engines (not disruption sources)
 
