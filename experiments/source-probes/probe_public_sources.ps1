@@ -198,6 +198,13 @@ function Invoke-SourceProbe {
         Write-Host "Content-Type: $contentType"
         Write-Host "Body bytes (UTF-8 estimate): $byteCount"
 
+        if ($statusCode -eq 429) {
+            Write-Warning "HTTP 429 received. Stopping the remaining probes to respect the provider's rate limit."
+            $script:stopProbes = $true
+            Write-Host "Rate-limit response beginning: $(Get-ShortValue -Value $body -MaximumLength 350)"
+            return
+        }
+
         if ([string]::IsNullOrWhiteSpace($body)) {
             Write-Host "Body: empty"
             return
@@ -324,7 +331,12 @@ Write-Host "Start UTC: $([DateTimeOffset]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ss.
 Write-Host "Requests: $($probes.Count); one GET per URL; no credentials; no response files."
 Write-Host "If a provider returns 429, stop. Do not rerun to probe its rate limit."
 
+$script:stopProbes = $false
 foreach ($probe in $probes) {
+    if ($script:stopProbes) {
+        Write-Warning "Remaining source probes skipped after HTTP 429."
+        break
+    }
     Invoke-SourceProbe -Name $probe.Name -Uri $probe.Uri
 }
 
