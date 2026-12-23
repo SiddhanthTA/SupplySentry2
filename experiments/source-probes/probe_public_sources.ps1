@@ -270,6 +270,10 @@ $probes = @(
         Uri = "https://api.imd.gov.in/api/v1/seabulletin"
     },
     @{
+        Name = "IMD Coastal Bulletin - includes port signal"
+        Uri = "https://api.imd.gov.in/api/v1/coastalbulletin"
+    },
+    @{
         Name = "NGA World Port Index - three sample records"
         Uri = "https://vcps.nga.mil/nauticalpubs-feature/rest/services/WPI/World_Port_Index_Viewer/FeatureServer/0/query?where=1%3D1&outFields=*&returnGeometry=true&resultRecordCount=3&f=pjson"
     },
