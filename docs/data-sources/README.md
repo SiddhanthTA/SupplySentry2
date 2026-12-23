@@ -62,9 +62,11 @@ Read-only probes live under [`experiments/source-probes/`](../../experiments/sou
 
 ## Endpoint testing environment note
 
-The hosted research runtime could not resolve external source API hosts during direct HTTP probes. That is a network-access limitation of this environment, not evidence that the providers are down. Candidate endpoints remain `PENDING_LOCAL_TEST` until tested from the user's Windows PowerShell environment.
+The hosted research runtime could not resolve most external source API hosts during direct HTTP probes. That is a network-access limitation of this environment, not evidence that the providers are down. USGS was separately retrieved and parsed through hosted web retrieval. All 14 local PowerShell probes remain unrun by the user and are pending local confirmation.
 
 ## Research change log
 
 - **2026-12-23:** Created the Phase 2 branch and this research index. Inspected repository metadata, README, Compose configuration, backend health route/tests, dependency files, frontend package metadata and CI workflow. Started official-source review.
 - **2026-12-23:** Successfully retrieved and parsed the USGS past-day GeoJSON endpoint via the hosted web retrieval path: feed metadata reported HTTP status 200, 225 features, and generated timestamp `2026-12-23T12:14:59Z`. Other direct endpoint retrievals remain pending local PowerShell tests.
+
+- **2026-12-23:** Expanded the source review to include Copernicus EMS, GloFAS and Global Flood Monitoring, NOAA Marine Cadastre AIS, IMD Coastal Bulletin/Port Signal, India AAI aeronautical access, FAA SWIM, FlightAware and Cirium. Added dataset, quality, normalization, licensing and integration-planning documents; added a 14-request read-only PowerShell probe.
