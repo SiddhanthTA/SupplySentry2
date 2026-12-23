@@ -217,6 +217,8 @@
 - **Fields:** feature ID, magnitude, place, event time, update time, alert/status, tsunami indicator, source/network identifiers and Point geometry (longitude, latitude, depth).
 - **Update:** past-hour/day/7-day/30-day summary feeds update every minute.
 - **Limitation:** earthquake location/magnitude does not itself show infrastructure damage or transport closures.
+- **Observed endpoint response (2026-12-23):** the `all_day.geojson` feed was retrieved successfully. Its GeoJSON metadata reported `status: 200`, `count: 225` and `generated: 2026-12-23T12:14:59Z`. The retrieved response contained GeoJSON Feature records with `properties.mag`, `place`, `time`, `updated`, `id` and Point geometry. Some optional properties were null in the inspected examples. The fetch time itself was not instrumented by the hosted browser, so only the feed's own generation time is recorded here. The local PowerShell probe has not yet been run.
+- **Readiness:** `ENDPOINT_TESTED` and `RESPONSE_PARSED`; complete-feed quality checks and usage-term review remain pending.
 - **Initial disposition:** high-priority cross-modal event discovery and evaluation source.
 - **Official link:** [GeoJSON feed specification](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php).
 
