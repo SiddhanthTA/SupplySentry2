@@ -110,6 +110,8 @@ Therefore USGS is ENDPOINT_TESTED and RESPONSE_PARSED; full DATA_QUALITY_CHECKED
 | Source | Quality checks |
 |---|---|
 | GDACS | ID stability, alert revisions, geometry type, event time vs issue time, history pagination |
+| Copernicus EMS | Activation issue/last-update times, centroid vs AOI geometry, product versions, product acquisition/processing time, activation-to-product lag, restricted/sensitive products |
+| GloFAS / Global Flood Monitoring | Forecast reference/valid times, basin/grid resolution, forecast lead time, hydrological variable units, satellite observation time, missing/quality flags |
 | Open-Meteo Marine | Requested vs returned grid point, units, forecast run time, valid time, coastal nulls, horizon |
 | PortWatch | Latest actual date in returned rows (not service metadata edit time), port IDs, daily gaps, metric definitions, no geometry in daily table |
 | IMD | Issue/validity semantics, port IDs, cyclone arrays, polygon CRS, API version/auth/IP behaviour |
