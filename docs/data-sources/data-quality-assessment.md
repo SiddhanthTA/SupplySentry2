@@ -117,6 +117,8 @@ Therefore USGS is ENDPOINT_TESTED and RESPONSE_PARSED; full DATA_QUALITY_CHECKED
 | IMD | Issue/validity semantics, port IDs, cyclone arrays, polygon CRS, API version/auth/IP behaviour |
 | NGA WPI | Port identifiers, ambiguous duplicate names, coordinate CRS, data vintage and field completeness |
 | UKMTO | Official ownership/support first; then IDs, coordinates, report/validity times, update history and reuse |
+| NOAA Marine Cadastre AIS | MMSI stability, one-minute sampling gaps, geographic receiver coverage, vessel-type classification, UTC time, position outliers, missing vessel dimensions, U.S. EEZ scope |
+| Global Fishing Watch | API product-specific coverage, fishing activity classification confidence, vessel identity resolution, AIS/VMS provenance, non-commercial terms |
 | OSM/Overpass | Tag completeness, geometry, map vintage, regional variation and licence |
 | HERE/TomTom | Country/road-class coverage, incident meaning, confidence/revision fields, update behaviour |
 | AviationWeather | Station ID, observation/issue time, METAR/TAF/SIGMET type, geometry, 204 no-data semantics, limits |
