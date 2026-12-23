@@ -80,6 +80,19 @@ Construct cases from several records about the same incident.
 
 For an academic paper, report the annotation guide, reviewer count, agreement method, disagreement resolution, sample selection and licence.
 
+## 4. Air operational-status evaluation examples
+
+Flight-status providers can add a separate evaluation track for scheduled commercial flight operations:
+
+| Candidate | Potential labels/fields | Access condition | Limitation |
+|---|---|---|---|
+| FlightAware AeroAPI | Scheduled, estimated and actual times; status; delay; cancellation/diversion; flight track and position | Personal/academic tier requires API key and is limited to academic/personal derivative use; limited monthly free query credit | Does not reveal cargo manifest or which fictional shipment was loaded |
+| Cirium Sky Flight Status | Status, scheduled/estimated/actual times, delay/cancellation/diversion and update-feed records | Authenticated account; current evaluation quota and plan entitlements need confirmation | Current Sky trial terms are not the same as legacy FlightStats trial terms; no cargo manifest |
+
+If access and terms allow, create labelled flight-status examples from a carefully bounded set of airports/routes. Record the flight identifier, provider, query timestamp, scheduled and actual timestamps, provider status code and later updates. Split examples by flight, not by repeated status update, to avoid leakage.
+
+A flight being delayed or cancelled is useful operational evidence, but it does not identify a shipment. For the fictional company, a shipment-to-flight relationship must be an explicit synthetic scenario link. Never imply that a public flight-status record exposes cargo contents.
+
 ## 4. Dataset C — Fictional company exposure network
 
 No public dataset identified so far provides a complete connected set of supplier identities, shipment manifests, inventory, factories, transport legs, alternative capacity and contractual costs. Public trade and AIS statistics do not provide those records.
