@@ -52,7 +52,7 @@ In the VS Code terminal, make sure the current directory is the repository root,
 Copy-Item .env.example .env
 ~~~
 
-Open .env. Change POSTGRES_PASSWORD from the example value to a local development password. Keep the DATABASE_URL password in sync if you plan to run the backend directly on Windows.
+Open .env. Change POSTGRES_PASSWORD from the example value to a local development password. For this starter, use letters, numbers, and underscores so the password can safely appear in the PostgreSQL connection URL. Keep the DATABASE_URL password in sync if you plan to run the backend directly on Windows.
 
 The .env file is ignored by Git. Only .env.example is committed. Do not put real credentials, API keys, or tokens in source files.
 
