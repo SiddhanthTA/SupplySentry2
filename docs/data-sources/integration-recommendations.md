@@ -50,11 +50,15 @@ A source can be primary for weather and still not be primary evidence of a trans
 | Priority | Candidate | Intended role | Why it is shortlisted | Gate before integration |
 |---|---|---|---|---|
 | 1 | AviationWeather.gov | Worldwide aviation weather observations, forecasts and warnings | Documented machine-readable METAR/TAF/SIGMET endpoints and 30-day query history | Local query for target airport(s); inspect no-data responses, station/time fields, update cycle and intended use |
+| 1 (India, access-gated) | AAI Central Aeronautical Data Access Portal | Indian NOTAM, pre-flight and aeronautical information | Official AAI portal supports NOTAM/MET retrieval and flight-planning services | Registration plus administrator approval; request confirmation of research eligibility and machine-readable access; no scraping |
+| 1 (academic evaluation candidate) | FlightAware AeroAPI Personal | Global flight status and tracking | Flight delay, cancellation/diversion/actual times and track information; current tier has no monthly minimum and up to US$5/month query credit | Requires API key; Personal terms are academic/personal only, 10 result sets/min, no SLA; verify whether our academic prototype is eligible before creating an account |
+| 2 (evaluation alternative) | Cirium Flight Status APIs | Flight status and delay/cancellation | Structured actual/estimated times, cancellation and gate/terminal data; 30-day evaluation | 20,000 lifetime evaluation transactions; airport/alerts can be contract-only; review paid terms before account use |
+| 1 (US, access-gated) | FAA SWIM SFDPS | En-route flight and airspace data | Official real-time flight/airspace message publication and archive query in XML/FIXM/AIXM | Authorized-consumer onboarding, US NAS scope and parsing requirements |
 | 1 (where agreement permits) | FAA FNS-NDS NOTAM | US airspace operational notices | Official US NOTAM distribution service; digital AIXM support | Registration, agreement, scope and parsing requirements |
 | 2 (where agreement permits) | EUROCONTROL EAD/MyEAD | Worldwide NOTAM and European aeronautical data | Broad aeronautical information coverage | Data-user agreement, fees, operational-use distinction and actual interface eligibility |
 | 2 | OpenSky Network | Aircraft position/activity research | Real aircraft state-vector data | Written permission is required for operational REST API integration; commercial usage requires licence; defer until access is granted |
 
-**Air conclusion:** AviationWeather can inform weather-related exposure, and NOTAM sources can supply operational restrictions when legally accessible. Neither a METAR nor an aircraft position is a cargo flight schedule or proof of shipment delay. A real cargo-flight activity source remains a gap.
+**Air conclusion:** AviationWeather covers the weather layer. AAI, FAA SFDPS and NOTAM services may provide official operational information where access is approved. FlightAware and Cirium can supply actual flight status/delay/cancellation data, which closes part of the flight-activity gap for research. None of these sources identifies the cargo manifest or proves that a specific supply-chain shipment was loaded onto that flight. A fictional shipment must be linked to a flight ID through an explicit synthetic scenario assumption.
 
 ## 3. Cross-modal shortlist
 
