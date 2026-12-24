@@ -243,3 +243,97 @@ Do **not** share API keys, passwords, tokens or cookies. Do not share full perso
 - Explicit blockers and reasons.
 
 Stage D should compare the sources and combinations only after these results exist. Stage E should approve only the smallest combination that passes the required tests and terms review.
+
+
+## 8. Final Stage B shortlist and controlled Stage C plan (24 December 2026)
+
+This section is the current Stage B handoff and supersedes the earlier broad five-region test sequence above. The existing five-region PowerShell script is retained as a research artifact, but it is **not approved to run as-is** and must not be treated as the next user action.
+
+### 8.1 Small preliminary source set
+
+| Order | Candidate | Intended distinct role | Stage B status | Must pass in Stage C/D |
+|---|---|---|---|---|
+| 1 | **IMF PortWatch** | Daily aggregate port activity context for Chennai Port and Kamarajar, separately | High-value conditional | Separate port identities and recent rows; field meanings/units; written permission for systematic downloading and intended storage/display/derived use |
+| 2 | **IMD marine APIs** | India-specific port warnings and coastal/sea-area bulletins | High-priority conditional | Current documented access route; useful Chennai-area port/layer mapping; valid issue/expiry/update fields; permitted automated collection and storage/display |
+| 3 | **TomTom Orbis Traffic v2** | Road incidents and traffic flow on documented port-access corridors | Preferred road test candidate | Correct v2 endpoints/coverage; legitimate API key; free allowance; usable local incidents/flow; account terms for caching/display/derived analysis |
+| 4 | **AviationWeather.gov** | Airport weather observations, terminal forecasts and aviation weather warnings at VOMM | High-priority aviation-weather candidate | Current METAR/TAF/SIGMET response, station/time semantics, no-data handling and permitted reuse/attribution |
+| 5 | **GDACS** | Shared global hazard discovery and geometry for exposure matching across modes | High-priority hazard-discovery candidate | Event/episode IDs, geometry, update semantics, local intersection and independent validation; retain its uncertainty/disclaimer |
+
+**Reference data (not additional operational feeds):** one OSM/Geofabrik regional extract for road/network geometry, subject to ODbL. Add NGA WPI, UN/LOCODE or OurAirports only if the pilot requires a specific identifier crosswalk that the primary sources do not provide.
+
+This is not five approvals. PortWatch, IMD and TomTom have important rights/access gates; the five candidates remain conditional on the listed evidence. AviationWeather gives weather, not flight operations. The current project therefore still has a real-air-operational-data gap unless an accessible, permitted NOTAM/flight-status provider is found or the evaluation uses clearly labelled synthetic airport restrictions.
+
+### 8.2 Deliberately not in the initial core set
+
+- **HERE Traffic v7:** alternative road comparator only; do not duplicate TomTom without evidence of a material coverage advantage or a more practical entitlement.
+- **INCOIS wave forecast:** conditional supplement if an exact, current NetCDF/ERDDAP product and terms can be verified and adds wave/swell information beyond IMD.
+- **CWC Advisory Flood Forecast:** conditional supplement only if a documented, stable station-forecast data path is found. A visible portal timestamp is not sufficient.
+- **Open-Meteo Marine:** optional comparator only if non-commercial free-service terms match the intended academic use and the model forecast adds distinct information.
+- **USGS Earthquake Feeds:** comparator only if the earthquake layer adds something material beyond GDACS.
+- **AAI NOTAM/METEO:** restricted access inquiry; no public student API/automation entitlement proven.
+- **Google News RSS / GDELT:** discovery only. No full-article persistence or incident verification by headline.
+- **MOSDAC GSMaP_ISRO:** defer due Beta state, SSO download route and intermittent update note.
+- **Commercial flight/vessel feeds, trade and commodity benchmarks:** defer unless a concrete feature or evaluation requirement justifies the cost, licensing and integration burden.
+- **Rail feeds:** optional/future, because rail is not required by the current controlling brief.
+
+### 8.3 Controlled Stage C sequence — prepared, not executed
+
+Stage C begins only after the user reviews this Stage B handoff and explicitly approves. No request below has been run in this Stage B completion step.
+
+**Preflight A — access and rights**
+1. Confirm the precise PortWatch permission position for the intended systematic request and persistence.
+2. Confirm IMD API credentials/entitlement, quota and permitted automation/reuse.
+3. Confirm the exact TomTom Orbis v2 Freemium product and terms before using a key. Do not create an account, generate a key or spend money without the user's approval.
+4. Confirm AviationWeather response/attribution conditions and GDACS attribution/disclaimer requirements.
+
+If a source's documented access is blocked or terms are unsuitable, do not bypass the restriction. Record the gap and skip that endpoint.
+
+**Pilot check B — maritime**
+- Query PortWatch port reference and a small recent-date window for Chennai Port and Kamarajar separately.
+- Inspect ID, name, country/LOCODE if present, date coverage, missing dates, duplicate rows and exact field definitions.
+- Do not convert aggregate port activity into shipment-level delay or cargo tonnage unless the provider explicitly defines the unit.
+
+**Pilot check C — IMD**
+- Use only documented v1 marine API URLs after access entitlement is clear.
+- Inspect Port Warning, Sea Area Bulletin and Coastal Bulletin for Chennai-area geographic match.
+- Distinguish no active warning, empty response, unrepresented area, access denial and technical failure.
+- Preserve issue, valid-from, validity duration and update times.
+
+**Pilot check D — road**
+- One or two small read-only queries per selected TomTom v2 product for documented Kamarajar access roads, subject to free-tier usage and account terms.
+- Inspect geometry, road name, incident category/severity, start/end/update time, flow speed/jam indicator, coverage gaps and request units.
+- Compare HERE only if TomTom is inaccessible, sparse or clearly less suitable. Use equivalent corridors and known product quotas.
+
+**Pilot check E — aviation weather**
+- Retrieve a bounded VOMM METAR and TAF sample (and SIGMET only with a clearly defined relevant query).
+- Inspect station identifier, observation/issue/validity timestamps, units, null/no-data state and whether the record is current enough for the intended analysis.
+- Do not treat a weather observation/forecast as a flight delay, cancellation, runway closure or cargo flight status.
+
+**Pilot check F — shared hazard**
+- Retrieve a small recent GDACS result set and inspect event and episode IDs, event time, update time, alert level, hazard type and geometry.
+- Spatially compare only actual event footprints with pilot assets/corridors. A global result sample is not a local-impact test.
+- Require official/independent corroboration before promoting an alert to a verified disruption.
+
+**Optional supplement G**
+- Inspect INCOIS only if its actual current wave dataset and terms are established.
+- Inspect CWC only if a documented station-value endpoint is identified.
+- Compare Open-Meteo only if free non-commercial conditions fit and it adds a distinct forecast layer.
+- No MOSDAC/FlightAware/HERE sign-up or paid plan without separate user approval.
+
+**Stage C outputs:** sanitized request logs, exact test timestamp, schema/sample, source IDs, source and retrieval times, local coverage, null/no-data behaviour, freshness, duplicate/update semantics, quota/access evidence, usage-rights status, and a pass/conditional/defer/reject explanation for each source.
+
+### 8.4 Pass rules and safety boundaries
+
+- HTTP 200 means response received, not source approved.
+- Empty/204 can be a valid no-data result.
+- 401/403: stop and follow provider access instructions; no bypass.
+- 429: stop and respect the rate limit.
+- One timeout or browser error does not establish provider outage.
+- Forecasts remain forecasts; news remains discovery; hazard alerts require verification; aggregate activity is not individual shipment status.
+- All synthetic incidents and shipment effects must remain explicitly labelled SYNTHETIC in data, UI, evaluation and publication.
+
+### 8.5 Stage B exit condition
+
+Stage B is complete at the **documentation/research-design level**. Endpoint access, parsed responses, local data quality, complete permissions and source integration approval are deliberately outside the Stage B exit condition and belong to Stages C–E.
+
+**Handoff:** STAGE_B_DOCUMENTATION_COMPLETE — AWAITING_USER_REVIEW. Do not run the existing probe or start any Stage C test until the user explicitly approves.
