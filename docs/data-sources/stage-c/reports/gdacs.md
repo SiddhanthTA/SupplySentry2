@@ -130,11 +130,11 @@ The official documents reviewed here do not settle every condition for long-term
 
 ## 6. Preliminary assessment
 
-**Preliminary assessment: retain as a high-priority cross-mode hazard-discovery candidate; initial endpoint/structure screen passed, but the source remains conditional pending pagination, coverage and rights checks.**
+**Preliminary assessment: retain as a high-priority cross-mode hazard-discovery candidate; endpoint, GeoJSON parsing and bounded two-page pagination screens passed. Pilot proximity, event-detail geometry usefulness and rights checks remain open.**
 
 The user-run sample confirms a reachable GeoJSON search interface with usable event identifiers, event types, alert levels, dates, modification times, point geometries and severity fields. The 100-record cap was reached, so completeness remains unverified. The coarse pilot-box count was zero for this page and is not a local-impact determination.
 
-No full-inventory, local-area coverage or production-integration approval is made. The bounded two-page pagination probe has now passed. The next technical check is an offline proximity analysis of those 200 saved features, followed by a separate rights review before any integration decision.
+No full-inventory or local-impact claim is made, and production integration is not approved. The remaining checks are consolidated in the final validation batch above: offline spatial/temporal/schema audit, at most three selected detail/geometry checks if relevant events are found, and one later snapshot re-request only if a specific update-semantics question remains. Rights are reviewed separately.
 
 ## 7. Official references
 
