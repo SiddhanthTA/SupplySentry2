@@ -4,13 +4,13 @@ Run these scripts from the repository root in Windows PowerShell. Stage C probes
 
 ## Current Stage C instruction
 
-Batch 1A Open-Meteo Marine's bounded technical sample has been run and reviewed. Batch 1B AviationWeather.gov's VOMM METAR/TAF endpoint and structure screen has also passed. The next local test is the GDACS probe at `stage-c/probe_gdacs.py`:
+Batch 1A Open-Meteo Marine's bounded technical sample has been run and reviewed. Batch 1B AviationWeather.gov's VOMM METAR/TAF endpoint and structure screen has passed. GDACS's first-page endpoint/structure screen has also passed, but its 14-day query hit the 100-record cap. The next local test is the bounded two-page pagination check:
 
 ```powershell
-py -3.12 .\experiments\source-probes\stage-c\probe_gdacs.py
+py -3.12 .\experiments\source-probes\stage-c\probe_gdacs_pagination.py
 ```
 
-The GDACS probe makes one 14-day GeoJSON request for EQ/TC/FL events at red/orange/green alert levels, with no retries or pagination. Review the [GDACS Stage C report](../../docs/data-sources/stage-c/reports/gdacs.md). Its response may be capped at 100 records; a full-cap response must be treated as potentially incomplete.
+This makes exactly two requests for the same 14-day search: the default first page and `pagenumber=2` (`pagesize=100`). It has no retries and does not attempt an exhaustive harvest. Review the [GDACS Stage C report](../../docs/data-sources/stage-c/reports/gdacs.md).
 
 The older `probe_pilot_region.ps1` is a Stage B exploratory draft that bundles multiple providers and regions. It is **not** the Stage C current instruction. The general discovery probe is also not the current batch instruction. Follow the [Stage C experiment plan](../../docs/data-sources/stage-c/stage-c-experiment-plan.md) and [progress matrix](../../docs/data-sources/stage-c/stage-c-progress-matrix.md).
 
@@ -24,7 +24,7 @@ git branch --show-current
 git fetch origin
 git switch phase-2/source-feasibility
 git pull --ff-only origin phase-2/source-feasibility
-py -3.12 .\experiments\source-probes\stage-c\probe_gdacs.py
+py -3.12 .\experiments\source-probes\stage-c\probe_gdacs_pagination.py
 ```
 
 For PowerShell 7, `pwsh -NoProfile -File ...` is also fine.
