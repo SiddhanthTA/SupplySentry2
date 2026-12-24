@@ -25,7 +25,9 @@ After switching to the research branch, use this focused script to compare five 
 
 - queries the PortWatch India port reference rows and filters for candidate ports in all five regions;
 - reads the PortWatch daily table metadata and requests up to five latest rows for each matched port ID;
-- queries IMD Port Warning, Sea Area Bulletin and Coastal Bulletin v1 endpoints, plus district-wise warning and district-nowcast APIs, without credentials or access-control workarounds;
+- queries IMD Port Warning, Sea Area Bulletin and Coastal Bulletin v1 endpoints, plus district-wise warning, district-nowcast and river-basin QPF APIs, without credentials or access-control workarounds;
+- checks the CWC Advisory Flood Forecast portal's current model-run timestamp and prints page script references for further data-endpoint investigation;
+- queries the INCOIS ERDDAP gridded-dataset catalog and prints potential wave, wind, current, swell and surge dataset matches;
 - queries Open-Meteo Marine once per candidate region using a matching PortWatch port coordinate;
 - queries one recent global GDACS event sample and prints event properties/geometry for later review;
 - runs one 30-day location-focused Google News RSS search per region and prints only title, publisher, published time and link;
