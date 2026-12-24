@@ -1,7 +1,7 @@
 # Stage B2.4 — Provisional Source Shortlist and Stage C Test Plan
 
 **Research date:** 2026-12-24  
-**Pilot candidates:** Chennai–Ennore–Kamarajar; Mumbai–JNPA / Navi Mumbai; Kolkata–Haldia  
+**Pilot candidates:** Chennai–Ennore–Kamarajar; Mumbai–JNPA / Navi Mumbai; Visakhapatnam; Kolkata–Haldia; Cochin–Kochi  
 **Decision state:** Provisional. No source is approved for integration.
 
 ## 1. Why the shortlist is deliberately small
@@ -14,12 +14,12 @@ A source is only shortlisted if it fills a distinct role. A second provider that
 
 | Priority | Candidate | Intended role | Keep / compare / gap | Approval blocker |
 |---|---|---|---|---|
-| 1 | IMF PortWatch | Daily port activity signal for candidate ports in Chennai/Kamarajar, Mumbai/JNPA and Kolkata/Haldia | Keep | Local port IDs/rows and data-use terms |
+| 1 | IMF PortWatch | Daily port activity signal for candidate ports in Chennai/Kamarajar, Mumbai/JNPA, Visakhapatnam, Kolkata/Haldia and Cochin | Keep | Local port IDs/rows and data-use terms |
 | 2 | IMD marine APIs | Indian port warnings and coastal/sea-area bulletins | Keep | Actual v1 access, local port IDs/layers, payload and reuse rights |
 | 3 | IMD NHAI Highway Nowcast / Highway Warning - 5 Days | Possible official weather-related highway warnings | Access/schema investigation only | API index lists the products, but the reviewed reference does not expose endpoint URLs, fields or access rules |
 | 4 | TomTom Orbis v2 | Road incidents and traffic-flow evidence | First road candidate | API key, same-corridor sample, data density and terms |
 | 5 | HERE Traffic v7 | Road incidents/flow alternative | Comparator only | Account-level usage units, allowance, overage pricing and same-corridor sample |
-| 6 | AviationWeather.gov | Airport weather observations/forecasts and SIGMET warnings | Keep | VOMM, VABB and VECC samples and third-party data-reuse review |
+| 6 | AviationWeather.gov | Airport weather observations/forecasts and SIGMET warnings | Keep | VOMM, VABB, VOVZ, VECC and VOCI samples and third-party data-reuse review |
 | 7 | GDACS | Global multi-hazard event discovery and geometry | Keep | Local/event sample, parsing, update semantics and terms |
 | 8 | OSM/Geofabrik | Road and infrastructure reference geography | Keep one regional extract | ODbL attribution/derivative handling and extract validation |
 | 9 | Open-Meteo Marine | Coordinate-based marine forecast context | Conditional comparator | Show it adds information beyond IMD; confirm free non-commercial terms fit |
@@ -41,7 +41,7 @@ Google News RSS and GDELT remain candidate discovery methods, not approved facts
 
 ### Test 1 — PortWatch candidate-region port reference and daily rows
 
-**Question:** Does PortWatch expose distinct reference records and recent daily data for the candidate ports in Chennai/Kamarajar, Mumbai/JNPA and Kolkata/Haldia?
+**Question:** Does PortWatch expose distinct reference records and recent daily data for the candidate ports in Chennai/Kamarajar, Mumbai/JNPA, Visakhapatnam, Kolkata/Haldia and Cochin?
 
 Check:
 - port ID, port name, country/ISO3, LOCODE and coordinates;
@@ -120,7 +120,7 @@ OSM mapping is not evidence of a live closure.
 
 The existing [generic public-source probe](../../../experiments/source-probes/probe_public_sources.ps1) already includes broad requests for GDACS, Open-Meteo Marine, generic PortWatch rows, IMD marine endpoints and AviationWeather METAR for VOMM. It does not compare the candidate ports or airport stations.
 
-The [multi-region pilot probe](../../../experiments/source-probes/probe_pilot_region.ps1) locates candidate port IDs for all three regional clusters, retrieves a few latest daily rows per match, queries the current IMD marine endpoints and requests AviationWeather METAR/TAF for VOMM, VABB and VECC. It is read-only and does not require credentials. Run it instead of the generic probe for this comparative round.
+The [five-region pilot probe](../../../experiments/source-probes/probe_pilot_region.ps1) locates candidate port IDs for all five regional clusters, retrieves a few latest daily rows per match, queries the current IMD marine endpoints and requests AviationWeather METAR/TAF for VOMM, VABB, VOVZ, VECC and VOCI. It also obtains one Open-Meteo Marine sample per region using returned PortWatch coordinates and one recent global GDACS sample to inspect event properties/geometry. It is read-only and does not require credentials. Run it instead of the generic probe for this comparative round.
 
 ## 5. What to share after running the probe
 
