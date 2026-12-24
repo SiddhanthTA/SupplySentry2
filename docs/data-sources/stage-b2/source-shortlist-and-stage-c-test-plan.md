@@ -55,7 +55,7 @@ Do not assume the table values are tonnes. Confirm field definitions.
 
 ### Test 2 — IMD port and coastal warnings
 
-**Question:** Can we access the current v1 marine data, and does it expose useful port or coastal records for Chennai/Kamarajar, Mumbai/JNPA and Kolkata/Haldia?
+**Question:** Can we access the current v1 marine data, and does it expose useful port or coastal records for all five candidate regions: Chennai/Kamarajar, Mumbai/JNPA, Visakhapatnam, Kolkata/Haldia and Cochin/Kochi?
 
 Check:
 - HTTP status and content type;
@@ -67,9 +67,9 @@ Check:
 
 Do not convert a generic marine forecast or severe-weather warning into a port closure.
 
-### Test 3 — AviationWeather VOMM, VABB and VECC
+### Test 3 — AviationWeather VOMM, VABB, VOVZ, VECC and VOCI
 
-**Question:** Does the public API return usable current METAR and TAF observations/forecasts for Chennai, Mumbai and Kolkata airports?
+**Question:** Does the public API return usable current METAR and TAF observations/forecasts for Chennai, Mumbai, Visakhapatnam, Kolkata and Cochin airports?
 
 Check:
 - HTTP status (204 is documented as a valid no-data response);
@@ -77,7 +77,7 @@ Check:
 - whether the record is current or stale;
 - null/missing behaviour.
 
-Do not treat METAR/TAF as flight delay or airport closure data. Compare missing/stale reports across stations rather than assuming all three have equal reporting density.
+Do not treat METAR/TAF as flight delay or airport closure data. Compare missing/stale reports across stations rather than assuming all five have equal reporting density.
 
 ### Test 4 — IMD NHAI highway-warning access clarification
 
@@ -87,7 +87,7 @@ The current [IMD API index](https://api.imd.gov.in/public/api_reference.html) li
 
 Run this only after a legitimate developer key has been obtained and the account terms/pricing are understood. Do not paste keys into chat or commit them.
 
-Compare TomTom and HERE using the same small bounding boxes/corridors around documented port-access roads in the two co-finalist regions (Chennai and Mumbai). If account access and test limits permit, include a third Kolkata/Haldia corridor as a regional comparator. Ask for:
+After the public-source tests are reviewed, choose the two or three best-supported candidate regions for the road API comparison. Use comparable small bounding boxes/corridors around each port's documented access roads; do not label any city a finalist before seeing the local records. Ask for:
 - incidents;
 - geometry/location reference;
 - category/severity/description;
@@ -97,9 +97,9 @@ Compare TomTom and HERE using the same small bounding boxes/corridors around doc
 
 Use one or two read-only requests per endpoint, not continuous polling. If no key is available, leave this test pending rather than signing up for a paid plan.
 
-### Test 6 — GDACS local hazards
+### Test 6 — GDACS hazard discovery and local spatial check
 
-Use one bounded recent-date query and inspect:
+The focused PowerShell probe obtains one recent global event sample to inspect the response structure and geometry. That sample is **not** a local-impact test. After receiving the output, run a bounded query for recent events or use the event geometries returned by the source, then compare their actual footprints with the selected pilot assets/corridors in GIS. Inspect:
 - event ID and episode ID;
 - event type, alert level and event/update time;
 - geometry type and coordinate order;
@@ -120,7 +120,7 @@ OSM mapping is not evidence of a live closure.
 
 The existing [generic public-source probe](../../../experiments/source-probes/probe_public_sources.ps1) already includes broad requests for GDACS, Open-Meteo Marine, generic PortWatch rows, IMD marine endpoints and AviationWeather METAR for VOMM. It does not compare the candidate ports or airport stations.
 
-The [five-region pilot probe](../../../experiments/source-probes/probe_pilot_region.ps1) locates candidate port IDs for all five regional clusters, retrieves a few latest daily rows per match, queries the current IMD marine endpoints and requests AviationWeather METAR/TAF for VOMM, VABB, VOVZ, VECC and VOCI. It also obtains one Open-Meteo Marine sample per region using returned PortWatch coordinates and one recent global GDACS sample to inspect event properties/geometry. It is read-only and does not require credentials. Run it instead of the generic probe for this comparative round.
+The [five-region pilot probe](../../../experiments/source-probes/probe_pilot_region.ps1) locates candidate port IDs for all five regional clusters, retrieves up to five latest daily rows per matched port, queries current IMD marine endpoints and requests AviationWeather METAR/TAF for VOMM, VABB, VOVZ, VECC and VOCI. It also requests one Open-Meteo Marine forecast sample per region using a returned PortWatch port coordinate and one recent **global** GDACS sample to inspect event properties/geometry. The GDACS sample does not perform a local spatial-intersection test. The probe is read-only and does not require credentials. Run it instead of the generic probe for this comparative round.
 
 ## 5. What to share after running the probe
 
