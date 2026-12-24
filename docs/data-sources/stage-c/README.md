@@ -57,6 +57,7 @@ Google News RSS remains on hold pending a rights/automated-use clarification. UK
 - [Stage C experiment plan](stage-c-experiment-plan.md)
 - [Stage C progress matrix](stage-c-progress-matrix.md)
 - [Open-Meteo Marine Stage C report](reports/open-meteo-marine.md)
+- [AviationWeather.gov Stage C report](reports/aviationweather.md)
 - [Stage B2 candidate reconciliation matrix](../stage-b2/candidate-reconciliation-matrix.md)
 - [Stage B2 access and usage-rights register](../stage-b2/access-and-usage-rights-register.md)
 - [Stage B2 candidate report index](../stage-b2/candidate-reports/README.md)
@@ -128,3 +129,18 @@ That output directory is excluded by .gitignore. Do not commit raw experiment ou
 ## Change control
 
 All Stage C research changes remain on `phase-2/source-feasibility`. Preserve Stage A and Stage B records, use incremental commits and do not create a pull request or merge into `main` unless requested.
+
+
+## AviationWeather.gov local experiment
+
+The bounded VOMM probe is:
+
+`experiments/source-probes/stage-c/probe_aviationweather.py`
+
+Run from the repository root in Windows PowerShell:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_aviationweather.py
+~~~
+
+It makes one METAR and one TAF request for VOMM, uses the documented `/api/site` route and JSON format, sets a custom User-Agent, uses a 30-second timeout, makes no automatic retries, and stops after 401/403/429. Raw responses and a compact summary are saved under `data/source-experiments/stage-c/aviationweather/`, which is excluded from Git. Do not commit local outputs.
