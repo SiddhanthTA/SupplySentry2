@@ -8,7 +8,7 @@
 
 Stage B2 was intended to investigate the candidates that survived the Stage B1 quick screen. The previous B2 work compared five Indian pilot regions, reviewed leading providers and drafted a small source shortlist. It did not yet provide a clear individual outcome for every KEEP and CONDITIONAL entry. This update closes that gap.
 
-The [B2 candidate reconciliation matrix](candidate-reconciliation-matrix.md) now accounts for all **46 qualifying B1 entries**: 20 KEEP and 26 CONDITIONAL. Every entry has an individual source report in the [46-report index](candidate-reports/README.md).
+The [B2 candidate reconciliation matrix](candidate-reconciliation-matrix.md) now accounts for all **46 qualifying B1 entries**: 20 KEEP and 26 CONDITIONAL. Every entry has an individual source report. A supplementary reassessment also covers user-proposed Google News RSS and updates UKMTO using historical endpoint tests and current official access information; these do not change the original 46-entry B1 count.
 
 ## Controlling project scope
 
@@ -27,7 +27,7 @@ Rail remains optional/future research. It is not scored as a mandatory mode unle
 | B2.2 — Pilot-region comparison | Completed; Chennai–Ennore–Kamarajar is the working pilot, Mumbai–JNPA fallback | [Pilot-region comparison](pilot-region-comparison.md) |
 | B2.3 — Leading-provider access, product and usage review | Completed at documentation level; outstanding access/rights gates recorded | [Detailed source evaluation](detailed-source-evaluation.md), [access and usage-rights register](access-and-usage-rights-register.md) |
 | B2.4 — All KEEP/CONDITIONAL candidate reconciliation | **Completed for all 46 B1 entries** | [Candidate reconciliation matrix](candidate-reconciliation-matrix.md) |
-| Per-source reports | **46 reports saved individually** | [Candidate report index](candidate-reports/README.md) |
+| Per-source reports | **46 original B1 reports plus one supplementary Google News RSS report; UKMTO report reassessed** | [Candidate report index](candidate-reports/README.md) |
 | Stage C test design | Proposed portfolio and test conditions documented; **not executed** | [Candidate reconciliation matrix, Stage C portfolio](candidate-reconciliation-matrix.md#4-recommended-stage-c-test-portfolio), [earlier test-plan notes](source-shortlist-and-stage-c-test-plan.md) |
 | Completion handoff | Ready for user review | [Stage B completion decision](stage-b-completion-decision.md) |
 
@@ -37,7 +37,7 @@ The post-B1 [India hazard source addendum](india-hazard-source-addendum.md) reco
 
 The 46 candidates are not 46 interchangeable live APIs. They include operational feeds, warnings, observations, reference layers, benchmarks, policy datasets, routing components and marketplaces. The matrix now distinguishes those roles and avoids counting Geofabrik as a second underlying source next to OSM, or the IMD catalogue as a separate connector from the actual IMD marine products.
 
-The proposed Stage C portfolio is **13 validation items plus one conditional USGS earthquake comparator**:
+The proposed Stage C portfolio remains **13 validation items plus one conditional USGS earthquake comparator**. Two supplementary candidates are recorded separately: Google News RSS (strong technical results, but HOLD pending rights clarification) and UKMTO (valuable maritime-security context, but access-gated after a historical 403):
 - six core operational/context candidates: PortWatch, IMD marine products, TomTom, AviationWeather.gov, GDACS and IPA daily vessel-position reports;
 - four reference layers: OSM/Geofabrik, UN/LOCODE, NGA WPI and OurAirports;
 - three benchmarks: Ministry of Ports cargo statistics, UN Comtrade and USGS Mineral Commodity Summaries;
