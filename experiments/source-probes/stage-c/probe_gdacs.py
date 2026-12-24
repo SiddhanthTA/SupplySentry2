@@ -79,6 +79,7 @@ def summarize_payload(payload: object) -> dict:
         "features_with_any_coordinate_vertex_in_pilot_bbox": 0,
         "duplicate_event_id_count": 0,
         "event_id_sample": [],
+        "feature_samples": [],
         "shape_check": "UNEXPECTED_TOP_LEVEL_SHAPE",
     }
     features = payload.get("features") if isinstance(payload, dict) else None
@@ -97,6 +98,7 @@ def summarize_payload(payload: object) -> dict:
     event_types = Counter()
     alert_levels = Counter()
     event_ids = []
+    feature_samples = []
     features_with_geometry = 0
     features_in_bbox = 0
 
@@ -109,6 +111,13 @@ def summarize_payload(payload: object) -> dict:
         property_keys.update(properties.keys())
 
         geometry = feature.get("geometry")
+        geometry_type = geometry.get("type") if isinstance(geometry, dict) else None
+        if len(feature_samples) < 5:
+            feature_samples.append({
+                "feature_id": feature.get("id"),
+                "geometry_type": geometry_type,
+                "properties": properties,
+            })
         if isinstance(geometry, dict):
             features_with_geometry += 1
             geometry_type = geometry.get("type")
@@ -146,6 +155,7 @@ def summarize_payload(payload: object) -> dict:
         "features_with_any_coordinate_vertex_in_pilot_bbox": features_in_bbox,
         "duplicate_event_id_count": duplicates,
         "event_id_sample": list(dict.fromkeys(event_ids))[:15],
+        "feature_samples": feature_samples,
     })
     return summary
 
