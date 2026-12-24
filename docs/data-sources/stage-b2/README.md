@@ -38,7 +38,7 @@ The post-B1 [India hazard source addendum](india-hazard-source-addendum.md) reco
 The 46 candidates are not 46 interchangeable live APIs. They include operational feeds, warnings, observations, reference layers, benchmarks, policy datasets, routing components and marketplaces. The matrix now distinguishes those roles and avoids counting Geofabrik as a second underlying source next to OSM, or the IMD catalogue as a separate connector from the actual IMD marine products.
 
 The proposed Stage C portfolio remains **13 validation items plus one conditional USGS earthquake comparator**. Two supplementary candidates are recorded separately: Google News RSS (strong technical results, but HOLD pending rights clarification) and UKMTO (valuable maritime-security context, but access-gated after a historical 403):
-- six core operational/context candidates: PortWatch, IMD marine products, TomTom, AviationWeather.gov, GDACS and IPA daily vessel-position reports;
+- seven core operational/context candidates: PortWatch, Open-Meteo Marine, IMD marine products, TomTom, AviationWeather.gov, GDACS and IPA daily vessel-position reports;
 - four reference layers: OSM/Geofabrik, UN/LOCODE, NGA WPI and OurAirports;
 - three benchmarks: Ministry of Ports cargo statistics, UN Comtrade and USGS Mineral Commodity Summaries;
 - one conditional comparator: USGS Earthquake Feeds against GDACS.
