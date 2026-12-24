@@ -6,6 +6,18 @@
 **Base branch:** `main`  
 **Phase boundary:** research, endpoint feasibility, data-quality evaluation and recommendations only.
 
+
+## Current Stage C status — 2026-12-24
+
+**Stage C is approved and in progress.** The current authorised portfolio is 14 validation items plus the conditional USGS Earthquake Feeds comparator. The current pilot is Chennai–Ennore–Kamarajar, with Mumbai–JNPA / Navi Mumbai as fallback. This current status supersedes the historical pre-approval wording in the Stage B2 handoff below; the Stage B2 documents remain historical records and have not been rewritten.
+
+- [Stage C workspace](stage-c/README.md)
+- [Stage C experiment plan](stage-c/stage-c-experiment-plan.md)
+- [Stage C progress matrix](stage-c/stage-c-progress-matrix.md)
+- [Open-Meteo Marine Stage C report](stage-c/reports/open-meteo-marine.md)
+
+The first controlled local test is the standalone Open-Meteo Marine probe. The older broad/multi-region probes are not the current first task. No production connector, database schema, agent or frontend implementation is part of Stage C.
+
 ## Purpose
 
 This work identifies data sources that can provide useful, reliable and legally usable information for potential supply-chain disruption monitoring. The controlling MASTER PROJECT INSTRUCTIONS dated 2026-12-23 require maritime, road and air transport. Rail candidates remain in the discovery inventory as optional/future research and are not a required transport mode under that brief.
@@ -19,7 +31,7 @@ A source is not integration-ready merely because its website exists or an endpoi
 - Preserve source provenance and original source semantics. Missing values remain unknown; do not fabricate coordinates, dates or severity.
 - Do not collect, commit or request credentials in chat. Do not start paid subscriptions or billable usage.
 - Use official documentation first. Record endpoint results with actual UTC test timestamps.
-- Stage C endpoint probes may be run only after the user has reviewed and explicitly approved the Stage B handoff; provide paste-ready Windows PowerShell commands at that point.
+- Stage C endpoint probes are now authorised by the user's 2026-12-24 continuation approval; run only the documented bounded tests, with paste-ready Windows PowerShell instructions.
 - Keep production connectors, agents, final database tables, LLM workflows and simulations out of Phase 2.
 
 ## Readiness lifecycle
@@ -50,6 +62,7 @@ Passing one stage does not imply passing the next.
 | [Stage A source discovery inventory](source-discovery-inventory.md) | Broad source universe across maritime, road, rail, air, weather, hazards, geopolitics, trade, news and reference datasets |
 | [Stage B1 consolidated screening matrix](source-screening-stage-b1.md) | Candidate-by-candidate B1 disposition for all 79 Stage A inventory entries; separates KEEP, CONDITIONAL, DEFER, NOT A SOURCE, DUPLICATE and REJECT decisions |
 | [Stage B1 supplemental screens](stage-b1/README.md) | Quick assessments for previously uncovered road, rail, maritime, weather, benchmark and reference candidates |
+| [Stage C practical feasibility workspace](stage-c/README.md) | Current approved bounded experiment plan, progress matrix and individual Stage C reports |
 | [Stage B2 research workspace](stage-b2/README.md) | Candidate-by-candidate B2 research and review handoff for all 46 KEEP/CONDITIONAL entries |
 | [B2 access and usage-rights register](stage-b2/access-and-usage-rights-register.md) | Provider-specific access, quotas, cost, attribution, storage/display and outstanding permission gates |
 | [B2 completion decision](stage-b2/stage-b-completion-decision.md) | Reconciled Stage B handoff for all 46 qualifying B1 candidates and explicit Stage C approval boundary |
