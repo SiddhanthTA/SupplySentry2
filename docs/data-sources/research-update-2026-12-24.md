@@ -97,7 +97,7 @@ OSM data are under the [Open Database License (ODbL)](https://www.openstreetmap.
 
 ### 4.5 Road traffic: TomTom Orbis v2 compared with HERE
 
-TomTom's current [Orbis Maps v2 Traffic API documentation](https://docs.tomtom.com/traffic-api/documentation/orbis-maps/traffic/traffic-api) describes traffic incident and flow services, requires an account/API key, and has a freemium plan. Its [market coverage page](https://docs.tomtom.com/traffic-api/documentation/orbis-maps/market-coverage) lists India for both Traffic Incidents and Traffic Flow. Its [pricing page](https://docs.tomtom.com/pricing) separates monthly allowances by API product.
+TomTom's current [Orbis Maps v2 Traffic API documentation](https://docs.tomtom.com/traffic-api/documentation/tomtom-orbis-maps/v2/product-information/introduction) describes traffic incident and flow services, requires an account/API key, and has a freemium plan. Its [market coverage page](https://docs.tomtom.com/traffic-api/documentation/tomtom-orbis-maps/v2/product-information/market-coverage) lists India for both Traffic Incidents and Traffic Flow. Its [pricing page](https://docs.tomtom.com/pricing) separates monthly allowances by API product.
 
 **Quota warning:** the currently documented Orbis traffic products list 2,500 monthly requests for Traffic Incidents API Details and 200,000 monthly requests for Traffic Flow & Incidents vector tiles (with a separate raster-tile allowance). A 20,000 monthly Traffic Flow Segment Data allowance appears under a separate TomTom Maps product listing. Do not apply that 20,000 figure to Orbis v2 unless the exact product and entitlement are confirmed in the developer account. Quotas and pricing can change.
 
