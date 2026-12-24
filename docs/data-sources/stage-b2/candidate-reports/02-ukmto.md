@@ -1,58 +1,79 @@
-# Stage B2 candidate 02 — UK Maritime Trade Operations (UKMTO)
+# Stage B2 supplementary reassessment — UK Maritime Trade Operations (UKMTO)
 
 **B1 inventory row:** 6  
-**B1 disposition:** CONDITIONAL  
 **Research date:** 2026-12-24  
-**Assessment state:** DOCUMENTATION_PARTIALLY_VERIFIED; machine-readable access and legacy endpoint not verified.
+**Assessment state:** DOCUMENTATION_REVIEWED + HISTORICAL_ENDPOINT_EVIDENCE; CURRENT_MACHINE_ACCESS_UNRELIABLE  
+**Project role:** maritime security incident and advisory context  
+**Important classification:** UKMTO is NOT an ocean-current data source.
 
-## 1. What this is
+## 1. What UKMTO actually provides
 
-UKMTO is a maritime-security coordination and reporting organisation. Its public-facing material provides security alerts and regional risk information for mariners. It is an authoritative operational information source for relevant maritime-security events, but it is not a general global port, weather or vessel-position API.
+UKMTO is a maritime-security coordination and incident-reporting organisation. Its warnings and advisories cover security events and suspicious activity relevant to mariners, especially within its Voluntary Reporting Area (VRA). It is not a provider of ocean-current measurements, wave forecasts, general weather observations, AIS vessel tracks or universal port-status data.
 
-## 2. Evidence reviewed
+The official UKMTO site describes warnings as notices of attacks, boardings, hijackings and other maritime-security incidents, and advisories as security-related reports that support situational awareness. Its reporting scheme is voluntary.
 
-- UK government guidance identifies UKMTO as a 24-hour contact for regional maritime-security briefs and directs users to UKMTO's website for current maritime-security alerts: [GOV.UK sea and piracy safety guidance](https://www.gov.uk/guidance/sea-river-and-piracy-safety).
-- The B1 screening recorded that no supported public developer API had been established. A legacy JSON URL had been mentioned in earlier experiments, but its documentation, stability, current ownership and reuse terms were not substantiated in the reviewed official material.
-- Government guidance on navigational warnings separately describes broadcast mechanisms such as NAVTEX and SafetyNET. Those mechanisms should not be mistaken for a UKMTO API.
+## 2. Evidence from the user's earlier experiments
 
-## 3. Project fit and coverage
+The earlier project experiments produced meaningful but conflicting access evidence:
 
-**Primary role:** maritime security incident and advisory discovery.  
-**Mode:** maritime.  
-**Geography:** security alerts are regionally focused and depend on the event/security remit; do not infer uniform coverage of all shipping lanes or the Chennai coastal area.  
-**Time behaviour:** alerts are event-driven; publication and update timestamps need to be preserved.
+- Earlier successful request to the legacy URL `https://sccd.royalnavy.mod.uk/api/ukmto/all` returned **83 structured records and 22 fields**. The historical sample included incident locations, dates and narrative-like fields. The data were useful for maritime-security context.
+- A later request to the same endpoint returned **HTTP 403**, so the endpoint cannot be treated as consistently accessible.
+- The earlier sample was a snapshot, not proof of a supported public API, guaranteed update frequency, complete coverage or permission for automated reuse.
+- The 83 records were concentrated in security-sensitive regional areas, including the Strait of Hormuz and Gulf of Oman. They do not establish strong Chennai-coastal coverage.
 
-This source could supply high-value maritime security context where a relevant alert exists. It is not a continuous port-operational status feed and it cannot be used to infer that a particular shipment or vessel was affected without a verified spatial and temporal match.
+This is stronger evidence than a documentation-only candidate, but it does not resolve the current access and rights questions.
 
-## 4. Access, cost and rights
+## 3. Current official access route
 
-Public alerts can be viewed on the official UKMTO website. A public, documented, supported API, RSS feed or bulk-download mechanism has not been established from the official evidence reviewed here. Permission for automated scraping, storage, display and redistribution is therefore unresolved.
+The current official UKMTO website provides:
+- public maritime-security alerts and partner products;
+- incident-reporting forms and contact details;
+- a voluntary reporting scheme;
+- email subscriptions to warnings, advisories and partner products.
 
-No account, subscription or paid access should be created for this research.
+UKMTO's FAQ says subscriptions are free, but requests are reviewed and approved by UKMTO operators. A free email subscription is not the same thing as a public API or permission to automate collection, store messages indefinitely, or redistribute their contents.
 
-## 5. Limitations and risks
+No current official public developer API or supported bulk machine-readable endpoint was established in this reassessment. The legacy JSON URL remains an unverified route and has previously returned 403.
 
-- The project must not silently treat a legacy endpoint as a supported service.
-- Manual public visibility does not automatically grant automated-use or redistribution rights.
-- Alert geography may be broad or security-area specific, not a precise transport corridor.
-- A reported incident is not proof of direct exposure to a synthetic company or shipment.
-- Event updates, cancellations and superseded alerts need clear handling to avoid stale risk records.
+## 4. Project fit
 
-## 6. B2 disposition
+**Useful for:** maritime-security risk discovery, such as reported attacks, suspicious activity, boarding, hijacking and relevant security advisories.
 
-**Retain as a conditional maritime-security candidate, but do not count it as a confirmed machine-ingestible feed.** It should remain outside the primary automated shortlist unless UKMTO documents or confirms a permitted machine-readable distribution route.
+**Not useful for:** ocean currents, wave height, wind, tides, general sea-state forecasts, vessel tracking or confirmed shipment delay.
 
-For the Chennai pilot, its regional relevance must be established before spending Stage C effort on it.
+For SupplySentry2, a UKMTO alert could become evidence for a maritime risk event. It must not automatically be treated as proof that a particular vessel or synthetic shipment was affected. The system would need to compare event location and time with a route or exposure window, and preserve the alert's original status and uncertainty.
 
-## 7. Unresolved questions
+UKMTO's regional remit means it is more useful for wider maritime-route context than as a guaranteed local Chennai port feed.
 
-1. Does UKMTO offer an official RSS, API, email distribution or machine-readable alert feed suitable for this use?
-2. Are automated retrieval, persistent storage, derived analysis and public display permitted?
-3. What geographic boundaries, alert identifiers, issue times and update/supersession semantics are available?
-4. Does the alert scope include the selected pilot's sea approaches, or is it useful only for wider context?
+## 5. Access, cost and usage rights
+
+- Public alert pages are viewable.
+- Official email subscriptions are described as free but subject to approval.
+- Current API/bulk access is not established.
+- Automated retrieval, persistent storage, derived analysis and dashboard display permissions remain unconfirmed.
+- Do not work around HTTP 403 or use an undocumented endpoint as if it were an approved interface.
+
+No account, subscription, permission request or paid access was created during this reassessment.
+
+## 6. Stage B disposition
+
+**REVISE FROM: HOLD — ACCESS / RIGHTS**  
+**TO: CONDITIONAL — HIGH-VALUE MARITIME SECURITY INPUT; ACCESS GATED**
+
+Reason: the user's earlier 83-record test demonstrates real technical and analytical value, while the later 403 and absence of a confirmed supported API prevent a reliable automated-ingestion recommendation. Keep UKMTO visible in the candidate portfolio. Before any Stage C automated test, obtain confirmation of a supported feed/API or an approved subscription-based route and permitted use.
+
+Do not count it as an ocean-current source. Keep ocean-current variables under the marine-observation/forecast source group, such as Open-Meteo Marine or a suitable official Indian marine product.
+
+## 7. Questions to resolve before Stage C
+
+1. Can UKMTO confirm a supported machine-readable feed or API for academic research?
+2. Can an approved email subscription be used for automated ingestion, or is it intended only for direct subscriber reading?
+3. What are the permitted retention, derived-analysis, display and redistribution conditions?
+4. Does the available alert geography add useful exposure coverage for the project's selected routes?
 
 ## Sources
 
-- [GOV.UK: Travel abroad by sea — regional risks](https://www.gov.uk/guidance/sea-river-and-piracy-safety)
-- [GOV.UK: Navigational guidance and warnings](https://www.gov.uk/maritime-safety-weather-and-navigation/navigational-guidance-and-warnings)
-- [B1 consolidated matrix, row 6](../../source-screening-stage-b1.md)
+- [UKMTO — About UKMTO](https://www.ukmto.org/about-ukmto)
+- [UKMTO — Reporting and Voluntary Reporting Scheme](https://www.ukmto.org/reporting)
+- [UKMTO — official FAQ and terminology](https://www.ukmto.org/about-ukmto)
+- User's prior project test evidence: 83 records/22 fields on an earlier request; subsequent HTTP 403. These are historical observations, not current endpoint verification.
