@@ -79,7 +79,7 @@ The initial Stage C baseline is documentation-verified from Stage B2. Historical
 ## Batch sequence
 
 - **Batch 1A — Open-Meteo Marine:** first controlled local test, two separate pilot-port reference points, three forecast days and a small set of wave/current variables.
-- **Batch 1B — AviationWeather.gov and GDACS:** bounded public endpoint tests for VOMM METAR/TAF and a small recent multi-hazard sample.
+- **Batch 1B — AviationWeather.gov and GDACS:** VOMM METAR/TAF endpoint and structure screen passed; GDACS bounded multi-hazard sample remains next.
 - **Batch 1C — public reference files:** one regional OSM/Geofabrik extract, UN/LOCODE, NGA WPI and OurAirports. Download size and data terms must be checked before fetching.
 - **Batch 2 — maritime and port sources:** PortWatch, IMD marine products and IPA vessel-position reports, respecting each source's access and rights gate.
 - **Batch 3 — road traffic:** TomTom Orbis Traffic v2 only if a user-owned free-tier key is available; no paid billing or plan change.
