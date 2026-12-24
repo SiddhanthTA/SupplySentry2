@@ -68,7 +68,25 @@ Check:
 
 Do not convert a generic marine forecast or severe-weather warning into a port closure.
 
-### Test 3 — AviationWeather VOMM, VABB, VOVZ, VECC and VOCI
+### Test 3 — IMD district warning, nowcast and river-basin QPF
+
+The focused probe requests:
+- `/api/v1/districtwarning`
+- `/api/v1/districtnowcast`
+- `/api/v1/basinqpf`
+
+Inspect:
+- district/station/basin names and IDs;
+- warning issue date/time and validity fields;
+- Day_1 through Day_5 district warning codes and severity colours;
+- nowcast categories, consolidated message and valid-until time;
+- river basin/sub-basin and Day1 through Day5 rainfall forecast values;
+- whether returned districts/basins actually correspond to the five candidate regions;
+- whether missing rows mean no warning, no forecast, inaccessible data or an unrepresented district/basin.
+
+District warnings and nowcasts provide weather-risk context; basin QPF provides forecast rainfall. Neither is a road closure, river level observation or confirmed flood impact. The local geography and forecast validity must be checked separately.
+
+### Test 4 — AviationWeather VOMM, VABB, VOVZ, VECC and VOCI
 
 **Question:** Does the public API return usable current METAR and TAF observations/forecasts for Chennai, Mumbai, Visakhapatnam, Kolkata and Cochin airports?
 
@@ -80,11 +98,11 @@ Check:
 
 Do not treat METAR/TAF as flight delay or airport closure data. Compare missing/stale reports across stations rather than assuming all five have equal reporting density.
 
-### Test 4 — IMD NHAI highway-warning access clarification
+### Test 5 — IMD NHAI highway-warning access clarification
 
 The current [IMD API index](https://api.imd.gov.in/public/api_reference.html) lists **Highway Nowcast Warning** and **Highway Warning - 5 Days** under NHAI APIs, but the reviewed public reference does not provide their endpoint URLs, field schema or access procedure. Do not guess a URL or attempt undocumented endpoints. Ask IMD for the current endpoint specification, authentication procedure, sample response, geographic coverage, update schedule and permitted academic storage/display. If IMD supplies a documented public URL and access is permitted, add a separate one-request probe. These products would be weather-related highway warnings, not a full incident/traffic-flow feed.
 
-### Test 5 — Road API comparison
+### Test 6 — Road API comparison
 
 Run this only after a legitimate developer key has been obtained and the account terms/pricing are understood. Do not paste keys into chat or commit them.
 
@@ -98,7 +116,7 @@ After the public-source tests are reviewed, choose the two or three best-support
 
 Use one or two read-only requests per endpoint, not continuous polling. If no key is available, leave this test pending rather than signing up for a paid plan.
 
-### Test 6 — GDACS hazard discovery and local spatial check
+### Test 7 — GDACS hazard discovery and local spatial check
 
 The focused PowerShell probe obtains one recent global event sample to inspect the response structure and geometry. That sample is **not** a local-impact test. After receiving the output, run a bounded query for recent events or use the event geometries returned by the source, then compare their actual footprints with the selected pilot assets/corridors in GIS. Inspect:
 - event ID and episode ID;
@@ -107,7 +125,7 @@ The focused PowerShell probe obtains one recent global event sample to inspect t
 - whether the event footprint intersects the pilot assets or corridors;
 - whether a blank geometry is distinguishable from an event with no local impact.
 
-### Test 7 — Open-Meteo Marine forecast comparison
+### Test 8 — Open-Meteo Marine forecast comparison
 
 The focused probe requests one forecast sample for each candidate where a matching PortWatch port coordinate is available. Inspect:
 - requested coordinate versus returned model/grid coordinate;
@@ -118,7 +136,29 @@ The focused probe requests one forecast sample for each candidate where a matchi
 
 A forecast is not an observed sea condition, port closure or confirmed shipment disruption. If the model-grid point is materially distant from the port, record that limitation.
 
-### Test 8 — Google News RSS local discovery comparison
+### Test 9 — CWC Advisory Flood Forecast and INCOIS ERDDAP
+
+**CWC AFF portal**
+- Verify HTTP status/content type and capture the displayed Last model run timestamp.
+- Record page script references and any visible data-loading paths surfaced by the script output.
+- Compare the model run time against retrieval time; do not treat the three-hour published update schedule as proof every station is current.
+- If a documented machine-readable data endpoint is identified, inspect only a tiny read-only station sample, with endpoint/schema evidence. Do not guess hidden endpoints or bypass access controls.
+- Record station name/ID, basin, forecast horizon, value units, forecast validity and update timestamp if values become accessible.
+- Forecast uncertainty and reservoir/rainfall dependencies must be retained in any interpretation.
+
+**INCOIS ERDDAP**
+- Inspect the returned dataset IDs, titles, summaries and service types.
+- Identify whether an operational wave forecast dataset actually exists in the accessible catalog; do not assume that the RSMC web page and ERDDAP catalog are the same product.
+- For promising datasets, inspect metadata for variables, units, time coverage, latitude/longitude bounds, resolution, update period and access restrictions.
+- Only after identifying an appropriate dataset, request a tiny subset for one candidate port coordinate and one recent time point. Do not download a full grid.
+- Compare the returned time and grid coordinate with the requested location and retrieval time.
+- Confirm permitted academic use, storage, display and attribution.
+
+The probe only checks portal freshness/script references for CWC and the INCOIS catalog. It does not yet retrieve station forecast values or an INCOIS wave grid subset. Those are follow-up experiments only if a documented, useful endpoint/dataset is identified.
+
+**MOSDAC GSMaP_ISRO** is not included in the first probe because its current product page describes SSO downloads and Version 1.0 Beta. Keep it deferred unless a rainfall data gap remains.
+
+### Test 10 — Google News RSS local discovery comparison
 
 The five-region probe runs one 30-day, location-focused Google News RSS search per candidate region. It prints only the headline, publisher, published time and link.
 
@@ -134,7 +174,7 @@ This is a discovery-quality comparison, not proof that a disruption occurred. Op
 
 GDELT remains a secondary comparator only. Do not add it automatically because the earlier experiment showed noise and duplicate candidates.
 
-### Test 9 — OSM reference extraction
+### Test 11 — OSM reference extraction
 
 Download only the regional extract for the selected pilot (not the entire India PBF) if a local GIS sample is needed. Inspect:
 - port boundaries or mapped port features;
@@ -148,7 +188,7 @@ OSM mapping is not evidence of a live closure.
 
 The existing [generic public-source probe](../../../experiments/source-probes/probe_public_sources.ps1) already includes broad requests for GDACS, Open-Meteo Marine, generic PortWatch rows, IMD marine endpoints and AviationWeather METAR for VOMM. It does not compare the candidate ports or airport stations.
 
-The [five-region pilot probe](../../../experiments/source-probes/probe_pilot_region.ps1) locates candidate port IDs for all five regional clusters, retrieves up to five latest daily rows per matched port, queries current IMD marine and district warning/nowcast endpoints and requests AviationWeather METAR/TAF for VOMM, VABB, VOVZ, VECC and VOCI. It also requests one Open-Meteo Marine forecast sample per region using a returned PortWatch port coordinate, one recent **global** GDACS sample to inspect event properties/geometry, and one 30-day location-focused Google News RSS query per region that returns only headline metadata. The GDACS sample does not perform a local spatial-intersection test. RSS search results do not verify incidents. The probe is read-only and does not require credentials. Run it instead of the generic probe for this comparative round.
+The [five-region pilot probe](../../../experiments/source-probes/probe_pilot_region.ps1) locates candidate port IDs for all five regional clusters, retrieves up to five latest daily rows per matched port, queries current IMD marine, district warning/nowcast and river-basin QPF endpoints and requests AviationWeather METAR/TAF for VOMM, VABB, VOVZ, VECC and VOCI. It also requests one Open-Meteo Marine forecast sample per region using a returned PortWatch port coordinate, one CWC AFF portal freshness/script-reference check, one INCOIS ERDDAP catalog search, one recent **global** GDACS sample to inspect event properties/geometry, and one 30-day location-focused Google News RSS query per region that returns only headline metadata. The CWC check does not retrieve river forecast values, and the INCOIS check does not download a wave subset. The GDACS sample does not perform a local spatial-intersection test. RSS search results do not verify incidents. The probe is read-only and does not require credentials. Run it instead of the generic probe for this comparative round.
 
 ## 5. What to share after running the probe
 
