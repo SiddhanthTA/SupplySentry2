@@ -1,4 +1,4 @@
-"""Bounded Open-Meteo Marine feasibility probe for the Chennai pilot.
+r"""Bounded Open-Meteo Marine feasibility probe for the Chennai pilot.
 
 Run from the repository root:
     py -3.12 .\experiments\source-probes\stage-c\probe_open_meteo_marine.py
