@@ -227,10 +227,10 @@ if (-not $script:StopAfterRateLimit) {
     # 2b. Open-Meteo Marine: one forecast sample per candidate region,
     # using a matching PortWatch port coordinate (not an arbitrary city-centre point).
     $marineGroups = @(
-        @{ Name = "Chennai/Kamarajar"; Pattern = "(?i)Chennai|Kamarajar|Ennore" },
-        @{ Name = "Mumbai/JNPA"; Pattern = "(?i)Mumbai|Jawaharlal Nehru|JNPA|Nhava Sheva" },
+        @{ Name = "Chennai/Kamarajar"; Pattern = "(?i)Chennai|Madras|Kamarajar|Ennore" },
+        @{ Name = "Mumbai/JNPA"; Pattern = "(?i)Mumbai|Bombay|Jawaharlal Nehru|JNPA|Nhava Sheva" },
         @{ Name = "Visakhapatnam"; Pattern = "(?i)Visakhapatnam|Vishakhapatnam|Vizag" },
-        @{ Name = "Kolkata/Haldia"; Pattern = "(?i)Kolkata|Haldia" },
+        @{ Name = "Kolkata/Haldia"; Pattern = "(?i)Kolkata|Calcutta|Haldia" },
         @{ Name = "Cochin/Kochi"; Pattern = "(?i)Cochin|Kochi" }
     )
 
