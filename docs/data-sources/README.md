@@ -48,6 +48,12 @@ Passing one stage does not imply passing the next.
 | [Integration recommendations](integration-recommendations.md) | Phase 3 shortlist and implementation order |
 | [Research update — 2026-12-24](research-update-2026-12-24.md) | Dated endpoint evidence, additional official-source findings and revised provisional shortlist |
 | [Stage A source discovery inventory](source-discovery-inventory.md) | Broad source universe across maritime, road, rail, air, weather, hazards, geopolitics, trade, news and reference datasets |
+| [Stage B1 consolidated screening matrix](source-screening-stage-b1.md) | Candidate-by-candidate B1 disposition for all 79 Stage A inventory entries; separates KEEP, CONDITIONAL, DEFER, NOT A SOURCE, DUPLICATE and REJECT decisions |
+| [Stage B1 supplemental screens](stage-b1/README.md) | Quick assessments for previously uncovered road, rail, maritime, weather, benchmark and reference candidates |
+
+## Stage B1 screening result
+
+The Stage A inventory contains 79 candidate entries, not 79 unique APIs. A consolidated B1 screen now records each entry's disposition and links it to an existing detailed report or a supplemental quick-screen report. B1 completion means the candidate universe has been triaged; it does not mean any source has passed endpoint, full data-quality or licence approval. The next work stage is B2 deep evaluation of the retained candidates.
 
 ## Experiments
 
@@ -73,3 +79,4 @@ The hosted research runtime could not retrieve most external source data endpoin
 - **2026-12-23:** Retrieved and parsed the USGS past-day GeoJSON endpoint via hosted web retrieval: feed metadata reported status 200, 225 features, and generated timestamp `2026-12-23T12:14:59Z`. Other data endpoint tests remained pending local PowerShell tests.
 - **2026-12-23:** Expanded the source review to include Copernicus EMS, GloFAS/GFM, NOAA Marine Cadastre AIS, IMD Coastal Bulletin/Port Signal, India AAI aeronautical access, FAA SWIM, FlightAware and Cirium. Added dataset, quality, normalisation, licensing and integration-planning documents; added a 14-request read-only PowerShell probe.
 - **2026-12-24:** Compared the existing Phase 2 branch against `main`; inspected the existing source-research documents and probe. Added a dated evidence update covering the latest USGS response, PortWatch metadata, GDACS, IMD, OSM, TomTom Orbis v2, HERE, AviationWeather, BTS, Eurostat, Copernicus and CPPI. No integration approval was granted.
+- **2026-12-24:** Completed a candidate-level Stage B1 screen of all 79 Stage A inventory entries. Reused the 52 existing Stage B reports, added four supplemental candidate-screen reports and the consolidated disposition matrix. Main remains untouched; no source was marked APPROVED_FOR_INTEGRATION.
