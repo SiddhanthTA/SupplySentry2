@@ -98,7 +98,7 @@ Run the new audit script against the same saved pagination run. It reads both ra
 Naive timestamps are preserved as timezone-naive. The script does not silently assign UTC. The query-window comparison uses calendar dates and does not claim exact instant-level semantics.
 
 ~~~powershell
-py -3.12 .\\experiments\\source-probes\\stage-c\\validate_gdacs_saved_pages.py --run-dir .\\data\\source-experiments\\stage-c\\gdacs-pagination\\run_20261224T125127Z
+py -3.12 .\experiments\source-probes\stage-c\validate_gdacs_saved_pages.py --run-dir .\data\source-experiments\stage-c\gdacs-pagination\run_20261224T125127Z
 ~~~
 
 **F2 — Event-detail and geometry-link check (not warranted for this returned sample)**
