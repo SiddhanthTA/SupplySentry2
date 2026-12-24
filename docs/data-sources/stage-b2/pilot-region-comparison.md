@@ -175,3 +175,44 @@ If PortWatch or IMD cannot provide usable local records for a candidate, do not 
 - **Decision state:** `PILOT_NOT_SELECTED`; select one only after comparative local endpoint samples and source-terms checks.
 
 B2.3 documentation review and B2.4 shortlist/test planning are complete. The next step is Stage C: run the focused five-region probe, review actual records, then compare the same road and airport source families across the strongest remaining candidates.
+
+
+## 8. Stage B documentation decision — working pilot recommendation (24 December 2026)
+
+The earlier status above deliberately left the pilot unselected pending endpoint samples. The completed documentation-only Stage B review now makes a **working recommendation for the first Stage C comparison**:
+
+**Recommended working pilot: Chennai–Ennore–Kamarajar.**  
+**Fallback: Mumbai–JNPA / Navi Mumbai.**
+
+This does not claim Chennai has better live API coverage. No candidate-region PortWatch rows, current IMD local-warning payloads, local TomTom/HERE responses or airport METAR/TAF records were retrieved in this documentation-only decision. Those are Stage C questions.
+
+Why Chennai is the preferred first test boundary:
+1. It contains two distinct port facilities, Chennai Port and Kamarajar Port. They can be checked separately, preserving source IDs.
+2. Kamarajar's published connectivity identifies specific access roads and national-highway links. This makes it practical to define bounded traffic corridors.
+3. Chennai airport VOMM provides a documented airport-weather test point. AviationWeather.gov states that METAR and TAF products have worldwide coverage.
+4. The region is a manageable multi-port / road / airport evaluation boundary, without making the whole state or the entire Indian coast the first test area.
+5. Its combined FY 2025-26 throughput of 107.00 MMT is useful context, but not the reason to claim better data.
+
+Mumbai–JNPA remains the main fallback because Mumbai Port and JNPA had the largest combined FY 2025-26 cargo among the five candidates at 177.16 MMT, and JNPA alone handled 8.17 million TEUs. That scale does not prove feed quality. Its broader geography is a reason to keep it as the backup rather than automatically making it the first test.
+
+### What would overturn the working recommendation?
+
+Revisit the pilot if the first Chennai checks show any of the following:
+- PortWatch has no usable, separately identifiable recent rows for Chennai Port and Kamarajar, or its use terms do not permit the intended workflow.
+- IMD has no accessible or geographically meaningful marine warning product for the cluster and no acceptable alternative.
+- Road incidents/flow are absent or materially sparse on the documented port-access corridors.
+- VOMM METAR/TAF is not returned with usable timestamps, or the airport-weather layer adds no useful aviation context.
+- The combined dataset and reference layers cannot support a defensible pilot without fabricating real-world incidents.
+
+If that occurs, compare Mumbai–JNPA next using the same criteria. Do not select a different region solely by cargo volume.
+
+### Scope of the Stage C geography test
+
+Start with:
+- Chennai Port and Kamarajar Port as **separate** maritime identities;
+- documented Kamarajar port-access road corridors;
+- Chennai International Airport (VOMM);
+- relevant current IMD marine/coastal layers if the API access route is permitted;
+- local intersection of any GDACS geometry with the defined pilot assets, not a global sample alone.
+
+Use other candidate regions only as a fallback/comparator when results justify it. The five-region exploratory script is not the default Stage C plan.
