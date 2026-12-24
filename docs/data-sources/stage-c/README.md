@@ -1,7 +1,7 @@
 # Stage C — Practical Source Feasibility Experiments
 
 **Research date:** 2026-12-24  
-**Branch:** \`phase-2/source-feasibility\`  
+**Branch:** `phase-2/source-feasibility`  
 **Status:** **APPROVED TO PROCEED — IN PROGRESS**  
 **Portfolio:** 14 validation items + 1 conditional comparator  
 **Working pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu  
@@ -65,15 +65,15 @@ Google News RSS remains on hold pending a rights/automated-use clarification. UK
 
 Use the following states without skipping levels:
 
-1. \`CANDIDATE_ONLY\`
-2. \`DOCUMENTATION_VERIFIED\`
-3. \`ENDPOINT_TESTED\`
-4. \`RESPONSE_PARSED\`
-5. \`DATA_QUALITY_CHECKED\`
-6. \`USAGE_TERMS_REVIEWED\`
-7. \`APPROVED_FOR_INTEGRATION\`
+1. `CANDIDATE_ONLY`
+2. `DOCUMENTATION_VERIFIED`
+3. `ENDPOINT_TESTED`
+4. `RESPONSE_PARSED`
+5. `DATA_QUALITY_CHECKED`
+6. `USAGE_TERMS_REVIEWED`
+7. `APPROVED_FOR_INTEGRATION`
 
-The initial Stage C baseline is documentation-verified from Stage B2. Historical experiments are recorded separately and do not automatically count as a reproducible Stage C result. At the start of Stage C, no source has reached \`APPROVED_FOR_INTEGRATION\`.
+The initial Stage C baseline is documentation-verified from Stage B2. Historical experiments are recorded separately and do not automatically count as a reproducible Stage C result. At the start of Stage C, no source has reached `APPROVED_FOR_INTEGRATION`.
 
 ## Batch sequence
 
@@ -87,11 +87,16 @@ The initial Stage C baseline is documentation-verified from Stage B2. Historical
 
 The batches are intentionally incremental. The next dependent batch should be prepared after the previous results are inspected.
 
+
+## Open-Meteo forecast-horizon documentation note
+
+The current official Marine API page contains conflicting horizon statements: its overview text says up to 16 days, while the `forecast_days` parameter definition lists a range of 0–8 days. The effective maximum is therefore **unresolved from the page alone**. Batch 1A requests three days, which is within both statements. Record the actual endpoint behaviour and do not rely on an extended horizon until the provider documentation is clarified.
+
 ## First local experiment
 
 The first experiment uses the standalone script:
 
-\`experiments/source-probes/stage-c/probe_open_meteo_marine.py\`
+`experiments/source-probes/stage-c/probe_open_meteo_marine.py`
 
 Run it from the repository root in Windows PowerShell:
 
@@ -103,7 +108,7 @@ It uses Python's standard library only. It does not require an API key, create a
 
 The script saves raw responses and a compact summary locally under:
 
-\`data/source-experiments/stage-c/open-meteo-marine/\`
+`data/source-experiments/stage-c/open-meteo-marine/`
 
 That output directory is excluded by .gitignore. Do not commit raw experiment outputs. Share the terminal summary and the generated summary.json with the research conversation; do not paste credentials.
 
@@ -122,4 +127,4 @@ That output directory is excluded by .gitignore. Do not commit raw experiment ou
 
 ## Change control
 
-All Stage C research changes remain on \`phase-2/source-feasibility\`. Preserve Stage A and Stage B records, use incremental commits and do not create a pull request or merge into \`main\` unless requested.
+All Stage C research changes remain on `phase-2/source-feasibility`. Preserve Stage A and Stage B records, use incremental commits and do not create a pull request or merge into `main` unless requested.
