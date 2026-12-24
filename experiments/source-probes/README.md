@@ -4,13 +4,13 @@ Run these scripts from the repository root in Windows PowerShell. Stage C probes
 
 ## Current Stage C instruction
 
-Batch 1A Open-Meteo Marine's bounded technical sample has been run and reviewed. Batch 1B AviationWeather.gov's VOMM METAR/TAF endpoint and structure screen has passed. GDACS's first-page endpoint/structure screen has also passed, but its 14-day query hit the 100-record cap. The next local test is the bounded two-page pagination check:
+Batch 1A Open-Meteo Marine's bounded technical sample has been run and reviewed. Batch 1B AviationWeather.gov's VOMM METAR/TAF endpoint and structure screen has passed. GDACS's first-page and two-page pagination screens have also passed: two pages returned 200 distinct event IDs, but each page hit the 100-record cap. The next local test is an offline proximity analysis of the two saved raw pages:
 
 ```powershell
-py -3.12 .\experiments\source-probes\stage-c\probe_gdacs_pagination.py
+py -3.12 .\experiments\source-probes\stage-c\analyze_gdacs_pilot_proximity.py --run-dir .\data\source-experiments\stage-c\gdacs-pagination\run_20261224T125127Z
 ```
 
-This makes exactly two requests for the same 14-day search: the default first page and `pagenumber=2` (`pagesize=100`). It has no retries and does not attempt an exhaustive harvest. Review the [GDACS Stage C report](../../docs/data-sources/stage-c/reports/gdacs.md).
+This analysis makes no network requests. It reports the coarse pilot-box count and straight-line distance from returned event points/geometry vertices to the Chennai and Kamarajar reference points. It is not an impact calculation. Review the [GDACS Stage C report](../../docs/data-sources/stage-c/reports/gdacs.md).
 
 The older `probe_pilot_region.ps1` is a Stage B exploratory draft that bundles multiple providers and regions. It is **not** the Stage C current instruction. The general discovery probe is also not the current batch instruction. Follow the [Stage C experiment plan](../../docs/data-sources/stage-c/stage-c-experiment-plan.md) and [progress matrix](../../docs/data-sources/stage-c/stage-c-progress-matrix.md).
 
@@ -24,7 +24,7 @@ git branch --show-current
 git fetch origin
 git switch phase-2/source-feasibility
 git pull --ff-only origin phase-2/source-feasibility
-py -3.12 .\experiments\source-probes\stage-c\probe_gdacs_pagination.py
+py -3.12 .\experiments\source-probes\stage-c\analyze_gdacs_pilot_proximity.py --run-dir .\data\source-experiments\stage-c\gdacs-pagination\run_20261224T125127Z
 ```
 
 For PowerShell 7, `pwsh -NoProfile -File ...` is also fine.
