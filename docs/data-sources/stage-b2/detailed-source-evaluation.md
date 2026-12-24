@@ -1,0 +1,196 @@
+# Stage B2.3 — Detailed Source Investigation and Candidate Decisions
+
+**Research date:** 2026-12-24  
+**Working pilot:** Chennai–Ennore–Kamarajar, provisional  
+**Status:** Documentation review completed for the core candidate families; local access, response quality and final licence review remain open.
+
+## 1. B2.3 method
+
+B2.3 is not another broad scan of every item in the 79-entry Stage A inventory. It examines the candidate providers that could contribute distinct evidence to the pilot and the wider three-mode project.
+
+For each provider, keep separate what it actually reports, whether a machine-readable product is documented, geographic footprint, freshness/history, access and cost, storage/display/redistribution conditions, local sample evidence, and the role it could play in the final system.
+
+## 2. Detailed candidate review
+
+### 2.1 IMF PortWatch — maritime activity indicator
+
+**What it adds:** Daily port calls and activity indicators, plus trade and chokepoint context derived from AIS-related data. It is not vessel-by-vessel tracking and does not identify a specific shipment.
+
+**Technical evidence already checked:**
+- Public ArcGIS REST directory and metadata for the daily port table and port reference layer were retrieved.
+- Daily port data include fields such as date, port ID/name, country/ISO3 and activity/cargo-category counts.
+- The port reference layer includes port IDs, names, coordinates, LOCODE and point geometry.
+- The daily layer supports pagination. The inspected metadata reports a 1,000-record response cap for that table.
+- The site's current global coverage headline is a provider claim; it does not prove that a specific Indian port has complete or current daily records.
+
+**Access/cost:** The service directory and layer metadata were anonymously readable; no API key or subscription was documented for those public ArcGIS read endpoints. This is not a licence approval.
+
+**Important risk:** The exact licence/retention/derivative-use status of each PortWatch ArcGIS layer is not unambiguously stated in the reviewed metadata. Before recurring collection, dashboard display or redistribution, seek written confirmation from IMF/PortWatch.
+
+**Pilot-specific unknown:** No successful row-level query has yet verified Chennai Port or Kamarajar/Ennore records. This is the first targeted local test.
+
+**B2 disposition:** **HIGH_PRIORITY_CONDITIONAL**. Keep as a daily maritime activity/proxy source, subject to local row and usage-rights checks. Do not describe its records as individual vessel or shipment delays.
+
+Existing report: [IMF PortWatch API and datasets](../stage-b/imf-portwatch-api-and-datasets.md).
+
+### 2.2 IMD — India-specific official warnings and weather
+
+**What it adds:** The current IMD API reference lists Port Warning, Sea Area Bulletin, Coastal Bulletin and Fishermen Warning products. It also lists cyclone track/wind/cone products, district and subdivision warnings, rainfall/river-basin products, and two NHAI highway warning products.
+
+**Technical evidence already checked:**
+- Port Warning is documented as a list with port ID, port name, issuing office, date of issue and warning text.
+- Sea Area Bulletin and Coastal Bulletin examples contain named layers, issuing office, observation/validity/update times, wind, weather, visibility and sea condition.
+- The published Coastal Bulletin example contains a Port Signal field and is issued by ACWC Chennai for the South Tamilnadu coast. It is an old documentation example, not a current record for Chennai Port or Kamarajar Port.
+- Cyclone warning products may include geographic polygons.
+- The API index lists Highway Nowcast Warning and Highway Warning - 5 Days, but the exact endpoint details/fields for these two products were not established from the material reviewed.
+
+**Access/cost:** A current API registration/login portal exists. The public documentation does not clearly state whether the v1 endpoints require a key, token, session, IP allow-list or product entitlement. The older 2023 PHP API documentation mentions IP whitelisting; do not assume that same rule applies to the newer v1 URLs. No fee/quota or reuse permission was confirmed.
+
+**Pilot-specific unknown:** Need current responses for portwarning, seabulletin and coastalbulletin; identify Chennai/Kamarajar IDs and the actual layer labels. Also ask IMD for the proper access path and terms if unauthenticated requests are denied.
+
+**B2 disposition:** **HIGH_PRIORITY_CONDITIONAL**. This is the strongest India-specific official warning candidate in the current inventory, but it cannot be approved until access, payload and reuse are clear.
+
+Existing report: [IMD India marine weather and port warning APIs](../stage-b/imd-india-marine-weather-and-port-warning-apis.md). Official reference: [IMD API reference](https://api.imd.gov.in/public/api_reference.html).
+
+### 2.3 TomTom Orbis Traffic API v2 — road incidents and flow
+
+**What it adds:** Structured traffic incidents with geometry, plus a separate traffic-flow product. It can provide a current road-impact signal that complements IMD weather/hazard warnings.
+
+**Technical evidence already checked:**
+- Official Orbis v2 market table lists India for both Traffic Incidents and Traffic Flow.
+- Incident Details supports a bounding box in EPSG:4326 and requires an API key.
+- GET bounding boxes are limited to 10,000 km²; the response fields are selected through request headers.
+- The current pricing material lists a 2,500-request/month freemium allowance for Traffic Incidents API Details where Orbis Maps is included. Freemium plan documentation says the allowance is blocked when exhausted; do not assume overage is free.
+- The general Traffic QPS page gives a 10 QPS default but warns endpoint-specific limits may differ.
+
+**Important risk:** India market coverage does not guarantee equal density on port access roads, rural segments or every road class. The traffic report does not establish the legal status of an official road closure or prove a shipment is delayed.
+
+**Pilot-specific unknown:** No local incident sample has been retrieved for Chennai port-access corridors. No key has been created and no API account has been opened as part of this research.
+
+**B2 disposition:** **PREFERRED_ROAD_TEST_CANDIDATE**, conditional on user-approved developer access, same-corridor results and usage review. TomTom is the first provider to test because its public monthly incident allowance is more explicit than HERE's currently exposed static pricing information. This is a test priority, not a final vendor selection.
+
+Existing report: [TomTom Orbis Traffic API v2](../stage-b/tomtom-orbis-traffic-api-v2.md).
+
+### 2.4 HERE Traffic API v7 — alternative road provider
+
+**What it adds:** Separate incidents and flow JSON endpoints with bounding-box, circle and corridor queries, and multiple location-reference formats.
+
+**Technical evidence already checked:**
+- The official coverage page lists India - South, India - Central and India - North for incidents and flow.
+- The flow marker with an asterisk means Deep Coverage 2.0 support.
+- The API supports structured JSON with incident location/details and flow information.
+- The Base Plan is now the entry model; the retired Limited Plan must not be used as a current assumption.
+- Public static documentation did not establish the exact free monthly thresholds, usage units and overage price for Traffic API v7 incidents/flow.
+
+**Important risk:** One request may not equal one billable transaction. Actual quotas/pricing are account/service-specific and must be inspected before use.
+
+**Pilot-specific unknown:** No authenticated Chennai corridor response has been run.
+
+**B2 disposition:** **ALTERNATIVE_COMPARATOR**. Compare with TomTom on the same corridor only if access and pricing are understood. Do not integrate both simply to increase source count.
+
+Existing report: [HERE Traffic API v7](../stage-b/here-traffic-api-v7.md).
+
+### 2.5 AviationWeather.gov — aviation weather, not flight operations
+
+**What it adds:** Worldwide METAR observations, TAF forecasts and SIGMET warnings. These provide aviation-weather conditions and warnings around an airport or region.
+
+**Technical evidence already checked:**
+- Official documentation lists METAR, TAF and SIGMET as worldwide products, and station/airport reference data as worldwide.
+- The database query window is up to 30 days.
+- Most METARs update about hourly; the provider's cache files refresh separately.
+- The documented limit is 100 requests/minute; most endpoints return at most 400 entries.
+- The public instructions do not state an API key requirement or an API subscription charge.
+
+**Important risk:** It does not provide commercial cargo flight identity, flight delay/cancellation status or confirmed airport closure. A METAR is a point observation, a TAF is a forecast and a SIGMET is a warning. Global third-party observation reuse terms may vary.
+
+**Pilot-specific unknown:** A local request for METAR and TAF at Chennai airport identifier VOMM has not yet returned a parsed payload in this work. The hosted retrieval environment failed to obtain the sample; that is not evidence the provider is down.
+
+**B2 disposition:** **HIGH_PRIORITY_CONDITIONAL**. It is a low-friction aviation-weather context source, not a complete aviation-disruption source.
+
+Existing report: [AviationWeather.gov Data API](../stage-b/aviationweather-gov-data-api.md). Official docs: [Data API](https://aviationweather.gov/data/api/).
+
+### 2.6 AAI aeronautical information / NOTAM access — aviation operational gap
+
+**What it could add:** Official Indian aeronautical information and, if an accessible machine-readable product is available, airport/runway/airspace restrictions.
+
+**What is established:** AAI's eAIP identifies Chennai International Airport as VOMM, Mumbai as VABB and Kolkata as VECC. This is a useful official reference for airport identifiers and published aeronautical information.
+
+**What is not established:** Public eAIP reference access is not proof that a supported public live NOTAM API is available for automated use by this project. No such endpoint has been validated in this research pass.
+
+**B2 disposition:** **ACCESS_CLARIFICATION_REQUIRED**. Seek AAI/AIS access guidance. If an affordable, permitted feed cannot be obtained, keep the aviation-weather source and use explicitly labelled synthetic airport/airspace restriction scenarios for evaluation; do not label synthetic events as actual events.
+
+Official reference: [AAI AIS/eAIP portal](https://aim-india.aai.aero.in/).
+
+### 2.7 GDACS — shared global hazard discovery
+
+**What it adds:** Global earthquake, tropical cyclone, flood and other hazard event discovery, with GeoJSON event geometry and event identifiers/episodes.
+
+**Technical evidence already checked:**
+- Official quickstart says data are free through the APIs.
+- The documented search endpoint returns GeoJSON; XML feeds and KML resources are also available.
+- The quickstart limits each event-list response to 100 records and documents pagination.
+- Alerts are described as near-real-time, but the terms disclaim completeness and timeliness guarantees.
+
+**Important risk:** It is an alert and impact-estimation system, not a local authority's definitive closure feed. Not every event has precise geometry or every sub-resource.
+
+**Pilot-specific unknown:** A live local query and geometry parsing have not been completed from the local Windows environment.
+
+**B2 disposition:** **HIGH_PRIORITY_CONDITIONAL**. Likely one of the best shared sources because the same hazard can be compared with port, road and airport assets.
+
+Existing report: [GDACS multi-hazard API](../stage-b/gdacs-multi-hazard-api.md).
+
+### 2.8 Open-Meteo Marine / Weather — conditional environmental context
+
+**What it adds:** Global weather and marine model outputs, including wind/waves and weather variables at requested coordinates, useful along sea routes and near port assets.
+
+**Technical evidence already checked:**
+- Free API needs no key for qualifying non-commercial use.
+- The provider publishes usage limits and the data under CC BY 4.0, but the free service itself is restricted to non-commercial use and upstream products can have their own conditions.
+- Returned coordinates can represent a selected model grid point rather than the exact requested coordinate.
+- Marine forecast/reanalysis is not proof of an observed closure or port restriction.
+
+**Complementarity question:** IMD may supply official India-specific warnings; Open-Meteo supplies model forecast/reanalysis context and broader coordinate-based coverage. It is worth retaining only if that extra forecast layer measurably helps the project and the intended academic demonstration/deployment qualifies under the free service terms.
+
+**B2 disposition:** **CONDITIONAL_COMPARATOR**, not an automatic integration.
+
+Existing report: [Open-Meteo Weather and Marine APIs](../stage-b/open-meteo-weather-and-marine-apis.md).
+
+### 2.9 OpenStreetMap / Geofabrik — network reference, not disruption source
+
+**What it adds:** Road geometry and network connections needed to place incidents, define pilot corridors and later perform spatial matching.
+
+**Technical evidence already checked:** Geofabrik publishes an India OSM PBF and regional extracts. A Tamil Nadu regional extract can avoid downloading the whole country for the first pilot.
+
+**Important risk:** It is not a live traffic or closure feed. OSM's ODbL and attribution/share-alike obligations must be handled for derived database use and public outputs.
+
+**B2 disposition:** **REFERENCE_LAYER_CANDIDATE**. Use one well-defined regional extract; do not use multiple overlapping OSM mirrors without a reason.
+
+Existing B1 screening: [OSM and Geofabrik entries](../source-screening-stage-b1.md).
+
+## 3. Candidates not promoted at this point
+
+| Candidate | Why it is not in the first pilot set |
+|---|---|
+| FlightAware / Cirium | May add flight operations status, but account/plan/derivative-use conditions and paid access must be checked; do not start a paid plan |
+| OpenSky | Aircraft position is not commercial cargo flight identity or confirmed airline delay/cancellation; access/use conditions need separate review |
+| GDELT | Prior pipeline experiments showed noise, duplicate candidates and service/rate issues; retain as a secondary article-discovery comparator only |
+| Google News RSS | Useful discovery experiment, but not an authoritative feed; persistence, publisher content and terms require a rights review |
+| ReliefWeb | Useful global relief context, but publisher-level rights and automated persistence need review |
+| UKMTO legacy endpoint | Historical response was observed in earlier project work, but a supported current API contract, stability and reuse terms are not established |
+| USGS earthquake feed | Public structured earthquake data may be useful, but GDACS already provides multi-hazard earthquake discovery; include USGS only if testing shows a clear quality/history/field advantage |
+| Copernicus Marine/CEMS/GloFAS/GFM | Potentially useful specialist layers, but product complexity, account/download workflow and incremental value should be assessed only if the first source set leaves a material gap |
+
+## 4. B2.3 conclusion
+
+The highest-priority practical candidates are:
+
+1. **PortWatch** — daily port activity; confirm the two local port records and usage terms.
+2. **IMD** — official Indian port/coastal and possibly highway warning products; resolve the v1 access method and exact local records.
+3. **TomTom Orbis v2** — first road API test; HERE is a same-corridor comparator if its account pricing is clear.
+4. **AviationWeather.gov** — METAR/TAF/SIGMET sample for VOMM; treat as weather context only.
+5. **GDACS** — shared global hazard feed and event geometry.
+6. **OSM/Geofabrik** — only the reference geography needed for the pilot.
+
+Open-Meteo Marine remains conditional on demonstrable extra value and non-commercial-use fit. AAI NOTAM access is an unresolved aviation operational gap. The news layer remains a separate discovery/rights question.
+
+No source is approved for integration at the end of B2.3.
