@@ -106,9 +106,20 @@ The focused PowerShell probe obtains one recent global event sample to inspect t
 - whether the event footprint intersects the pilot assets or corridors;
 - whether a blank geometry is distinguishable from an event with no local impact.
 
-### Test 7 — OSM reference extraction
+### Test 7 — Open-Meteo Marine forecast comparison
 
-Download only the Tamil Nadu regional extract (not the entire India PBF) if a local GIS sample is needed. Inspect:
+The focused probe requests one forecast sample for each candidate where a matching PortWatch port coordinate is available. Inspect:
+- requested coordinate versus returned model/grid coordinate;
+- forecast issue/run or model time where supplied, hourly validity times and retrieval time;
+- wave height, wave direction and wave period units/nulls;
+- whether the forecast adds useful information beyond IMD warnings rather than merely repeating a warning in model form;
+- whether the chosen free service and data terms fit the intended academic use, storage and display.
+
+A forecast is not an observed sea condition, port closure or confirmed shipment disruption. If the model-grid point is materially distant from the port, record that limitation.
+
+### Test 8 — OSM reference extraction
+
+Download only the regional extract for the selected pilot (not the entire India PBF) if a local GIS sample is needed. Inspect:
 - port boundaries or mapped port features;
 - airport point/polygon;
 - road class and connectivity for selected access corridors;
