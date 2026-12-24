@@ -116,7 +116,7 @@ The [AviationWeather API documentation](https://aviationweather.gov/data/api/) d
 
 ### 4.7 Air historical benchmark: US BTS on-time performance
 
-The US Bureau of Transportation Statistics [Airline On-Time Performance data](https://www.transtats.bts.gov/ONTIME/) provide historical US domestic flight performance records, including scheduled and actual departure/arrival, cancellations, diversions and delay-related fields. The dataset is suitable for a bounded historical evaluation of flight-status classification and delay features, subject to checking the exact monthly release and schema.
+The US Bureau of Transportation Statistics [Airline On-Time Performance data](https://transtats.bts.gov/TableInfo.asp?QO_fu146_anzr=b0-gvzr&V0s1_b0yB=D&gnoyr_VQ=FGJ) provide historical US domestic flight performance records, including scheduled and actual departure/arrival, cancellations, diversions and delay-related fields. The dataset is suitable for a bounded historical evaluation of flight-status classification and delay features, subject to checking the exact monthly release and schema.
 
 **Limits:** US domestic coverage, monthly publication lag, and no cargo manifest or shipment-to-flight relationship. Do not present it as a live global flight feed.
 
@@ -136,6 +136,18 @@ A forecast, a satellite-observed water extent and a mapped damage product have d
 ### 4.9 Historical port benchmark: World Bank CPPI
 
 The [World Bank Container Port Performance Index 2025](https://www.worldbank.org/en/topic/transport/publication/cppi) provides port-level performance benchmarking, including time-in-port measures and downloadable material. It is useful for historical comparison and scenario calibration, not live congestion monitoring or shipment-level performance. Check the exact dataset edition, methodology and terms before including it in an experimental dataset.
+
+### 4.10 Historical cyclone benchmark update — NOAA HURDAT2
+
+The NOAA National Hurricane Center archive currently publishes Atlantic HURDAT2 for 1851–2025 and Northeast/North Central Pacific HURDAT2 for 1949–2025. The archive page reports September 2026 revisions to the historical records. The text files contain six-hourly track positions and intensity fields, making them useful for reproducible historical cyclone scenarios. They are not live warnings, and the two basins do not represent global cyclone coverage. See the [NHC data archive](https://www.nhc.noaa.gov/data/).
+
+### 4.11 Airspace notices — Cirium NOTAM API and ICAO API samples
+
+Cirium's [Sky NOTAM API documentation](https://developer.studios.cirium.io/apis/cirium-sky-api/notam) describes current NOTAM alerts with worldwide coverage and a 60-second response cache. The same documentation states that NOTAM APIs require a contract. A free trial mentioned elsewhere on the developer portal must not be assumed to grant access to every NOTAM API or redistribution rights.
+
+ICAO's [API data samples catalogue](https://www.icao.int/api-data-samples) lists sample data for Realtime NOTAMs and Stored NOTAMs, among other aeronautical reference and safety datasets. This establishes that sample data fields are discoverable, not that an anonymous production API or a free research entitlement is available.
+
+**Provisional decision:** add Cirium NOTAM as an access-gated global airspace-notice candidate, not as a Phase 3 dependency. Investigate current subscription eligibility and licence only if the earlier official/weather sources leave an important gap. Do not create an account, start a trial or request a paid quote without approval.
 
 ## 5. Revised provisional shortlist
 
