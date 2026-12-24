@@ -6,7 +6,7 @@
 **Selected distribution route:** Geofabrik public OSM extract server  
 **Selected region:** India — Southern Zone  
 **Pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu  
-**Status:** **TEST PLAN AND PROBE PREPARED; NOT YET RUN LOCALLY**
+**Status:** **USER-RUN BOUNDED TECHNICAL SCREEN COMPLETE; CONDITIONAL PASS FOR STATIC ROAD REFERENCE AND RIGHTS REVIEW**
 
 ## 1. Why this source and this extract
 
@@ -171,3 +171,50 @@ Those are separate capabilities or later tasks. Do not enlarge this batch into a
 - [PyOsmium — Working with Geometries](https://docs.osmcode.org/pyosmium/latest/user_manual/03-Working-with-Geometries/)
 - [PyOsmium — Iterative Data Reading](https://docs.osmcode.org/pyosmium/latest/reference/File-Processing/)
 - [PyOsmium on PyPI](https://pypi.org/project/osmium/)
+
+
+## 9. User-run batch results and disposition — 2026-12-24
+
+**Run:** 20261224T132706Z. The user ran the complete probe locally. It finished at 13:59:03Z, about 31 minutes 57 seconds after its 13:27:06Z start. The full PBF scan itself took 1,769.157 seconds (about 29 minutes 29 seconds).
+
+### F1/F2 — access, coverage metadata and file integrity: PASS
+
+- The region page, PBF HEAD, MD5 sidecar and extent GeoJSON all returned HTTP 200.
+- The live PBF was 562,319,715 bytes (536.27 MiB). Its Last-Modified header was Thu, 24 Dec 2026 00:13:59 GMT. The page did not expose a separate OSM data-cutoff value in the captured metadata.
+- Both Chennai Port and Kamarajar Port reference coordinates fell inside the published Southern Zone extract extent.
+- Disk preflight passed with 49.47 GiB free against an approximately 1.50 GiB reserve.
+- One PBF download completed in 85.397 seconds. The local MD5 matched the provider sidecar: 81597ca8d156ac1d259d533d838df6cb. SHA-256: 630ace451a0f05dc15a398b88bc18ab2c46bdaaa58007ed6b23545e3ca85acfd.
+- PyOsmium 4.4.0 parsed the full file. The extract contained 78,399,217 nodes, 11,707,105 ways and 48,552 relations.
+
+### F3/F4 — pilot geography and road geometry: PASS WITH SCOPE LIMITATIONS
+
+- The pilot bounding box contained 4,423,576 nodes, including 80,648 tagged nodes, and 288,514 highway ways.
+- All 2,388,052 node references belonging to the local highway ways had valid resolved locations. Missing node locations: zero. All 288,514 local highway ways had at least two resolved nodes.
+- The scan clipped 2,085,219 road segments to the pilot box. Estimated clipped length was 79,629.492 km across all highway classes.
+- The CSV's explicit vehicle-road-class allowlist marked 274,961 ways (95.3%) as vehicle-road candidates, with about 74,527.072 km of clipped length. This is a classification shortlist, not proof that the road is legally or physically suitable for a truck.
+- Among those vehicle-road candidates, 5,961 ways had a vertex within 5 km of Chennai Port and 94,779 within 25 km. For Kamarajar Port, the counts were 600 within 5 km and 36,793 within 25 km. The nearest mapped road vertices were 0.025 km from the Chennai reference point and 0.646 km from the Kamarajar reference point.
+- These are nearest-vertex screening measures. They do not prove an entrance connection, road continuity, at-grade junctions or an end-to-end truck route.
+
+### F5 — access and attribute usefulness: CONDITIONAL
+
+Across all 288,514 pilot highway ways, populated attributes were sparse: name 9.75%, ref 3.66%, surface 6.54%, maxspeed 0.90%, lanes 2.49%, oneway 6.00%, access 8.33%, motor_vehicle 0.32%, motorcar 0.05%; only two ways had an hgv tag. Missing values must remain unknown, not be interpreted as unrestricted access.
+
+This means the extract is useful for static road geometry and broad road-class context, but it is not sufficient by itself to determine heavy-goods-vehicle restrictions, truck suitability or current road conditions. The source should be paired with a suitable traffic/incident or authoritative restriction source for operational road-risk decisions.
+
+### F3 — port/facility candidates: CONDITIONAL
+
+- The asset CSV contains 88 rows flagged by the selected port/facility tag rules: 3 nodes, 84 ways and 1 relation. Seven of these also matched the pilot-name terms. Examples include Chennai Port Trust, the Chennai Port relation, Kamarajar Port Limited, Ennore Minor Port, Kattupalli Port, the L&T Kattupalli shipyard and Kattupalli Container Terminal.
+- Many other tag candidates are generic piers, docks or quay-like features. The separate target-name matching is deliberately broad: it also catches unrelated places and businesses containing words such as Chennai or Kamarajar. Name matches must not be counted as port assets.
+- Way and relation rows in the asset CSV do not contain assembled line/polygon geometry; they carry placeholder geometry descriptions. The PBF contains the source objects, but this CSV alone is not a usable port-boundary layer or complete terminal inventory.
+
+### F6 — freshness and rights: OPEN
+
+The PBF Last-Modified value provides a snapshot timestamp, not proof of completeness or live update behaviour. This batch did not apply a daily diff or compare two snapshots. OSM's ODbL attribution and share-alike requirements were reviewed at a high level, but the project's exact database, dashboard and redistribution model still needs an intended-use review before integration. See the official [OSM copyright and licence page](https://www.openstreetmap.org/copyright) and [OSM Foundation licence FAQ](https://osmfoundation.org/wiki/Licence_and_Legal_FAQ).
+
+### Final Stage C disposition
+
+**Bounded technical screen complete. Conditional pass for a static road-network/reference layer.** The extract covers the pilot, downloaded with verified integrity, parsed completely and supplied extensive local road geometry with no unresolved way-node locations. It is worth retaining as the static geographic foundation for the road mode.
+
+Do not use this result to claim truck-route readiness, HGV compliance, live congestion/closures, verified port access or authoritative port boundaries. Attribute sparsity and ODbL intended-use review remain explicit conditions. No production integration is approved. No second PBF download or full scan is required for this initial Stage C screen.
+
+The user-provided summary and CSV outputs remain local and are excluded from Git; only this research record is committed.
