@@ -136,7 +136,7 @@ function Show-CompactRecords {
 $script:StopAfterRateLimit = $false
 $runStart = [DateTimeOffset]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
 Write-Host "SupplySentry2 focused multi-region pilot-candidate probe" -ForegroundColor Green
-Write-Host "Candidates: Chennai/Kamarajar (VOMM), Mumbai/JNPA (VABB), Kolkata/Haldia (VECC)"
+Write-Host "Candidates: Chennai/Kamarajar (VOMM), Mumbai/JNPA (VABB), Visakhapatnam (VOVZ), Kolkata/Haldia (VECC), Cochin/Kochi (VOCI)"
 Write-Host "Start UTC: $runStart"
 Write-Host "Read-only requests only. No API keys, passwords or cookies are used."
 Write-Host "Do not run this alongside probe_public_sources.ps1 in the same test session."
@@ -166,7 +166,7 @@ if (-not $script:StopAfterRateLimit) {
     $targetPorts = @(
         foreach ($feature in $allIndiaPorts) {
             $a = Get-FeatureAttributes -Feature $feature
-            if ($null -ne $a -and ([string]$a.portname -match "(?i)Chennai|Kamarajar|Ennore|Mumbai|Jawaharlal Nehru|JNPA|Nhava Sheva|Kolkata|Haldia")) { $a }
+            if ($null -ne $a -and ([string]$a.portname -match "(?i)Chennai|Kamarajar|Ennore|Mumbai|Jawaharlal Nehru|JNPA|Nhava Sheva|Visakhapatnam|Vishakhapatnam|Vizag|Kolkata|Haldia|Cochin|Kochi")) { $a }
         }
     )
 
@@ -230,7 +230,7 @@ $imdEndpoints = @(
     @{ Name = "IMD Coastal Bulletin v1"; Uri = "https://api.imd.gov.in/api/v1/coastalbulletin" }
 )
 
-$candidateTextPattern = "(?i)Chennai|Tamil.?Nadu|Tamilnadu|Kamarajar|Ennore|Mumbai|Maharashtra|Konkan|Jawaharlal Nehru|JNPA|Nhava Sheva|Kolkata|Haldia|West Bengal|Bay of Bengal"
+$candidateTextPattern = "(?i)Chennai|Tamil.?Nadu|Tamilnadu|Kamarajar|Ennore|Mumbai|Maharashtra|Konkan|Jawaharlal Nehru|JNPA|Nhava Sheva|Visakhapatnam|Vishakhapatnam|Vizag|Andhra Pradesh|Kolkata|Haldia|West Bengal|Cochin|Kochi|Kerala|Bay of Bengal|Arabian Sea"
 
 foreach ($endpoint in $imdEndpoints) {
     if ($script:StopAfterRateLimit) { break }
@@ -258,10 +258,10 @@ foreach ($endpoint in $imdEndpoints) {
     }
 }
 
-# 4. AviationWeather: query all three candidate airports in one request per product.
+# 4. AviationWeather: query all five candidate airports in one request per product.
 $aviationEndpoints = @(
-    @{ Name = "AviationWeather METAR — VOMM/VABB/VECC"; Uri = "https://aviationweather.gov/api/site/metar?ids=VOMM,VABB,VECC&format=json" },
-    @{ Name = "AviationWeather TAF — VOMM/VABB/VECC"; Uri = "https://aviationweather.gov/api/site/taf?ids=VOMM,VABB,VECC&format=json" }
+    @{ Name = "AviationWeather METAR — five candidate airports"; Uri = "https://aviationweather.gov/api/site/metar?ids=VOMM,VABB,VOVZ,VECC,VOCI&format=json" },
+    @{ Name = "AviationWeather TAF — five candidate airports"; Uri = "https://aviationweather.gov/api/site/taf?ids=VOMM,VABB,VOVZ,VECC,VOCI&format=json" }
 )
 
 foreach ($endpoint in $aviationEndpoints) {
