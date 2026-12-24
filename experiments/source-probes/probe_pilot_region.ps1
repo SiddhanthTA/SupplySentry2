@@ -318,7 +318,42 @@ foreach ($endpoint in $imdEndpoints) {
     }
 }
 
-# 5. GDACS: one global seven-day event sample for schema/geometry inspection.
+# 5. IMD district-wise warning and nowcast products.
+# These are district/station weather-risk products, not transport closure records.
+$imdDistrictEndpoints = @(
+    @{ Name = "IMD District-wise Warnings"; Uri = "https://api.imd.gov.in/api/v1/districtwarning" },
+    @{ Name = "IMD District-wise Nowcast"; Uri = "https://api.imd.gov.in/api/v1/districtnowcast" }
+)
+$districtPattern = "(?i)Chennai|Tiruvallur|Chengalpattu|Kancheepuram|Mumbai|Thane|Raigad|Palghar|Visakhapatnam|Vishakhapatnam|Vizag|Kolkata|Howrah|Hooghly|North 24 Parganas|South 24 Parganas|Purba Medinipur|East Midnapore|Ernakulam|Alappuzha|Kottayam"
+
+foreach ($endpoint in $imdDistrictEndpoints) {
+    if ($script:StopAfterRateLimit) { break }
+    $districtResponse = Invoke-ReadOnlyGet -Name $endpoint.Name -Uri $endpoint.Uri
+    if ($null -ne $districtResponse) {
+        $districtRecords = @(Get-ArrayRecords -Value $districtResponse)
+        $districtMatches = @(
+            foreach ($record in $districtRecords) {
+                $attributes = Get-FeatureAttributes -Feature $record
+                if ($null -ne $attributes) {
+                    $recordText = $attributes | ConvertTo-Json -Depth 6 -Compress
+                    if ($recordText -match $districtPattern) { $attributes }
+                }
+            }
+        )
+        Write-Host "$($endpoint.Name) records returned: $($districtRecords.Count)"
+        Write-Host "$($endpoint.Name) candidate district matches: $($districtMatches.Count)"
+        if ($districtMatches.Count -gt 0) {
+            Show-CompactRecords -Name ($endpoint.Name + " candidate district matches") -Records $districtMatches -MaxRecords 25
+        } elseif ($districtRecords.Count -gt 0) {
+            Write-Host "No candidate district-name match. Showing two schema examples; this does not prove no geographic coverage."
+            Show-CompactRecords -Name ($endpoint.Name + " schema examples") -Records $districtRecords -MaxRecords 2
+        } else {
+            $districtResponse | ConvertTo-Json -Depth 5
+        }
+    }
+}
+
+# 6. GDACS: one global seven-day event sample for schema/geometry inspection.
 # This is not yet a local-impact decision; geometry must be checked against pilot assets later.
 $gdacsFromDate = [DateTime]::UtcNow.Date.AddDays(-7).ToString("yyyy-MM-dd")
 $gdacsToDate = [DateTime]::UtcNow.Date.ToString("yyyy-MM-dd")
@@ -338,7 +373,7 @@ if ($null -ne $gdacsResponse) {
     }
 }
 
-# 6. Google News RSS: one location-focused discovery query per candidate region.
+# 7. Google News RSS: one location-focused discovery query per candidate region.
 # This prints only headline metadata. RSS search results are not verified incident records.
 $newsCandidates = @(
     @{ Name = "Chennai/Kamarajar"; Query = '("Chennai" OR "Ennore" OR "Kamarajar") (port OR airport OR road OR highway OR traffic OR disruption OR closure OR flood OR cyclone) when:30d' },
@@ -400,7 +435,7 @@ foreach ($candidate in $newsCandidates) {
     }
 }
 
-# 7. AviationWeather: query all five candidate airports in one request per product.
+# 8. AviationWeather: query all five candidate airports in one request per product.
 $aviationEndpoints = @(
     @{ Name = "AviationWeather METAR — five candidate airports"; Uri = "https://aviationweather.gov/api/site/metar?ids=VOMM,VABB,VOVZ,VECC,VOCI&format=json" },
     @{ Name = "AviationWeather TAF — five candidate airports"; Uri = "https://aviationweather.gov/api/site/taf?ids=VOMM,VABB,VOVZ,VECC,VOCI&format=json" }
