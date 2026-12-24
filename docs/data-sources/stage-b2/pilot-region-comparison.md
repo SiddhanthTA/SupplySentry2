@@ -177,7 +177,7 @@ If PortWatch or IMD cannot provide usable local records for a candidate, do not 
 B2.3 documentation review and B2.4 shortlist/test planning are complete. The next step is Stage C: run the focused five-region probe, review actual records, then compare the same road and airport source families across the strongest remaining candidates.
 
 
-## 8. Stage B documentation decision — working pilot recommendation (24 December 2026)
+## 9. Stage B documentation decision — working pilot recommendation (24 December 2026)
 
 The earlier status above deliberately left the pilot unselected pending endpoint samples. The completed documentation-only Stage B review now makes a **working recommendation for the first Stage C comparison**:
 
