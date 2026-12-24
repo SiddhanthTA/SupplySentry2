@@ -2,7 +2,7 @@
 
 **Date prepared:** 2026-12-24  
 **Research branch:** `phase-2/source-feasibility`  
-**Status:** Approved to proceed; tests not yet completed  
+**Status:** Approved to proceed; Open-Meteo Batch 1A bounded technical test completed and reviewed; remaining portfolio tests pending  
 **Portfolio:** 14 validation items + 1 conditional comparator
 
 ## 1. Objective
@@ -56,7 +56,7 @@ A source does not pass simply because it returns HTTP 200. A technical pass does
 | Source | Objective and bounded test | Required evidence / initial success criteria | Dependencies and blockers |
 |---|---|---|---|
 | **1. IMF PortWatch** | Inspect the port reference layer; identify Chennai and Kamarajar as separate records; query a small latest-row sample from the daily port-activity table for each matched port ID. | Confirm identifiers, field names, date semantics, activity measures, units, record continuity and actual data freshness. A usable result must distinguish the two ports and provide interpretable dated activity values. | Public ArcGIS endpoints were documented, but systematic retrieval, persistent storage, downstream display and derived-use permissions remain to be confirmed. Do not call aggregate activity a manifest or closure. |
-| **2. Open-Meteo Marine** | Reproduce a small forecast sample at Chennai Port and Kamarajar Port separately. Request wave, swell and ocean-current fields for three forecast days using the sea-grid selection. Later, repeat one point once to inspect update consistency. | HTTP success; valid JSON; expected hourly arrays and units; parseable, ordered valid timestamps; non-null coverage for critical wave/current fields; requested-versus-returned grid offset measured; same-grid-cell reuse flagged; model/update metadata recorded only when actually exposed. | No key for qualifying free use. Free API is non-commercial and rate-limited; CC BY 4.0 attribution applies. The current official Marine API page is internally inconsistent: overview text says up to 16 days, while the `forecast_days` parameter definition lists 0–8 days. The effective maximum remains unresolved; this experiment requests only three days, within both statements. Current/tide grids are approximately 0.08 degrees (~8 km) and are not suitable for coastal navigation. |
+| **2. Open-Meteo Marine** | Reproduce a 72-hour sample at Chennai Port and Kamarajar Port separately, using the sea-grid selection. Make two immediate requests per location for a bounded consistency check; schedule a separate later-day run to assess forecast refresh on overlapping valid timestamps. | HTTP success; valid JSON; expected hourly arrays and units; parseable, ordered and unique timestamps; non-null coverage for all selected wave/current fields; requested-versus-returned grid offset measured; same-grid-cell reuse flagged; repeat values compared; model/update metadata recorded only when actually exposed. | No key for qualifying free use. Free API is non-commercial and rate-limited; CC BY 4.0 attribution applies. The current official Marine API page is internally inconsistent: overview text says up to 16 days, while the `forecast_days` parameter definition lists 0–8 days. The effective maximum remains unresolved; this experiment requests only three days, within both statements. Current/tide grids are approximately 0.08 degrees (~8 km) and are not suitable for coastal navigation. |
 | **3. IMD Marine Products** | First establish the documented product and access path. If public access is permitted, make one bounded sample request for named products such as Port Warning, Sea Area Bulletin and Coastal Bulletin. | Determine whether records exist for the relevant sea area/port; identify issue time, validity period, warning text, port/area identifiers and update behaviour. Parse only the format actually returned. | Authentication, IP allow-listing, approval and permitted automated use/reuse are unresolved. Stop at 401/403 or an approval gate; do not probe hidden endpoints or bypass restrictions. |
 | **4. TomTom Orbis Traffic v2** | After the user confirms a user-owned free-tier key is available, make a small Chennai port-access-corridor flow/incident query. | Confirm actual incident/flow fields, timestamps, road geometry/location, update semantics, local coverage and usable response limits. Check whether the returned road segment can be matched to OSM geometry. | API key and account required. Free plan only. No paid credits, billing activation, upgrade or purchase. Never request the key in chat. |
 | **5. AviationWeather.gov** | Retrieve a bounded recent METAR and TAF sample for Chennai airport VOMM. Consider a single comparison airport only if needed after VOMM is understood. | Confirm response format, station identifier, observation/issue/validity times, weather fields, missingness and whether VOMM returns real records. Preserve METAR observations separately from TAF forecasts. | Public machine-to-machine API; use a custom User-Agent and small request volume. This is weather data, not flight status, cancellation or NOTAM confirmation. |
@@ -90,13 +90,25 @@ A source does not pass simply because it returns HTTP 200. A technical pass does
 
 ### Batch 1A — Open-Meteo Marine (first)
 
-- Two distinct pilot-port reference coordinates.
-- One request per location; no automatic retries.
-- Three forecast days; eight selected wave/swell/current variables.
+**Initial bounded technical test completed and reviewed (user-run 2026-12-24):**
+
+- Two distinct pilot-port reference coordinates; two immediate requests per location (four requests total), with no automatic retries.
+- 72 forecast hours; eight selected wave/swell/current variables.
 - UTC timestamps and sea-grid selection.
-- Save raw response, hourly CSV and summary locally.
-- Stop further calls on HTTP 403 or 429.
-- Do not repeat the previous full experiment series. The historical 2,112-measurement run is already recorded; this test checks a compact, current, reproducible slice.
+- All four requests returned HTTP 200 and parsed successfully. Each response had 72 ordered, unique timestamps; 71 were at or after the next UTC hour boundary.
+- Every selected variable had 72/72 numeric values (100% completeness) at each location.
+- Requested-to-grid offsets: 8.876 km at Chennai and 4.590 km at Kamarajar; distinct returned grid cells.
+- Immediate repeat values were unchanged for all eight hourly variables across all 72 common timestamps at both locations. Grid centres were also unchanged.
+- Raw JSON hashes differed within both repeat pairs; the probe compares selected hourly fields, not the complete JSON payload. Cause not established.
+- Raw responses, hourly CSV and summary were saved locally and are excluded from Git.
+
+**Still required before source-level evaluation can close:**
+
+- Run a later-day sample to assess whether forecasts are refreshed for overlapping valid timestamps. Immediate repeats do not test model-update behaviour.
+- Confirm intended academic/demo usage against the provider's non-commercial free-service terms and implement the required attribution.
+- Do not interpret this technical pass as forecast accuracy or integration approval.
+
+The historical 2,112-measurement run remains separate historical evidence; it is not combined with the new Stage C counts.
 
 ### Batch 1B — AviationWeather.gov and GDACS
 
