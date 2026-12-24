@@ -48,7 +48,9 @@ Existing report: [IMF PortWatch API and datasets](../stage-b/imf-portwatch-api-a
 
 **Pilot-specific unknown:** Need current responses for portwarning, seabulletin and coastalbulletin; identify Chennai/Kamarajar IDs and the actual layer labels. Also ask IMD for the proper access path and terms if unauthenticated requests are denied.
 
-**B2 disposition:** **HIGH_PRIORITY_CONDITIONAL**. This is the strongest India-specific official warning candidate in the current inventory, but it cannot be approved until access, payload and reuse are clear.
+**Road-related IMD products:** The current API index also lists two NHAI products: **Highway Nowcast Warning** and **Highway Warning - 5 Days**. The index establishes that these product names exist, but the material reviewed does not expose their endpoint URLs, response fields, geography, update timing or access rules. Do not invent an endpoint or treat the index entry as a usable feed. Request the exact API reference and access procedure from IMD. If a machine-readable response is made available, it could complement traffic incidents/flow by providing official weather-related highway warnings; it would not replace a traffic-incident source.
+
+**B2 disposition:** **HIGH_PRIORITY_CONDITIONAL** for the documented marine products. The NHAI highway products are a separate **ACCESS_AND_SCHEMA_CLARIFICATION** candidate. Neither is approved until access, payload and reuse are clear.
 
 Existing report: [IMD India marine weather and port warning APIs](../stage-b/imd-india-marine-weather-and-port-warning-apis.md). Official reference: [IMD API reference](https://api.imd.gov.in/public/api_reference.html).
 
