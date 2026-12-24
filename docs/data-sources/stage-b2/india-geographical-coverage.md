@@ -60,7 +60,7 @@ The objective is **not** to find one API that covers everything. It is to assemb
 
 **Maritime facilities**
 - Chennai Port and Kamarajar Port are two distinct port facilities in the same wider northern Chennai logistics cluster.
-- Chennai Port Authority reports 54.96 million tonnes of total cargo in FY 2024-25 and 1,818,114 TEUs of container traffic. [Chennai Port Authority annual-report page](https://www.chennaiport.gov.in/annual-report); [Chennai Port FY 2024-25 summary](https://www.chennaiport.gov.in/api/static/default/tendor/Tender%20Document-Revenue%20Audit%202023-2025.pdf).
+- The latest FY 2025-26 official performance update reports Chennai Port at 57.90 MMT and Kamarajar at 49.08 MMT, 107 MMT combined. This is a throughput context figure, not a proxy for API quality. [PIB release, 22 May 2026](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2264357&lang=2&reg=48). The like-for-like three-region comparison is in the [pilot-region report](pilot-region-comparison.md).
 - Kamarajar's official road page describes approximately 21 km of internal roads and links to NH4, NH5, NH45, the Port Access Road, TPP Road, Inner Ring Road, Chennai Bypass and Outer Ring Road. Some additional northern access infrastructure is still described as a project expected by 2027, so it must not be represented as already operational. [Kamarajar Port road connectivity](https://www.kamarajarport.in/port-operations/roads).
 - Chennai Port Authority's published report describes the 30.1 km Chennai-Ennore Port Road Connectivity Project as completed and in use; the Chennai-Port-to-Maduravoyal elevated road was described separately as in progress in that report. [Chennai Port Authority report](https://chennaiport.gov.in/api/static/default/inner_content/mp2022.pdf).
 
@@ -78,7 +78,7 @@ The objective is **not** to find one API that covers everything. It is to assemb
 - IMD's API reference includes Port Warning and coastal/sea-area bulletins. Its published example shows a coastal bulletin issued by ACWC Chennai for the **South Tamilnadu coast**, with a Port Signal field. That example is from 2023 and is documentation, not a current Chennai-port warning. It must not be misread as proof of north-Chennai port coverage. [IMD API reference](https://api.imd.gov.in/public/api_reference.html).
 - GDACS and USGS provide wider hazard context; Open-Meteo Marine can provide forecast context if it adds value and the usage terms fit.
 
-**Coverage view:** strongest current documentation convergence for a compact multi-port, road-connected and airport-served pilot, but local PortWatch and IMD Port Warning mapping must be verified.
+**Coverage view:** a compact multi-port, road-connected and airport-served pilot candidate. Its 107 MMT FY 2025-26 combined port throughput is meaningful context, but local PortWatch and IMD Port Warning mapping must be verified before selection.
 
 ### Candidate B — Mumbai–JNPA / Navi Mumbai
 
