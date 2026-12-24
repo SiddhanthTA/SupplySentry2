@@ -54,7 +54,27 @@ Existing report: [IMF PortWatch API and datasets](../stage-b/imf-portwatch-api-a
 
 Existing report: [IMD India marine weather and port warning APIs](../stage-b/imd-india-marine-weather-and-port-warning-apis.md). Official reference: [IMD API reference](https://api.imd.gov.in/public/api_reference.html).
 
-### 2.3 TomTom Orbis Traffic API v2 — road incidents and flow
+### 2.3 IMD district-wise warning and nowcast APIs — cross-mode hazard context
+
+**What they add:** IMD documents a district-wise warning API and a district-wise nowcast API. These can provide local weather-risk context for the selected districts around ports, roads and airports.
+
+**Technical evidence already checked:**
+- The documented district-wise warning endpoint is `/api/v1/districtwarning`.
+- Fields include district object ID, issue date/time, district name, Day_1 through Day_5 warning codes and daily severity colour fields.
+- Warning codes include heavy rain, very heavy rain, thunderstorms/lightning, strong surface winds, fog and other hazards.
+- The documented district-wise nowcast endpoint is `/api/v1/districtnowcast`.
+- Its fields include station, date, weather-category codes, consolidated message, time of issue and validity-until time.
+- These are district/station-level warning products. They do not identify a specific road, bridge, port berth, runway or confirmed closure.
+
+**Access/cost:** The current public reference exposes endpoint names and examples, but the current v1 authentication, quota, automated retrieval, retention and reuse conditions remain unverified. Do not infer unrestricted use from a public API index.
+
+**Pilot-specific unknown:** Need one current response for each endpoint and a reliable mapping between the districts/stations returned and the five candidate logistics regions. A district may not map one-to-one to a whole logistics corridor.
+
+**B2 disposition:** `HIGH_PRIORITY_CONDITIONAL` as an India-specific weather-hazard layer. Test alongside, not as a replacement for, PortWatch/IMD marine and road traffic evidence.
+
+Official documentation: [IMD API reference](https://api.imd.gov.in/public/api_reference.html).
+
+### 2.4 TomTom Orbis Traffic API v2 — road incidents and flow
 
 **What it adds:** Structured traffic incidents with geometry, plus a separate traffic-flow product. It can provide a current road-impact signal that complements IMD weather/hazard warnings.
 
@@ -73,7 +93,7 @@ Existing report: [IMD India marine weather and port warning APIs](../stage-b/imd
 
 Existing report: [TomTom Orbis Traffic API v2](../stage-b/tomtom-orbis-traffic-api-v2.md).
 
-### 2.4 HERE Traffic API v7 — alternative road provider
+### 2.5 HERE Traffic API v7 — alternative road provider
 
 **What it adds:** Separate incidents and flow JSON endpoints with bounding-box, circle and corridor queries, and multiple location-reference formats.
 
@@ -92,7 +112,7 @@ Existing report: [TomTom Orbis Traffic API v2](../stage-b/tomtom-orbis-traffic-a
 
 Existing report: [HERE Traffic API v7](../stage-b/here-traffic-api-v7.md).
 
-### 2.5 AviationWeather.gov — aviation weather, not flight operations
+### 2.6 AviationWeather.gov — aviation weather, not flight operations
 
 **What it adds:** Worldwide METAR observations, TAF forecasts and SIGMET warnings. These provide aviation-weather conditions and warnings around an airport or region.
 
@@ -111,7 +131,7 @@ Existing report: [HERE Traffic API v7](../stage-b/here-traffic-api-v7.md).
 
 Existing report: [AviationWeather.gov Data API](../stage-b/aviationweather-gov-data-api.md). Official docs: [Data API](https://aviationweather.gov/data/api/).
 
-### 2.6 AAI aeronautical information / NOTAM access — aviation operational gap
+### 2.7 AAI aeronautical information / NOTAM access — aviation operational gap
 
 **What it could add:** Official Indian aeronautical information and, if an accessible machine-readable product is available, airport/runway/airspace restrictions.
 
@@ -123,7 +143,7 @@ Existing report: [AviationWeather.gov Data API](../stage-b/aviationweather-gov-d
 
 Official reference: [AAI AIS/eAIP portal](https://aim-india.aai.aero.in/).
 
-### 2.7 GDACS — shared global hazard discovery
+### 2.8 GDACS — shared global hazard discovery
 
 **What it adds:** Global earthquake, tropical cyclone, flood and other hazard event discovery, with GeoJSON event geometry and event identifiers/episodes.
 
@@ -141,7 +161,7 @@ Official reference: [AAI AIS/eAIP portal](https://aim-india.aai.aero.in/).
 
 Existing report: [GDACS multi-hazard API](../stage-b/gdacs-multi-hazard-api.md).
 
-### 2.8 Open-Meteo Marine / Weather — conditional environmental context
+### 2.9 Open-Meteo Marine / Weather — conditional environmental context
 
 **What it adds:** Global weather and marine model outputs, including wind/waves and weather variables at requested coordinates, useful along sea routes and near port assets.
 
@@ -157,7 +177,7 @@ Existing report: [GDACS multi-hazard API](../stage-b/gdacs-multi-hazard-api.md).
 
 Existing report: [Open-Meteo Weather and Marine APIs](../stage-b/open-meteo-weather-and-marine-apis.md).
 
-### 2.9 OpenStreetMap / Geofabrik — network reference, not disruption source
+### 2.10 OpenStreetMap / Geofabrik — network reference, not disruption source
 
 **What it adds:** Road geometry and network connections needed to place incidents, define pilot corridors and later perform spatial matching.
 
@@ -187,7 +207,7 @@ Existing B1 screening: [OSM and Geofabrik entries](../source-screening-stage-b1.
 The highest-priority practical candidates are:
 
 1. **PortWatch** — daily port activity; confirm the two local port records and usage terms.
-2. **IMD** — official Indian port/coastal and possibly highway warning products; resolve the v1 access method and exact local records.
+2. **IMD** — official Indian port/coastal and district warning/nowcast products; resolve the v1 access method and exact local records. NHAI highway products are listed but their endpoint details remain unverified.
 3. **TomTom Orbis v2** — first road API test; HERE is a same-corridor comparator if its account pricing is clear.
 4. **AviationWeather.gov** — METAR/TAF/SIGMET sample for VOMM; treat as weather context only.
 5. **GDACS** — shared global hazard feed and event geometry.
