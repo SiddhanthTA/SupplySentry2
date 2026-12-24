@@ -42,7 +42,7 @@ The official product table lists these formats:
 | Product | Published formats |
 |---|---|
 | METAR | Raw text, JSON, GeoJSON, CSV, XML, IWXXM |
-| TAF | Raw text, JSON, GeoJSON, CSV, XML, IWXXM |
+| TAF | Raw text, JSON, GeoJSON, XML, IWXXM |
 | PIREPs/AIREPs | Raw text, JSON, GeoJSON, XML |
 | SIGMETs | Raw text, JSON, GeoJSON, XML |
 | G-AIRMETs | JSON, GeoJSON, XML |
