@@ -1,6 +1,6 @@
 # Read-only source probes
 
-Run these scripts from the repository root in Windows PowerShell. They perform 14 single, small GET requests and print compact response summaries. The script does not save complete source responses or make repeated calls to test limits.
+Run these scripts from the repository root in Windows PowerShell. They perform small, one-time GET requests and print compact response summaries. They do not save complete source responses or repeat calls to test limits.
 
 ## Run
 
@@ -12,7 +12,27 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\experiments\source-probes\
 
 For PowerShell 7, `pwsh -NoProfile -File ...` is also fine.
 
-## What is tested
+## General discovery probe: `probe_public_sources.ps1`
+
+This first-pass script makes 14 small requests across the broad candidate set. It is useful for an initial overview, but its PortWatch query is generic and does not verify the Chennai/Kamarajar port IDs.
+
+## Focused pilot probe: `probe_pilot_region.ps1`
+
+After switching to the research branch, use this focused script for the provisional Chennai–Ennore–Kamarajar pilot. It:
+
+- queries the PortWatch India port reference rows and filters for Chennai/Kamarajar/Ennore names;
+- reads the PortWatch daily table metadata and requests up to five latest rows for each matched port ID;
+- queries IMD Port Warning, Sea Area Bulletin and Coastal Bulletin v1 endpoints without credentials or access-control workarounds;
+- queries AviationWeather METAR and TAF for Chennai airport VOMM;
+- reports status/content type and compact data samples; it does not save the full responses.
+
+Run the focused script **instead of** the general script for this Chennai-specific check. Do not run both in the same test session, because that would repeat some provider requests.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\\experiments\\source-probes\\probe_pilot_region.ps1
+```
+
+## What is tested by the general discovery probe
 
 - GDACS recent event feed
 - Open-Meteo Marine forecast at Chennai
