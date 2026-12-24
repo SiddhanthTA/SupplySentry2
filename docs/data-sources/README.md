@@ -84,7 +84,7 @@ Read-only probes live under [`experiments/source-probes/`](../../experiments/sou
 
 ## Endpoint testing environment note
 
-The hosted research runtime could not retrieve most external source data endpoints directly. That is a network-access limitation of this environment, not evidence that the providers are down. The USGS past-day GeoJSON feed was separately retrieved and parsed through hosted web retrieval on 2026-12-24; its feed metadata reported 241 features and a generation time of `2026-12-24T03:36:18Z`. PortWatch layer metadata were retrieved, but the actual data-row query remains pending. The 14-request local PowerShell probe is still awaiting execution.
+The hosted research runtime could not retrieve most external source data endpoints directly. That is a network-access limitation of this environment, not evidence that the providers are down. The USGS past-day GeoJSON feed was separately retrieved and parsed through hosted web retrieval on 2026-12-24; its feed metadata reported 241 features and a generation time of `2026-12-24T03:36:18Z`. PortWatch layer metadata were retrieved; the daily table reports a 2026-12-22 data-edit timestamp, but the actual candidate-port data-row query remains pending. The 14-request local PowerShell probe is still awaiting execution.
 
 ## Research change log
 
