@@ -47,6 +47,7 @@ Passing one stage does not imply passing the next.
 | [Licensing and cost review](licensing-and-cost-review.md) | Authentication, usage quotas, pricing and redistribution conditions |
 | [Integration recommendations](integration-recommendations.md) | Phase 3 shortlist and implementation order |
 | [Research update — 2026-12-24](research-update-2026-12-24.md) | Dated endpoint evidence, additional official-source findings and revised provisional shortlist |
+| [Stage A source discovery inventory](source-discovery-inventory.md) | Broad source universe across maritime, road, rail, air, weather, hazards, geopolitics, trade, news and reference datasets |
 
 ## Experiments
 
