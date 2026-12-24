@@ -1,73 +1,96 @@
-# Stage B2 — Geographical Fit, Detailed Source Review and Stage B Handoff
+# Stage B2 — Complete Candidate Reconciliation and Stage C Handoff
 
 **Research date:** 2026-12-24  
 **Branch:** `phase-2/source-feasibility`  
-**Status:** `STAGE_B_DOCUMENTATION_COMPLETE — AWAITING_USER_REVIEW`
+**Status:** `STAGE_B2_CANDIDATE_RECONCILIATION_COMPLETE — AWAITING_USER_REVIEW`
 
-## Purpose and scope
+## Purpose
 
-Stage B2 narrows the Stage A/B1 source universe using the controlling **MASTER PROJECT INSTRUCTIONS dated 2026-12-23**. The required transport modes are:
+Stage B2 was intended to investigate the candidates that survived the Stage B1 quick screen. The previous B2 work compared five Indian pilot regions, reviewed leading providers and drafted a small source shortlist. It did not yet provide a clear individual outcome for every KEEP and CONDITIONAL entry. This update closes that gap.
 
+The [B2 candidate reconciliation matrix](candidate-reconciliation-matrix.md) now accounts for all **46 qualifying B1 entries**: 20 KEEP and 26 CONDITIONAL. Every entry has an individual source report in the [46-report index](candidate-reports/README.md).
+
+## Controlling project scope
+
+The MASTER PROJECT INSTRUCTIONS dated 2026-12-23 require:
 1. Maritime
 2. Road
 3. Air
 
-Rail remains optional/future research. It is not scored as a mandatory mode under the controlling brief.
+Rail remains optional/future research. It is not scored as a mandatory mode unless the project brief is formally changed.
 
-This workspace records documentation-level evidence and decisions. It does not claim that local endpoints have been tested, responses parsed, data quality validated or providers approved for integration.
+## What B2 now contains
 
-## Stage B2 outputs
-
-| Sub-stage | Result | Output |
+| Workstream | Status | Document |
 |---|---|---|
-| B2.1 — Geographic coverage | Documentation screen completed; source and local-coverage limitations recorded | [India geographical coverage](india-geographical-coverage.md) |
-| B2.2 — Pilot comparison | Five regions compared; **Chennai–Ennore–Kamarajar recommended as the working pilot**, Mumbai–JNPA retained as fallback; local source quality still untested | [Pilot-region comparison](pilot-region-comparison.md) |
-| B2.3 — Detailed source review | Core provider products, documented access, limits, cost and known terms/rights blockers reviewed | [Detailed source evaluation](detailed-source-evaluation.md) and [access/usage-rights register](access-and-usage-rights-register.md) |
-| B2.4 — Shortlist and experiment design | Small complementary candidate set and bounded Stage C plan prepared; no source approved | [Shortlist and Stage C plan](source-shortlist-and-stage-c-test-plan.md) |
-| Completion handoff | Decisions, gaps and stage boundary recorded | [Stage B completion decision](stage-b-completion-decision.md) |
+| B2.1 — India/global geographical coverage | Completed at documentation level | [India geographical coverage](india-geographical-coverage.md) |
+| B2.2 — Pilot-region comparison | Completed; Chennai–Ennore–Kamarajar is the working pilot, Mumbai–JNPA fallback | [Pilot-region comparison](pilot-region-comparison.md) |
+| B2.3 — Leading-provider access, product and usage review | Completed at documentation level; outstanding access/rights gates recorded | [Detailed source evaluation](detailed-source-evaluation.md), [access and usage-rights register](access-and-usage-rights-register.md) |
+| B2.4 — All KEEP/CONDITIONAL candidate reconciliation | **Completed for all 46 B1 entries** | [Candidate reconciliation matrix](candidate-reconciliation-matrix.md) |
+| Per-source reports | **46 reports saved individually** | [Candidate report index](candidate-reports/README.md) |
+| Stage C test design | Proposed portfolio and test conditions documented; **not executed** | [Candidate reconciliation matrix, Stage C portfolio](candidate-reconciliation-matrix.md#4-recommended-stage-c-test-portfolio), [earlier test-plan notes](source-shortlist-and-stage-c-test-plan.md) |
+| Completion handoff | Ready for user review | [Stage B completion decision](stage-b-completion-decision.md) |
 
-The post-B1 [India hazard source addendum](india-hazard-source-addendum.md) records CWC, INCOIS and MOSDAC as supplementary candidates. They do not alter the original 79-entry B1 totals.
+The post-B1 [India hazard source addendum](india-hazard-source-addendum.md) records additional CWC, INCOIS and MOSDAC candidates; these do not change the original B1 count of 79.
 
-## Main Stage B decisions
+## Main outcome
 
-- **Working pilot:** Chennai–Ennore–Kamarajar logistics cluster.
-- **Fallback:** Mumbai–JNPA / Navi Mumbai if Chennai's local records or access are inadequate.
-- **Preliminary operational candidates:** IMF PortWatch, IMD marine warnings, TomTom Orbis Traffic, AviationWeather.gov and GDACS.
-- **Reference layer:** one OSM/Geofabrik regional extract, subject to ODbL handling.
-- **Conditional supplements:** INCOIS wave forecast and CWC flood forecasts, only if a real machine-readable product, useful freshness and permitted use are established.
-- **Comparators, not default additions:** HERE Traffic, Open-Meteo Marine and USGS earthquake feeds.
-- **Discovery only:** Google News RSS / GDELT; they do not independently verify incidents.
-- **Unresolved aviation operations gap:** AviationWeather provides weather, not flight delay/cancellation or NOTAM confirmation. AAI's NOTAM/METEO access requires registration and administrator approval; student-project eligibility and automated-use rights are not established.
+The 46 candidates are not 46 interchangeable live APIs. They include operational feeds, warnings, observations, reference layers, benchmarks, policy datasets, routing components and marketplaces. The matrix now distinguishes those roles and avoids counting Geofabrik as a second underlying source next to OSM, or the IMD catalogue as a separate connector from the actual IMD marine products.
 
-The small shortlist is not a set of approved production dependencies. IMF's general terms require written permission for systematic downloading unless a specific exception applies; PortWatch's precise status under the IMF statistical-data exception remains unclear. IMD access/reuse terms and TomTom account/data-use conditions also require confirmation. See the [rights register](access-and-usage-rights-register.md).
+The proposed Stage C portfolio is **13 validation items plus one conditional USGS earthquake comparator**:
+- six core operational/context candidates: PortWatch, IMD marine products, TomTom, AviationWeather.gov, GDACS and IPA daily vessel-position reports;
+- four reference layers: OSM/Geofabrik, UN/LOCODE, NGA WPI and OurAirports;
+- three benchmarks: Ministry of Ports cargo statistics, UN Comtrade and USGS Mineral Commodity Summaries;
+- one conditional comparator: USGS Earthquake Feeds against GDACS.
+
+This is a proposal for experiments, not a decision to build 14 connectors. Stage D must compare actual results and remove redundancy; Stage E chooses the smallest useful and permitted combination.
+
+Other candidates remain alternatives, optional use-case-dependent sources, permission-gated sources or deferred entries. See the [complete candidate matrix](candidate-reconciliation-matrix.md) for the reason for every decision.
+
+## Pilot-region recommendation
+
+**Working pilot: Chennai–Ennore–Kamarajar.**  
+**Fallback: Mumbai–JNPA / Navi Mumbai.**
+
+This remains a documentation-based working choice, not a validated winner for API quality. IPA's recent report and Ministry port statistics provide useful evidence that Chennai and Kamarajar can be treated separately, but Stage C must still validate actual data availability, freshness, access and permitted use.
+
+## Important limitations
+
+- No candidate has passed endpoint testing, response parsing, full data-quality evaluation, usage-rights review and integration approval merely by receiving a B2 report.
+- No live provider endpoint was called as part of this 46-source reconciliation.
+- A public webpage or PDF is not automatically an API.
+- A forecast is not an observation; a warning is not a confirmed closure; a hazard alert is not confirmed local damage; aggregate data are not shipment-level data.
+- Rights differ for viewing, automated download, persistent storage, derivative analysis, dashboard display and redistribution.
+- No paid plan, API account, credentials or access request was created.
 
 ## Readiness lifecycle
 
 `CANDIDATE_ONLY` → `DOCUMENTATION_VERIFIED` → `ENDPOINT_TESTED` → `RESPONSE_PARSED` → `DATA_QUALITY_CHECKED` → `USAGE_TERMS_REVIEWED` → `APPROVED_FOR_INTEGRATION`
 
-Stage B completes documentation review only. **No candidate has reached `APPROVED_FOR_INTEGRATION`.**
+The reports establish documentation-level understanding only. No source is `APPROVED_FOR_INTEGRATION`.
 
 ## What happens next
 
-1. User reviews the Stage B decision and shortlist.
-2. Stage C begins only after explicit user approval.
-3. Stage C performs small, read-only endpoint checks for the recommended Chennai pilot, subject to permission and any required API key.
-4. Stage D compares the actual responses, coverage, freshness, missing data, duplicates, cost and permitted use.
-5. Stage E chooses the smallest source combination that passes those checks.
+1. User reviews the 46-report index and [candidate reconciliation matrix](candidate-reconciliation-matrix.md).
+2. User reviews the proposed Stage C portfolio and decides whether to approve it.
+3. Only after explicit approval, Stage C begins with an access/rights preflight and bounded read-only tests.
+4. Stage D compares actual response quality, local coverage, freshness, missingness, duplicates, costs and usage rights.
+5. Stage E selects the smallest complementary source set that satisfies the project brief.
 
-Do not run the older exploratory five-region probe automatically. The Stage C plan now prioritises the recommended pilot and uses other regions only if the Chennai results are inadequate or a comparator is justified. Any credentials stay out of chat and Git. No paid plan or access request may be started without separate user approval.
+Do not run the earlier five-region PowerShell probe automatically. It remains a draft artifact, not an approved command sequence. Any eventual commands must be provided for Windows PowerShell and run only after the user approves Stage C. Credentials must remain on the user's machine and out of chat/Git.
 
 ## Research files
 
-- [B2.1 — India geographical coverage](india-geographical-coverage.md)
-- [B2.2 — Pilot-region comparison and recommendation](pilot-region-comparison.md)
-- [B2.3 — Detailed source evaluation](detailed-source-evaluation.md)
-- [B2.3 — Access, cost and usage-rights register](access-and-usage-rights-register.md)
-- [B2.4 — Preliminary shortlist and Stage C test plan](source-shortlist-and-stage-c-test-plan.md)
-- [B2 — Completion decision and Stage C handoff](stage-b-completion-decision.md)
+- [All 46 individual candidate reports](candidate-reports/README.md)
+- [Candidate-by-candidate reconciliation matrix](candidate-reconciliation-matrix.md)
+- [India geographical coverage](india-geographical-coverage.md)
+- [Pilot-region comparison](pilot-region-comparison.md)
+- [Detailed source evaluation](detailed-source-evaluation.md)
+- [Access, cost and usage-rights register](access-and-usage-rights-register.md)
+- [Earlier B2.4 shortlist and experiment notes](source-shortlist-and-stage-c-test-plan.md)
+- [Stage B completion decision and Stage C handoff](stage-b-completion-decision.md)
 - [India-specific hazard source addendum](india-hazard-source-addendum.md)
-- [Existing five-region PowerShell probe](../../../experiments/source-probes/probe_pilot_region.ps1) — retained as a draft artifact; **not executed or approved to run as-is**.
 
 ## Boundary
 
-This Stage B workspace does not implement connectors, agents, database changes or simulations. It does not execute endpoints, create accounts, request credentials or start paid usage. It does not convert synthetic scenarios into real incidents.
+This Stage B work does not implement source connectors, agents, database changes, LLM workflows or simulations. No endpoint calls, accounts, keys, paid usage or Stage C probes were initiated. Stage C remains **on hold until the user explicitly approves after reviewing the B2 reconciliation**.
