@@ -16,12 +16,13 @@ For each provider, keep separate what it actually reports, whether a machine-rea
 
 **What it adds:** Daily port calls and activity indicators, plus trade and chokepoint context derived from AIS-related data. It is not vessel-by-vessel tracking and does not identify a specific shipment.
 
-**Technical evidence already checked:**
-- Public ArcGIS REST directory and metadata for the daily port table and port reference layer were retrieved.
-- Daily port data include fields such as date, port ID/name, country/ISO3 and activity/cargo-category counts.
-- The port reference layer includes port IDs, names, coordinates, LOCODE and point geometry.
-- The daily layer supports pagination. The inspected metadata reports a 1,000-record response cap for that table.
-- The site's current global coverage headline is a provider claim; it does not prove that a specific Indian port has complete or current daily records.
+**Technical evidence already checked (24 December 2026):**
+- Public ArcGIS REST metadata for the daily table and port reference point layer were retrieved directly.
+- Daily table metadata reports `date` as a DateOnly field, `portid` as a string, `portname`, `country`, `ISO3`, integer `portcalls_*` fields and integer import/export category fields. The exact meaning and units of each aggregate field still need to be confirmed from PortWatch documentation; do not interpret them as tonnes or shipment counts without a definition.
+- The reference layer contains `portid`, `portname`, country/ISO3, latitude, longitude, LOCODE, vessel-category reference attributes and point geometry.
+- The daily table supports pagination and advertises `maxRecordCount=1000`; its metadata also advertises `standardMaxRecordCount=32000`. The focused probe requests only five rows per matched port.
+- The daily table's metadata `dataLastEditDate` is **2026-12-22 14:11:47 UTC**; the port-reference layer's metadata `dataLastEditDate` is **2026-11-21 00:37:17 UTC**. These are service-level edit timestamps, not proof that every port has a row for those dates.
+- The service-level metadata was accessible, but a city/port-specific row query has not yet been validated here. The focused local probe is still required.
 
 **Access/cost:** The service directory and layer metadata were anonymously readable; no API key or subscription was documented for those public ArcGIS read endpoints. This is not a licence approval.
 
@@ -50,6 +51,8 @@ Existing report: [IMF PortWatch API and datasets](../stage-b/imf-portwatch-api-a
 **Pilot-specific unknown:** Need current responses for portwarning, seabulletin and coastalbulletin; identify candidate port IDs and the actual layer labels across all five regional candidates. Also ask IMD for the proper access path and terms if unauthenticated requests are denied.
 
 **River-basin rainfall product:** The five-day QPF response may add forecast rainfall context for river basins related to the candidate regions. It is a rainfall forecast, not a river water-level forecast or confirmed flood warning. CWC AFF is a potentially complementary river/reservoir level forecast source; compare their actual time and spatial coverage before keeping both.
+
+**River-basin rainfall product:** The current API reference documents `/api/v1/basinqpf` (also with an `id` filter) and fields including basin/sub-basin, issue date, Flood Meteorological Office, basin area, Day1-Day5 rainfall forecast and average areal precipitation (AAP). It is a rainfall forecast by basin, not a river water-level forecast or confirmed flood warning. CWC AFF may complement it with forecast river levels and reservoir inflows; compare actual time and spatial coverage before keeping both.
 
 **Road-related IMD products:** The current API index also lists two NHAI products: **Highway Nowcast Warning** and **Highway Warning - 5 Days**. The index establishes that these product names exist, but the material reviewed does not expose their endpoint URLs, response fields, geography, update timing or access rules. Do not invent an endpoint or treat the index entry as a usable feed. Request the exact API reference and access procedure from IMD. If a machine-readable response is made available, it could complement traffic incidents/flow by providing official weather-related highway warnings; it would not replace a traffic-incident source.
 
@@ -206,7 +209,7 @@ These sources were not part of the original 79-entry B1 inventory. Their screeni
 - The live [CWC AFF portal](https://aff.india-water.gov.in/home.php) displayed `Last model run: 2026-12-24 15:45` when inspected on 2026-12-24.
 - The portal is labelled Beta and warns that forecasts are uncertain due to rainfall forecasts, reservoir releases, drainage congestion and other factors.
 
-**Access gap:** The portal HTML and last-run timestamp are publicly viewable, but no stable public machine-readable forecast endpoint, response schema or bulk retrieval procedure has yet been verified. The focused probe captures the last-run timestamp and script references to help identify the portal's data-loading mechanism.
+**Access gap:** The portal HTML and last-run timestamp are publicly viewable, but no stable public machine-readable forecast endpoint, response schema or bulk retrieval procedure has yet been verified. The focused probe captures the last-run timestamp and script references to help identify the portal's data-loading mechanism. The portal displayed **Last model run: 2026-12-24 15:45** during the live browser check on 24 December 2026 and states that forecasts are updated every three hours. This proves the portal page exposed a fresh run time at that check; it does not prove station-level data were accessible to the probe.
 
 **B2 disposition:** `CONDITIONAL — HIGH VALUE TO INVESTIGATE`. Continue only if the actual station-level forecast data are accessible, fresh, spatially useful and permitted for academic storage/display.
 
@@ -220,7 +223,7 @@ These sources were not part of the original 79-entry B1 inventory. Their screeni
 - Published spatial domain is 20°E–140°E and 80°S–30°N.
 - INCOIS runs an ERDDAP service that supports standardised programmatic gridded and tabular data subsets in common formats.
 
-**Access gap:** The existence of ERDDAP does not prove the operational RSMC wave forecast is exposed as a current dataset. A matching dataset ID, time coverage, regional bounds, variables, update cycle, access format and reuse rights must be verified. The focused probe lists candidate grid datasets; it does not download a forecast grid.
+**Access gap:** The existence of ERDDAP does not prove the operational RSMC wave forecast is exposed as a current dataset. A matching dataset ID, time coverage, regional bounds, variables, update cycle, access format and reuse rights must be verified. The focused probe uses ERDDAP's documented advanced dataset-search endpoint with the term `wave`; it does not download a forecast grid. Public ERDDAP documentation confirms that griddap supports programmatic subset requests after a suitable dataset is identified.
 
 **B2 disposition:** `CONDITIONAL — HIGH VALUE TO INVESTIGATE`. Keep only if a current, accessible wave/ocean dataset can be queried for candidate port locations and adds useful information beyond IMD and Open-Meteo.
 
