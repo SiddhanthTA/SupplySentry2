@@ -44,11 +44,11 @@ Each transition requires evidence. A failed or inaccessible hosted request is no
 
 ## Current pilot status
 
-**No pilot region has been selected yet.** Five candidates are being compared: Chennai–Ennore–Kamarajar, Mumbai–JNPA / Navi Mumbai, Visakhapatnam, Kolkata–Haldia and Cochin–Kochi. The updated comparison uses FY 2025-26 port cargo figures where available, but throughput is not a source-readiness score. The focused probe checks port records, IMD responses and airport-weather samples across the five regions. Local data quality, road coverage and usage rights must be reviewed before selection.
+**No pilot region has been selected yet.** Five candidates are being compared: Chennai–Ennore–Kamarajar, Mumbai–JNPA / Navi Mumbai, Visakhapatnam, Kolkata–Haldia and Cochin–Kochi. The updated comparison uses FY 2025-26 port cargo figures where available, but throughput is not a source-readiness score. The focused probe checks port records, IMD responses, marine forecast samples, global hazard-feed structure, airport weather and local news discovery across the five regions. Local data quality, road coverage and usage rights must be reviewed before selection.
 
 ## Next work
 
-1. Run the focused, read-only five-region probe once and review PortWatch, IMD, Open-Meteo Marine, GDACS and AviationWeather records for all five candidate regions.
+1. Run the focused, read-only five-region probe once and review PortWatch, IMD, Open-Meteo Marine, GDACS, AviationWeather and Google News RSS results for all five candidate regions.
 2. Resolve the aviation operational-data gap: public AAI aeronautical reference information is available, but a permitted, practical public machine-readable NOTAM feed has not yet been established.
 3. If road API access can be obtained without starting paid usage, compare TomTom Orbis v2 and HERE Traffic v7 on equivalent documented port-access corridors across the strongest remaining candidate regions. Do not share API keys.
 4. Decide whether Open-Meteo Marine adds enough information beyond IMD to justify a second weather provider, given the free API's non-commercial restriction.
