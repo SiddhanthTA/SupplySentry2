@@ -104,7 +104,7 @@ Run it from the repository root in Windows PowerShell:
 py -3.12 .\experiments\source-probes\stage-c\probe_open_meteo_marine.py
 ~~~
 
-It uses Python's standard library only. It does not require an API key, create an account, enable billing or modify the project database.
+It uses Python's standard library only. It makes at most one GET request per location, stops on HTTP 401/403/429, saves exact response bodies with SHA-256 hashes, and does not require an API key, create an account, enable billing or modify the project database.
 
 The script saves raw responses and a compact summary locally under:
 
