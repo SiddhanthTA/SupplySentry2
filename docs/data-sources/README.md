@@ -56,7 +56,7 @@ Read-only probes live under [`experiments/source-probes/`](../../experiments/sou
 
 - Repository: [SiddhanthTA/SupplySentry2](https://github.com/SiddhanthTA/SupplySentry2)
 - Default branch: `main`
-- The branch `phase-2/source-feasibility` already exists. A comparison against `main` on 2026-12-24 reported 74 commits ahead and 0 behind; the changed-file comparison listed the Phase 2 documentation and read-only probe as additions.
+- The branch `phase-2/source-feasibility` already existed. The latest comparison against `main` confirms that it is ahead and not behind; the tree comparison lists the Phase 2 documentation and read-only probe as additions. All Phase 2 research updates were committed to this branch; `main` was not modified.
 - The inspected `main` commit was `03b8ff50b94e3acca0397ce38b60d16d70a41d07`.
 - GitHub Actions run [51324149362](https://github.com/SiddhanthTA/SupplySentry2/actions/runs/51324149362) completed with conclusion `success` for the inspected base `main` commit, before Phase 2 commits were added. The workflow runs Ruff, backend pytest and the frontend Vite production build. This is not a CI result for later Phase 2 branch commits.
 - This CI run does **not** prove the local Docker/PostgreSQL/PostGIS service is running. The local `/api/v1/health/db` check still needs confirmation.
