@@ -80,7 +80,7 @@ The initial Stage C baseline is documentation-verified from Stage B2. Historical
 ## Batch sequence
 
 - **Batch 1A — Open-Meteo Marine:** first controlled local test, two separate pilot-port reference points, three forecast days and a small set of wave/current variables.
-- **Batch 1B — AviationWeather.gov and GDACS:** VOMM METAR/TAF endpoint and structure screen passed; GDACS two-page endpoint/structure and pagination screen passed (200 distinct IDs); offline pilot-proximity analysis pending.
+- **Batch 1B — AviationWeather.gov and GDACS:** VOMM METAR/TAF endpoint and structure screen passed. GDACS endpoint/structure and two-page pagination screens passed; offline analysis of 200 returned events found no point inside the pilot box and none within 250 km of either port. The consolidated temporal/schema audit is the remaining executable check; no detail-geometry or extra snapshot request is warranted for this remote sample. Rights remain conditional.
 - **Batch 1C — public reference files:** one regional OSM/Geofabrik extract, UN/LOCODE, NGA WPI and OurAirports. Download size and data terms must be checked before fetching.
 - **Batch 2 — maritime and port sources:** PortWatch, IMD marine products and IPA vessel-position reports, respecting each source's access and rights gate.
 - **Batch 3 — road traffic:** TomTom Orbis Traffic v2 only if a user-owned free-tier key is available; no paid billing or plan change.
