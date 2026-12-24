@@ -29,7 +29,7 @@ After switching to the research branch, use this focused script for the provisio
 Run the focused script **instead of** the general script for this Chennai-specific check. Do not run both in the same test session, because that would repeat some provider requests.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\\experiments\\source-probes\\probe_pilot_region.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\experiments\source-probes\probe_pilot_region.ps1
 ```
 
 ## What is tested by the general discovery probe
