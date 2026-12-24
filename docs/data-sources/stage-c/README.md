@@ -104,9 +104,9 @@ Run it from the repository root in Windows PowerShell:
 py -3.12 .\experiments\source-probes\stage-c\probe_open_meteo_marine.py
 ~~~
 
-It uses Python's standard library only. It makes at most one GET request per location, stops on HTTP 401/403/429, saves exact response bodies with SHA-256 hashes, and does not require an API key, create an account, enable billing or modify the project database.
+Version 1.1 uses Python's standard library only. It makes two bounded requests per location (four total) to check short-term repeatability, uses `forecast_hours=72`, classifies genuinely future hourly timestamps, stops on HTTP 401/403/429, saves exact successful response bodies with SHA-256 hashes, and does not require an API key, create an account, enable billing or modify the project database.
 
-The script saves raw responses and a compact summary locally under:
+The script saves raw responses, a combined hourly CSV and a compact summary (including repeat comparisons) locally under:
 
 `data/source-experiments/stage-c/open-meteo-marine/`
 
