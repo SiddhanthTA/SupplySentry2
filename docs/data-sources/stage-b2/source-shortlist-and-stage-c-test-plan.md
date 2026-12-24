@@ -16,13 +16,14 @@ A source is only shortlisted if it fills a distinct role. A second provider that
 |---|---|---|---|---|
 | 1 | IMF PortWatch | Daily port activity signal for Chennai Port and Kamarajar/Ennore | Keep | Local port IDs/rows and data-use terms |
 | 2 | IMD marine APIs | Indian port warnings and coastal/sea-area bulletins | Keep | Actual v1 access, local port IDs/layers, payload and reuse rights |
-| 3 | TomTom Orbis v2 | Road incidents and traffic-flow evidence | First road candidate | API key, same-corridor sample, data density and terms |
-| 4 | HERE Traffic v7 | Road incidents/flow alternative | Comparator only | Account-level usage units, allowance, overage pricing and same-corridor sample |
-| 5 | AviationWeather.gov | Airport weather observations/forecasts and SIGMET warnings | Keep | VOMM samples and third-party data-reuse review |
-| 6 | GDACS | Global multi-hazard event discovery and geometry | Keep | Local/event sample, parsing, update semantics and terms |
-| 7 | OSM/Geofabrik | Road and infrastructure reference geography | Keep one regional extract | ODbL attribution/derivative handling and extract validation |
-| 8 | Open-Meteo Marine | Coordinate-based marine forecast context | Conditional comparator | Show it adds information beyond IMD; confirm free non-commercial terms fit |
-| 9 | AAI NOTAM/AIS access | Airport/airspace/runway operational restrictions | Access investigation only | No public supported automated feed established |
+| 3 | IMD NHAI Highway Nowcast / Highway Warning - 5 Days | Possible official weather-related highway warnings | Access/schema investigation only | API index lists the products, but the reviewed reference does not expose endpoint URLs, fields or access rules |
+| 4 | TomTom Orbis v2 | Road incidents and traffic-flow evidence | First road candidate | API key, same-corridor sample, data density and terms |
+| 5 | HERE Traffic v7 | Road incidents/flow alternative | Comparator only | Account-level usage units, allowance, overage pricing and same-corridor sample |
+| 6 | AviationWeather.gov | Airport weather observations/forecasts and SIGMET warnings | Keep | VOMM samples and third-party data-reuse review |
+| 7 | GDACS | Global multi-hazard event discovery and geometry | Keep | Local/event sample, parsing, update semantics and terms |
+| 8 | OSM/Geofabrik | Road and infrastructure reference geography | Keep one regional extract | ODbL attribution/derivative handling and extract validation |
+| 9 | Open-Meteo Marine | Coordinate-based marine forecast context | Conditional comparator | Show it adds information beyond IMD; confirm free non-commercial terms fit |
+| 10 | AAI NOTAM/AIS access | Airport/airspace/runway operational restrictions | Access investigation only | No public supported automated feed established |
 
 ### Separate news/context track
 
@@ -78,7 +79,11 @@ Check:
 
 Do not treat METAR/TAF as flight delay or airport closure data.
 
-### Test 4 — Road API comparison
+### Test 4 — IMD NHAI highway-warning access clarification
+
+The current [IMD API index](https://api.imd.gov.in/public/api_reference.html) lists **Highway Nowcast Warning** and **Highway Warning - 5 Days** under NHAI APIs, but the reviewed public reference does not provide their endpoint URLs, field schema or access procedure. Do not guess a URL or attempt undocumented endpoints. Ask IMD for the current endpoint specification, authentication procedure, sample response, geographic coverage, update schedule and permitted academic storage/display. If IMD supplies a documented public URL and access is permitted, add a separate one-request probe. These products would be weather-related highway warnings, not a full incident/traffic-flow feed.
+
+### Test 5 — Road API comparison
 
 Run this only after a legitimate developer key has been obtained and the account terms/pricing are understood. Do not paste keys into chat or commit them.
 
@@ -92,7 +97,7 @@ Compare TomTom and HERE using the same small bounding box/corridor around docume
 
 Use one or two read-only requests per endpoint, not continuous polling. If no key is available, leave this test pending rather than signing up for a paid plan.
 
-### Test 5 — GDACS local hazards
+### Test 6 — GDACS local hazards
 
 Use one bounded recent-date query and inspect:
 - event ID and episode ID;
@@ -101,7 +106,7 @@ Use one bounded recent-date query and inspect:
 - whether the event footprint intersects the pilot assets or corridors;
 - whether a blank geometry is distinguishable from an event with no local impact.
 
-### Test 6 — OSM reference extraction
+### Test 7 — OSM reference extraction
 
 Download only the Tamil Nadu regional extract (not the entire India PBF) if a local GIS sample is needed. Inspect:
 - port boundaries or mapped port features;
