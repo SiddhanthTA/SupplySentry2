@@ -58,6 +58,7 @@ Google News RSS remains on hold pending a rights/automated-use clarification. UK
 - [Stage C progress matrix](stage-c-progress-matrix.md)
 - [Open-Meteo Marine Stage C report](reports/open-meteo-marine.md)
 - [AviationWeather.gov Stage C report](reports/aviationweather.md)
+- [GDACS Stage C report](reports/gdacs.md)
 - [Stage B2 candidate reconciliation matrix](../stage-b2/candidate-reconciliation-matrix.md)
 - [Stage B2 access and usage-rights register](../stage-b2/access-and-usage-rights-register.md)
 - [Stage B2 candidate report index](../stage-b2/candidate-reports/README.md)
@@ -79,7 +80,7 @@ The initial Stage C baseline is documentation-verified from Stage B2. Historical
 ## Batch sequence
 
 - **Batch 1A — Open-Meteo Marine:** first controlled local test, two separate pilot-port reference points, three forecast days and a small set of wave/current variables.
-- **Batch 1B — AviationWeather.gov and GDACS:** VOMM METAR/TAF endpoint and structure screen passed; GDACS bounded multi-hazard sample remains next.
+- **Batch 1B — AviationWeather.gov and GDACS:** VOMM METAR/TAF endpoint and structure screen passed; GDACS official API reviewed and one-page local probe prepared.
 - **Batch 1C — public reference files:** one regional OSM/Geofabrik extract, UN/LOCODE, NGA WPI and OurAirports. Download size and data terms must be checked before fetching.
 - **Batch 2 — maritime and port sources:** PortWatch, IMD marine products and IPA vessel-position reports, respecting each source's access and rights gate.
 - **Batch 3 — road traffic:** TomTom Orbis Traffic v2 only if a user-owned free-tier key is available; no paid billing or plan change.
@@ -144,3 +145,18 @@ py -3.12 .\experiments\source-probes\stage-c\probe_aviationweather.py
 ~~~
 
 It makes one METAR and one TAF request for VOMM, uses the documented `/api/site` route and JSON format, sets a custom User-Agent, uses a 30-second timeout, makes no automatic retries, and stops after 401/403/429. Raw responses and a compact summary are saved under `data/source-experiments/stage-c/aviationweather/`, which is excluded from Git. Do not commit local outputs.
+
+
+## GDACS local experiment
+
+The bounded multi-hazard GeoJSON probe is:
+
+`experiments/source-probes/stage-c/probe_gdacs.py`
+
+Run from the repository root in Windows PowerShell:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_gdacs.py
+~~~
+
+It makes one 14-day search request for earthquakes, tropical cyclones and floods at red/orange/green alert levels. It uses a 30-second timeout, no retries and no pagination. The API documentation limits each response to 100 records, so a response at that cap may be incomplete. The script preserves the raw response and a summary locally under `data/source-experiments/stage-c/gdacs/`; this output directory is excluded from Git. It also counts events with at least one coordinate vertex inside a coarse Chennai–Ennore–Kamarajar screening box; this is not a hazard-impact calculation. Review the [GDACS Stage C report](reports/gdacs.md). Do not interpret model-based alerts as confirmed transport disruption.
