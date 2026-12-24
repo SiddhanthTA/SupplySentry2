@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded AviationWeather.gov METAR/TAF probe for Chennai airport (VOMM).
+r"""Bounded AviationWeather.gov METAR/TAF probe for Chennai airport (VOMM).
 
 Run from the repository root:
     py -3.12 .\experiments\source-probes\stage-c\probe_aviationweather.py
@@ -150,13 +150,15 @@ def record_summary(product_result: dict) -> dict:
 
 
 def main() -> int:
-    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    started_at = datetime.now(timezone.utc)
+    started_at_utc = started_at.isoformat(timespec="seconds").replace("+00:00", "Z")
+    run_id = started_at.strftime("%Y%m%dT%H%M%SZ")
     output_dir = OUTPUT_ROOT / f"run_{run_id}"
     output_dir.mkdir(parents=True, exist_ok=True)
     print("SupplySentry2 | AviationWeather.gov Stage C probe")
     print(f"Run ID: {run_id}")
     print(f"Station: {STATION}")
-    print(f"Started UTC: {utc_now()}")
+    print(f"Started UTC: {started_at_utc}")
     print("Requests: one METAR + one TAF; no retries; 30-second timeout")
     print(f"Output: {output_dir}")
     results = []
@@ -176,7 +178,7 @@ def main() -> int:
         time.sleep(1)
     summary = {
         "run_id": run_id,
-        "started_at_utc": utc_now(),
+        "started_at_utc": started_at_utc,
         "station": STATION,
         "base_url": BASE_URL,
         "request_policy": {"max_requests": 2, "timeout_seconds": TIMEOUT_SECONDS, "automatic_retries": False},
