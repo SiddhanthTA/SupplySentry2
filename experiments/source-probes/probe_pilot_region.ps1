@@ -1,0 +1,264 @@
+# SupplySentry2 Stage B2 — focused Chennai pilot-region probes
+# Windows PowerShell 5.1+ and PowerShell 7+
+# Read-only GET requests only. No credentials are requested or stored.
+# This script is intentionally small and does not download or save response bodies.
+# Run from the repository root. Share sanitized output only.
+
+$ErrorActionPreference = "Stop"
+$script:UserAgent = "SupplySentry2-B2-Pilot-Feasibility/1.0"
+$script:RequestTimeoutSec = 35
+
+function New-QueryUri {
+    param(
+        [Parameter(Mandatory = $true)][string]$BaseUri,
+        [Parameter(Mandatory = $true)][System.Collections.IDictionary]$Parameters
+    )
+
+    $query = @(
+        foreach ($entry in $Parameters.GetEnumerator()) {
+            ([uri]::EscapeDataString([string]$entry.Key) + "=" +
+             [uri]::EscapeDataString([string]$entry.Value))
+        }
+    ) -join "&"
+
+    return ($BaseUri + "?" + $query)
+}
+
+function Invoke-ReadOnlyGet {
+    param([Parameter(Mandatory = $true)][string]$Name,
+          [Parameter(Mandatory = $true)][string]$Uri)
+
+    Write-Host ""
+    Write-Host "===== $Name =====" -ForegroundColor Cyan
+    Write-Host "Request UTC: $([DateTimeOffset]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ss.fffZ'))"
+
+    try {
+        $response = Invoke-WebRequest -Uri $Uri -Method Get -Headers @{ "User-Agent" = $script:UserAgent; "Accept" = "application/json" } -TimeoutSec $script:RequestTimeoutSec -UseBasicParsing -ErrorAction Stop
+        $status = [int]$response.StatusCode
+        $contentType = if ($response.Headers["Content-Type"]) { [string]$response.Headers["Content-Type"] } else { "(not supplied)" }
+
+        Write-Host "HTTP status: $status"
+        Write-Host "Content-Type: $contentType"
+        Write-Host "Body bytes: $([System.Text.Encoding]::UTF8.GetByteCount([string]$response.Content))"
+
+        if ($status -eq 204 -or [string]::IsNullOrWhiteSpace([string]$response.Content)) {
+            Write-Host "No response body. Treat according to the provider's documented status semantics."
+            return $null
+        }
+
+        try {
+            return (ConvertFrom-Json -InputObject ([string]$response.Content) -ErrorAction Stop)
+        }
+        catch {
+            $preview = [string]$response.Content
+            if ($preview.Length -gt 350) { $preview = $preview.Substring(0, 350) + "..." }
+            Write-Host "Response was not valid JSON. Preview: $preview"
+            return $null
+        }
+    }
+    catch {
+        $status = $null
+        $contentType = $null
+        $body = $null
+
+        if ($null -ne $_.Exception.Response) {
+            try { $status = [int]$_.Exception.Response.StatusCode } catch {}
+            try { $contentType = [string]$_.Exception.Response.ContentType } catch {}
+            try {
+                $stream = $_.Exception.Response.GetResponseStream()
+                if ($null -ne $stream) {
+                    $reader = New-Object System.IO.StreamReader($stream)
+                    $body = $reader.ReadToEnd()
+                    $reader.Dispose()
+                }
+            } catch {}
+        }
+
+        if ($null -ne $status) { Write-Host "HTTP status: $status" }
+        if ($null -ne $contentType) { Write-Host "Content-Type: $contentType" }
+        Write-Host "Request error: $($_.Exception.GetType().FullName): $($_.Exception.Message)"
+
+        if ($status -eq 429) {
+            Write-Warning "Provider rate limit received. Stop this script; do not rerun immediately."
+            $script:StopAfterRateLimit = $true
+        }
+
+        if (-not [string]::IsNullOrWhiteSpace($body)) {
+            $preview = $body
+            if ($preview.Length -gt 250) { $preview = $preview.Substring(0, 250) + "..." }
+            Write-Host "Error response preview: $preview"
+        }
+        return $null
+    }
+}
+
+function Get-ArrayRecords {
+    param([object]$Value)
+
+    if ($null -eq $Value) { return @() }
+    if ($Value -is [System.Array]) { return @($Value) }
+
+    foreach ($propertyName in @("features", "results", "data", "items", "observations", "records")) {
+        $property = $Value.PSObject.Properties[$propertyName]
+        if ($null -ne $property -and $property.Value -is [System.Array]) {
+            return @($property.Value)
+        }
+    }
+    return @()
+}
+
+function Get-FeatureAttributes {
+    param([object]$Feature)
+
+    if ($null -eq $Feature) { return $null }
+    foreach ($name in @("attributes", "properties")) {
+        $property = $Feature.PSObject.Properties[$name]
+        if ($null -ne $property -and $null -ne $property.Value) {
+            return $property.Value
+        }
+    }
+    return $Feature
+}
+
+function Show-CompactRecords {
+    param([string]$Name, [object[]]$Records, [int]$MaxRecords = 3)
+
+    Write-Host "$Name record count: $($Records.Count)"
+    $shown = 0
+    foreach ($record in $Records) {
+        if ($shown -ge $MaxRecords) { break }
+        $attributes = Get-FeatureAttributes -Feature $record
+        if ($null -ne $attributes) { $attributes | ConvertTo-Json -Depth 5 }
+        $shown++
+    }
+}
+
+$script:StopAfterRateLimit = $false
+$runStart = [DateTimeOffset]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
+Write-Host "SupplySentry2 focused pilot-region probe" -ForegroundColor Green
+Write-Host "Pilot: Chennai Port + Kamarajar/Ennore + Chennai Airport (VOMM)"
+Write-Host "Start UTC: $runStart"
+Write-Host "Read-only requests only. No API keys, passwords or cookies are used."
+Write-Host "Do not run this alongside probe_public_sources.ps1 in the same test session."
+
+# 1. PortWatch reference layer metadata
+$portRefBase = "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/PortWatch_ports_database/FeatureServer/0"
+$portRefMeta = Invoke-ReadOnlyGet -Name "PortWatch port-reference layer metadata" -Uri (New-QueryUri -BaseUri $portRefBase -Parameters @{ f = "pjson" })
+
+if (-not $script:StopAfterRateLimit) {
+    $fields = @()
+    if ($null -ne $portRefMeta -and $null -ne $portRefMeta.fields) {
+        $fields = @($portRefMeta.fields | ForEach-Object { [PSCustomObject]@{ Name = $_.name; Type = $_.type } })
+    }
+    Write-Host "Port-reference fields:"
+    $fields | ConvertTo-Json -Depth 4
+
+    # Query India port rows, then filter locally by name.
+    $portRefParams = @{
+        where = "ISO3='IND'"
+        outFields = "portid,portname,country,ISO3,lat,lon,LOCODE"
+        returnGeometry = "false"
+        resultRecordCount = "1000"
+        f = "json"
+    }
+    $portRefsResponse = Invoke-ReadOnlyGet -Name "PortWatch India port-reference rows" -Uri (New-QueryUri -BaseUri ($portRefBase + "/query") -Parameters $portRefParams)
+    $allIndiaPorts = @(Get-ArrayRecords -Value $portRefsResponse)
+    $targetPorts = @(
+        foreach ($feature in $allIndiaPorts) {
+            $a = Get-FeatureAttributes -Feature $feature
+            if ($null -ne $a -and ([string]$a.portname -match "(?i)Chennai|Kamarajar|Ennore")) { $a }
+        }
+    )
+
+    Write-Host "India reference rows returned: $($allIndiaPorts.Count)"
+    Write-Host "Matching Chennai/Kamarajar/Ennore reference rows: $($targetPorts.Count)"
+    $targetPorts | Select-Object portid,portname,country,ISO3,lat,lon,LOCODE | ConvertTo-Json -Depth 5
+
+    if ($null -ne $portRefsResponse -and $null -ne $portRefsResponse.exceededTransferLimit) {
+        Write-Host "Port reference exceededTransferLimit: $($portRefsResponse.exceededTransferLimit)"
+    }
+
+    # 2. Daily table metadata and latest five observations for each matched port.
+    $dailyBase = "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Ports_Data/FeatureServer/0"
+    $dailyMeta = Invoke-ReadOnlyGet -Name "PortWatch daily-port table metadata" -Uri (New-QueryUri -BaseUri $dailyBase -Parameters @{ f = "pjson" })
+
+    $dailyPortIdType = $null
+    if ($null -ne $dailyMeta -and $null -ne $dailyMeta.fields) {
+        $idField = @($dailyMeta.fields | Where-Object { $_.name -eq "portid" } | Select-Object -First 1)
+        if ($idField.Count -gt 0) { $dailyPortIdType = [string]$idField[0].type }
+    }
+    Write-Host "Daily table portid field type: $dailyPortIdType"
+
+    foreach ($port in $targetPorts) {
+        if ($script:StopAfterRateLimit) { break }
+        $portId = [string]$port.portid
+        if ([string]::IsNullOrWhiteSpace($portId)) { continue }
+
+        if ($dailyPortIdType -match "String") {
+            $safeId = $portId.Replace("'", "''")
+            $where = "portid='$safeId'"
+        } else {
+            $where = "portid=$portId"
+        }
+
+        $dailyParams = @{
+            where = $where
+            outFields = "*"
+            returnGeometry = "false"
+            orderByFields = "date DESC"
+            resultRecordCount = "5"
+            f = "json"
+        }
+        $dailyResponse = Invoke-ReadOnlyGet -Name ("PortWatch latest daily rows — " + [string]$port.portname + " (ID " + $portId + ")") -Uri (New-QueryUri -BaseUri ($dailyBase + "/query") -Parameters $dailyParams)
+        $dailyRows = @(Get-ArrayRecords -Value $dailyResponse)
+        Show-CompactRecords -Name ("Daily rows for " + [string]$port.portname) -Records $dailyRows -MaxRecords 5
+
+        if ($null -ne $dailyResponse -and $null -ne $dailyResponse.exceededTransferLimit) {
+            Write-Host "Daily exceededTransferLimit: $($dailyResponse.exceededTransferLimit)"
+        }
+    }
+
+    if ($targetPorts.Count -eq 0) {
+        Write-Warning "No matching name found in returned Indian reference rows. This does not prove PortWatch lacks the ports: inspect the row count, query limit, aliases and provider naming convention first."
+    }
+}
+
+# 3. IMD v1 marine endpoints. A 401/403 is an access finding, not an instruction to bypass it.
+$imdEndpoints = @(
+    @{ Name = "IMD Port Warning v1"; Uri = "https://api.imd.gov.in/api/v1/portwarning" },
+    @{ Name = "IMD Sea Area Bulletin v1"; Uri = "https://api.imd.gov.in/api/v1/seabulletin" },
+    @{ Name = "IMD Coastal Bulletin v1"; Uri = "https://api.imd.gov.in/api/v1/coastalbulletin" }
+)
+
+foreach ($endpoint in $imdEndpoints) {
+    if ($script:StopAfterRateLimit) { break }
+    $imdResponse = Invoke-ReadOnlyGet -Name $endpoint.Name -Uri $endpoint.Uri
+    if ($null -ne $imdResponse) {
+        Write-Host "Top-level keys: $(@($imdResponse.PSObject.Properties.Name) -join ', ')"
+        $imdRecords = @(Get-ArrayRecords -Value $imdResponse)
+        if ($imdRecords.Count -gt 0) { Show-CompactRecords -Name $endpoint.Name -Records $imdRecords -MaxRecords 2 }
+        else { $imdResponse | ConvertTo-Json -Depth 5 }
+    }
+}
+
+# 4. AviationWeather: Chennai International Airport, ICAO station VOMM.
+$aviationEndpoints = @(
+    @{ Name = "AviationWeather METAR — VOMM"; Uri = "https://aviationweather.gov/api/site/metar?ids=VOMM&format=json" },
+    @{ Name = "AviationWeather TAF — VOMM"; Uri = "https://aviationweather.gov/api/site/taf?ids=VOMM&format=json" }
+)
+
+foreach ($endpoint in $aviationEndpoints) {
+    if ($script:StopAfterRateLimit) { break }
+    $aviationResponse = Invoke-ReadOnlyGet -Name $endpoint.Name -Uri $endpoint.Uri
+    if ($null -ne $aviationResponse) {
+        $records = @(Get-ArrayRecords -Value $aviationResponse)
+        if ($records.Count -gt 0) { Show-CompactRecords -Name $endpoint.Name -Records $records -MaxRecords 2 }
+        else { $aviationResponse | ConvertTo-Json -Depth 5 }
+    }
+}
+
+Write-Host ""
+Write-Host "Finished UTC: $([DateTimeOffset]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ss.fffZ'))" -ForegroundColor Green
+Write-Host "A successful HTTP response is not an integration approval."
+Write-Host "Preserve observation/issue time separately from retrieval time; forecasts, warnings, activity counts and closures are different data."
+Write-Host "Do not rerun immediately after HTTP 429, and do not share secrets or cookies."
