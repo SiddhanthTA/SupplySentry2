@@ -59,6 +59,7 @@ Google News RSS remains on hold pending a rights/automated-use clarification. UK
 - [Open-Meteo Marine Stage C report](reports/open-meteo-marine.md)
 - [AviationWeather.gov Stage C report](reports/aviationweather.md)
 - [GDACS Stage C report](reports/gdacs.md)
+- [Geofabrik / OpenStreetMap Stage C test plan](reports/geofabrik-osm.md)
 - [Stage B2 candidate reconciliation matrix](../stage-b2/candidate-reconciliation-matrix.md)
 - [Stage B2 access and usage-rights register](../stage-b2/access-and-usage-rights-register.md)
 - [Stage B2 candidate report index](../stage-b2/candidate-reports/README.md)
@@ -81,13 +82,13 @@ The initial Stage C baseline is documentation-verified from Stage B2. Historical
 
 - **Batch 1A — Open-Meteo Marine:** first controlled local test, two separate pilot-port reference points, three forecast days and a small set of wave/current variables.
 - **Batch 1B — AviationWeather.gov and GDACS:** VOMM METAR/TAF endpoint and structure screen passed. GDACS bounded endpoint, parsing, two-page pagination, spatial and temporal/schema audits are complete for the 200 saved records. All 200 event IDs were unique; no required fields, timestamp parse or calendar-window anomalies, or invalid coordinates were found. One optional country label was missing; all three timestamp fields were timezone-naive, so timezone semantics remain unresolved. No point was inside the pilot box or within 250 km of either port. Both pages reached the 100-record cap, so full query completeness remains unknown. Detail-geometry and snapshot requests were not warranted for this remote sample; reuse rights remain conditional. No integration approval.
-- **Batch 1C — public reference files:** one regional OSM/Geofabrik extract, UN/LOCODE, NGA WPI and OurAirports. Download size and data terms must be checked before fetching.
+- **Batch 1C — public reference files, one source at a time:** start with OSM via Geofabrik. Its complete one-run probe and test plan are prepared, but no PBF has been downloaded or parsed yet. After its outputs are reviewed, prepare and test UN/LOCODE, NGA World Port Index and OurAirports separately. Do not combine these four sources into one test batch.
 - **Batch 2 — maritime and port sources:** PortWatch, IMD marine products and IPA vessel-position reports, respecting each source's access and rights gate.
 - **Batch 3 — road traffic:** TomTom Orbis Traffic v2 only if a user-owned free-tier key is available; no paid billing or plan change.
 - **Batch 4 — benchmarks:** Ministry of Ports statistics, UN Comtrade and USGS Mineral Commodity Summaries 2026.
 - **Batch 5 — conditional comparison:** USGS earthquake feed against GDACS over a matched time window.
 
-The batches are intentionally incremental. The next dependent batch should be prepared after the previous results are inspected.
+The batches are intentionally incremental. Within a batch containing several sources, test one source at a time: design all relevant checks for that source up front, run its bounded batch once, review the complete outputs, record the disposition, and only then prepare the next source. Do not combine unrelated datasets into one script or rerun checks that have already passed.
 
 
 ## Open-Meteo forecast-horizon documentation note
