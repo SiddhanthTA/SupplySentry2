@@ -2,7 +2,7 @@
 
 **Source:** Open-Meteo Marine API  
 **Research date:** 2026-12-24  
-**Branch:** \`phase-2/source-feasibility\`  
+**Branch:** `phase-2/source-feasibility`  
 **B2 disposition:** ADVANCE — CORE STAGE C  
 **Stage C status:** DOCUMENTATION VERIFIED; current bounded local test prepared, awaiting execution  
 **Current integration decision:** NOT APPROVED
@@ -36,18 +36,18 @@ The current Stage C probe deliberately does not repeat the full historical exper
 
 Official documentation checked on 2026-12-24:
 
-- API endpoint: \`https://marine-api.open-meteo.com/v1/marine\`
+- API endpoint: `https://marine-api.open-meteo.com/v1/marine`
 - Hourly variables include wave height/direction/period, swell wave height/direction/period, ocean-current velocity and direction, sea-surface temperature and sea-level height.
 - Ocean-current velocity is documented in km/h by default (other units may be requested); ocean-current direction is expressed as the direction the current flows toward.
-- The documentation currently states a maximum forecast horizon of **8 days** for the Marine API.
+- The current official page is internally inconsistent: its overview text says forecasts can extend up to **16 days**, while the `forecast_days` parameter definition lists a valid range of **0–8 days** and says up to 8 days are possible. The effective maximum is unresolved from the page alone.
 - The current/tide products are modelled at approximately **0.08° (~8 km)** resolution. Coastal accuracy is limited; the provider explicitly says the data are not suitable for coastal navigation.
 - The returned latitude/longitude represent the centre of the model grid cell used and may differ by several kilometres from the requested coordinates.
 - The API supports a sea-grid selection option, which is used in the initial probe to avoid a land-grid selection for a coastal port reference.
 - Model products have different resolutions, time steps, forecast lengths and update schedules. Do not assume all variables share a single model or refresh cycle.
 
-### Documentation correction
+### Documentation discrepancy
 
-The earlier B2 report stated that the Marine API offered up to 16 forecast days. The current official Marine API parameter documentation checked on 2026-12-24 lists a maximum of 8 days. The Stage C record uses the current 8-day limit. The earlier 16-day sentence is being corrected in the B2 candidate report with an audit note.
+The earlier B2 report stated that the Marine API offered up to 16 forecast days. The current official page still contains overview text saying up to 16 days, but its `forecast_days` parameter reference lists 0–8 days. These statements conflict. This report does not declare either number to be the settled operational maximum. The Stage C probe requests three days, within both statements. The effective maximum should be confirmed through the live API's parameter validation or provider clarification before any longer horizon is used.
 
 ## 4. Access, cost and usage terms
 
@@ -118,7 +118,7 @@ The probe uses Python's standard library only and does not connect to the applic
 
 ### Provisional screening rule
 
-A location receives the script's \`MEETS_INITIAL_SCREEN\` flag only when:
+A location receives the script's `MEETS_INITIAL_SCREEN` flag only when:
 - the JSON and hourly object parse;
 - all selected variable arrays match the time-array length;
 - timestamps parse, are ordered and are unique;
@@ -130,7 +130,7 @@ The 80% threshold is a project screening target, not a provider guarantee or gen
 ## 7. Reproducibility
 
 Script:
-\`experiments/source-probes/stage-c/probe_open_meteo_marine.py\`
+`experiments/source-probes/stage-c/probe_open_meteo_marine.py`
 
 Run from repository root in Windows PowerShell:
 
@@ -144,7 +144,7 @@ The script saves:
 - one summary JSON containing inputs, timestamps, response metadata and quality metrics.
 
 Local output directory:
-\`data/source-experiments/stage-c/open-meteo-marine/\`
+`data/source-experiments/stage-c/open-meteo-marine/`
 
 The output directory is excluded by .gitignore. Raw response files should not be committed. The terminal summary and summary.json are sufficient for the first review.
 
