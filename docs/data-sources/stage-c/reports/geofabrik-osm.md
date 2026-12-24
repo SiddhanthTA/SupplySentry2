@@ -201,6 +201,12 @@ Across all 288,514 pilot highway ways, populated attributes were sparse: name 9.
 
 This means the extract is useful for static road geometry and broad road-class context, but it is not sufficient by itself to determine heavy-goods-vehicle restrictions, truck suitability or current road conditions. The source should be paired with a suitable traffic/incident or authoritative restriction source for operational road-risk decisions.
 
+### Export-level consistency check
+
+- The road CSV contains 288,514 rows with 288,514 unique OSM way IDs; no duplicate road IDs were found.
+- The asset CSV contains 2,089 rows with unique (object type, OSM ID) keys; no duplicate asset keys were found.
+- The regional highway-tag inventory contains 14 values with no corresponding pilot-bbox ways. This group includes ordinary non-motorway categories as well as unusual raw values such as "NH 44", "bridge" and "Sri Lakshmi Apartments". They are preserved as raw OSM tag values, not treated as a normalized road-class taxonomy. The pilot-bbox class counts themselves did not contain these values.
+
 ### F3 — port/facility candidates: CONDITIONAL
 
 - The asset CSV contains 88 rows flagged by the selected port/facility tag rules: 3 nodes, 84 ways and 1 relation. Seven of these also matched the pilot-name terms. Examples include Chennai Port Trust, the Chennai Port relation, Kamarajar Port Limited, Ennore Minor Port, Kattupalli Port, the L&T Kattupalli shipyard and Kattupalli Container Terminal.
