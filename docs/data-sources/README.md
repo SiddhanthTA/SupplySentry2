@@ -1,6 +1,7 @@
 # SupplySentry2 — Phase 2: Data Source Research
 
 **Research date:** 2026-12-23  
+**Latest research update:** 2026-12-24  
 **Working branch:** `phase-2/source-feasibility`  
 **Base branch:** `main`  
 **Phase boundary:** research, endpoint feasibility, data-quality evaluation and recommendations only.
@@ -45,6 +46,7 @@ Passing one stage does not imply passing the next.
 | [Data normalisation proposal](data-normalisation-proposal.md) | Draft common observation structure, with native payload preservation |
 | [Licensing and cost review](licensing-and-cost-review.md) | Authentication, usage quotas, pricing and redistribution conditions |
 | [Integration recommendations](integration-recommendations.md) | Phase 3 shortlist and implementation order |
+| [Research update — 2026-12-24](research-update-2026-12-24.md) | Dated endpoint evidence, additional official-source findings and revised provisional shortlist |
 
 ## Experiments
 
@@ -54,19 +56,19 @@ Read-only probes live under [`experiments/source-probes/`](../../experiments/sou
 
 - Repository: [SiddhanthTA/SupplySentry2](https://github.com/SiddhanthTA/SupplySentry2)
 - Default branch: `main`
-- Phase 2 branch was created from `main` on 2026-12-23.
-- The latest inspected `main` commit was `03b8ff50b94e3acca0397ce38b60d16d70a41d07`.
-- GitHub Actions run [51324149362](https://github.com/SiddhanthTA/SupplySentry2/actions/runs/51324149362) completed with conclusion `success` for the inspected base `main` commit `03b8ff50b94e3acca0397ce38b60d16d70a41d07`, before Phase 2 commits were added. The workflow runs Ruff, backend pytest and the frontend Vite production build. This is not a CI result for the new Phase 2 branch commits.
+- The branch `phase-2/source-feasibility` already exists. A comparison against `main` on 2026-12-24 reported 74 commits ahead and 0 behind; the changed-file comparison listed the Phase 2 documentation and read-only probe as additions.
+- The inspected `main` commit was `03b8ff50b94e3acca0397ce38b60d16d70a41d07`.
+- GitHub Actions run [51324149362](https://github.com/SiddhanthTA/SupplySentry2/actions/runs/51324149362) completed with conclusion `success` for the inspected base `main` commit, before Phase 2 commits were added. The workflow runs Ruff, backend pytest and the frontend Vite production build. This is not a CI result for later Phase 2 branch commits.
 - This CI run does **not** prove the local Docker/PostgreSQL/PostGIS service is running. The local `/api/v1/health/db` check still needs confirmation.
 - Repository configuration and individual files were inspected. The GitHub connector did not provide a complete recursive file listing in this research session, so this is not claimed as a complete tree audit.
 
 ## Endpoint testing environment note
 
-The hosted research runtime could not resolve most external source API hosts during direct HTTP probes. That is a network-access limitation of this environment, not evidence that the providers are down. USGS was separately retrieved and parsed through hosted web retrieval. All 14 local PowerShell probes remain unrun by the user and are pending local confirmation.
+The hosted research runtime could not retrieve most external source data endpoints directly. That is a network-access limitation of this environment, not evidence that the providers are down. The USGS past-day GeoJSON feed was separately retrieved and parsed through hosted web retrieval on 2026-12-24; its feed metadata reported 241 features and a generation time of `2026-12-24T03:36:18Z`. PortWatch layer metadata were retrieved, but the actual data-row query remains pending. The 14-request local PowerShell probe is still awaiting execution.
 
 ## Research change log
 
 - **2026-12-23:** Created the Phase 2 branch and this research index. Inspected repository metadata, README, Compose configuration, backend health route/tests, dependency files, frontend package metadata and CI workflow. Started official-source review.
-- **2026-12-23:** Successfully retrieved and parsed the USGS past-day GeoJSON endpoint via the hosted web retrieval path: feed metadata reported HTTP status 200, 225 features, and generated timestamp `2026-12-23T12:14:59Z`. Other direct endpoint retrievals remain pending local PowerShell tests.
-
-- **2026-12-23:** Expanded the source review to include Copernicus EMS, GloFAS and Global Flood Monitoring, NOAA Marine Cadastre AIS, IMD Coastal Bulletin/Port Signal, India AAI aeronautical access, FAA SWIM, FlightAware and Cirium. Added dataset, quality, normalization, licensing and integration-planning documents; added a 14-request read-only PowerShell probe.
+- **2026-12-23:** Retrieved and parsed the USGS past-day GeoJSON endpoint via hosted web retrieval: feed metadata reported status 200, 225 features, and generated timestamp `2026-12-23T12:14:59Z`. Other data endpoint tests remained pending local PowerShell tests.
+- **2026-12-23:** Expanded the source review to include Copernicus EMS, GloFAS/GFM, NOAA Marine Cadastre AIS, IMD Coastal Bulletin/Port Signal, India AAI aeronautical access, FAA SWIM, FlightAware and Cirium. Added dataset, quality, normalisation, licensing and integration-planning documents; added a 14-request read-only PowerShell probe.
+- **2026-12-24:** Compared the existing Phase 2 branch against `main`; inspected the existing source-research documents and probe. Added a dated evidence update covering the latest USGS response, PortWatch metadata, GDACS, IMD, OSM, TomTom Orbis v2, HERE, AviationWeather, BTS, Eurostat, Copernicus and CPPI. No integration approval was granted.
