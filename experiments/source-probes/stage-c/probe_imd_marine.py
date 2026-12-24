@@ -48,7 +48,7 @@ def iso(value):
     return value.isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
-def compact_sample(obj):
+def compact_sample(name, obj):
     """Return only a few useful fields; never dump a full bulletin/feed."""
     preferred = {
         "port_warning": ["Port Id", "Port Name", "Issued By", "Date of Issue", "Warning"],
@@ -66,7 +66,7 @@ def compact_sample(obj):
             "top_level_type": "array",
             "record_count_returned": len(obj),
             "sample_records": [
-                {k: item.get(k) for k in preferred.get(CURRENT_NAME, []) if k in item}
+                {k: item.get(k) for k in preferred.get(name, []) if k in item}
                 if isinstance(item, dict) else {"item_type": type(item).__name__}
                 for item in items
             ],
@@ -82,10 +82,7 @@ def compact_sample(obj):
             "sample_data_keys": sorted(data[0].keys()) if isinstance(data, list) and data and isinstance(data[0], dict) else [],
         }
     return {"top_level_type": type(obj).__name__}
-
-
-CURRENT_NAME = ""
-
+\n
 
 def request_once(name, url):
     started = utc_now()
@@ -134,7 +131,7 @@ def request_once(name, url):
         try:
             obj = json.loads(body.decode("utf-8-sig"))
             result["parse_status"] = "JSON_PARSED"
-            result["summary"] = compact_sample(obj) if name != "public_marine_page" else {
+            result["summary"] = compact_sample(name, obj) if name != "public_marine_page" else {
                 "unexpected_json_type": type(obj).__name__
             }
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
