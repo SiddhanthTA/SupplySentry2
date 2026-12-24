@@ -135,7 +135,7 @@ function Show-CompactRecords {
 
 $script:StopAfterRateLimit = $false
 $runStart = [DateTimeOffset]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
-Write-Host "SupplySentry2 focused five-region pilot-candidate probe" -ForegroundColor Green
+Write-Host "SupplySentry2 focused five-region pilot-candidate and news-coverage probe" -ForegroundColor Green
 Write-Host "Candidates: Chennai/Kamarajar (VOMM), Mumbai/JNPA (VABB), Visakhapatnam (VOVZ), Kolkata/Haldia (VECC), Cochin/Kochi (VOCI)"
 Write-Host "Start UTC: $runStart"
 Write-Host "Read-only requests only. No API keys, passwords or cookies are used."
@@ -338,7 +338,69 @@ if ($null -ne $gdacsResponse) {
     }
 }
 
-# 6. AviationWeather: query all five candidate airports in one request per product.
+# 6. Google News RSS: one location-focused discovery query per candidate region.
+# This prints only headline metadata. RSS search results are not verified incident records.
+$newsCandidates = @(
+    @{ Name = "Chennai/Kamarajar"; Query = '("Chennai" OR "Ennore" OR "Kamarajar") (port OR airport OR road OR highway OR traffic OR disruption OR closure OR flood OR cyclone) when:30d' },
+    @{ Name = "Mumbai/JNPA"; Query = '("Mumbai" OR "JNPA" OR "Jawaharlal Nehru Port" OR "Nhava Sheva") (port OR airport OR road OR highway OR traffic OR disruption OR closure OR flood OR cyclone) when:30d' },
+    @{ Name = "Visakhapatnam"; Query = '("Visakhapatnam" OR "Vizag") (port OR airport OR road OR highway OR traffic OR disruption OR closure OR flood OR cyclone) when:30d' },
+    @{ Name = "Kolkata/Haldia"; Query = '("Kolkata" OR "Haldia") (port OR airport OR road OR highway OR traffic OR disruption OR closure OR flood OR cyclone) when:30d' },
+    @{ Name = "Cochin/Kochi"; Query = '("Cochin" OR "Kochi") (port OR airport OR road OR highway OR traffic OR disruption OR closure OR flood OR cyclone) when:30d' }
+)
+
+foreach ($candidate in $newsCandidates) {
+    if ($script:StopAfterRateLimit) { break }
+
+    $newsUri = New-QueryUri -BaseUri "https://news.google.com/rss/search" -Parameters @{
+        q = $candidate.Query
+        hl = "en-IN"
+        gl = "IN"
+        ceid = "IN:en"
+    }
+
+    Write-Host ""
+    Write-Host ("===== Google News RSS — " + $candidate.Name + " =====") -ForegroundColor Cyan
+    Write-Host "Request UTC: $([DateTimeOffset]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ss.fffZ'))"
+
+    try {
+        $newsResponse = Invoke-WebRequest -Uri $newsUri -Method Get -Headers @{ "User-Agent" = $script:UserAgent; "Accept" = "application/rss+xml, application/xml, text/xml" } -TimeoutSec $script:RequestTimeoutSec -UseBasicParsing -ErrorAction Stop
+        Write-Host "HTTP status: $([int]$newsResponse.StatusCode)"
+        Write-Host "Content-Type: $($newsResponse.Headers['Content-Type'])"
+
+        [xml]$newsFeed = [string]$newsResponse.Content
+        $newsItems = @($newsFeed.rss.channel.item)
+        Write-Host "RSS items returned: $($newsItems.Count)"
+
+        $newsSample = @(
+            foreach ($item in ($newsItems | Select-Object -First 5)) {
+                $publisher = ""
+                if ($null -ne $item.source) { $publisher = [string]$item.source.InnerText }
+                [PSCustomObject]@{
+                    title = [string]$item.title
+                    publisher = $publisher
+                    published = [string]$item.pubDate
+                    link = [string]$item.link
+                }
+            }
+        )
+        $newsSample | ConvertTo-Json -Depth 4
+    }
+    catch {
+        $status = $null
+        try {
+            if ($null -ne $_.Exception.Response) { $status = [int]$_.Exception.Response.StatusCode }
+        } catch {}
+
+        if ($null -ne $status) { Write-Host "HTTP status: $status" }
+        Write-Host "RSS request error: $($_.Exception.GetType().FullName): $($_.Exception.Message)"
+        if ($status -eq 429) {
+            Write-Warning "Google News RSS rate limit received. Stop this script; do not rerun immediately."
+            $script:StopAfterRateLimit = $true
+        }
+    }
+}
+
+# 7. AviationWeather: query all five candidate airports in one request per product.
 $aviationEndpoints = @(
     @{ Name = "AviationWeather METAR — five candidate airports"; Uri = "https://aviationweather.gov/api/site/metar?ids=VOMM,VABB,VOVZ,VECC,VOCI&format=json" },
     @{ Name = "AviationWeather TAF — five candidate airports"; Uri = "https://aviationweather.gov/api/site/taf?ids=VOMM,VABB,VOVZ,VECC,VOCI&format=json" }
