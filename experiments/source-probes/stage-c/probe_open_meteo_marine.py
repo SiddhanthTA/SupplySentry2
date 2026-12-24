@@ -22,7 +22,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 
-SCRIPT_VERSION = "1.0.0"
+SCRIPT_VERSION = "1.0.1"
 API_URL = "https://marine-api.open-meteo.com/v1/marine"
 TIMEOUT_SECONDS = 30
 USER_AGENT = "SupplySentry2-StageC-MarineFeasibility/1.0 (academic research probe)"
