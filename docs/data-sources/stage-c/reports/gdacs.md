@@ -77,7 +77,7 @@ Run ID `20261224T125127Z`:
 Added `experiments/source-probes/stage-c/analyze_gdacs_pilot_proximity.py`. It reads the two saved raw page files from the pagination run, makes no API requests, and reports point/geometry-vertex matches inside the coarse pilot box plus straight-line distance to the Chennai and Kamarajar reference points. It writes a per-event CSV and summary JSON beside the existing local run files. Distances are only proximity screening, not hazard-impact radii. Run:
 
 ~~~powershell
-py -3.12 .\\experiments\\source-probes\\stage-c\\analyze_gdacs_pilot_proximity.py --run-dir .\\data\\source-experiments\\stage-c\\gdacs-pagination\\run_20261224T125127Z
+py -3.12 .\experiments\source-probes\stage-c\analyze_gdacs_pilot_proximity.py --run-dir .\data\source-experiments\stage-c\gdacs-pagination\run_20261224T125127Z
 ~~~
 
 Run from the repository root:
