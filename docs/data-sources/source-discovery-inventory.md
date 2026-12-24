@@ -169,3 +169,27 @@ A source's presence in this inventory does not mean it is reliable, free, access
 - Stage B should turn this inventory into a provider-by-provider matrix containing: official endpoint/product, access route, authentication, formats, free/paid terms, precise quotas, geographic coverage, history, update frequency, fields, pagination, licence, retention, redistribution and project fit.
 - Stage C will use small read-only probes. If hosted retrieval is blocked, use local PowerShell or Python `requests` and share sanitized status codes, headers and response samples. Never share API secrets.
 - Stages D and E will compare tested evidence and select the smallest effective source set. No connectors, agents or production schemas are part of Stage A.
+
+
+## India-specific source leads surfaced during the Stage A pass
+
+These candidates are especially relevant because a global provider's coverage claim does not guarantee useful operational detail in India.
+
+| Candidate | Potential role and data | What the public material establishes | Stage A status |
+|---|---|---|---|
+| [Ministry of Ports, Shipping and Waterways — Cargo Traffic at Major Ports](https://shipmin.gov.in/en/content/cargo-traffic-major-ports) | Major-port cargo traffic statistics | The Ministry page publishes an Excel dataset. Frequency, historical depth, column definitions and update discipline need inspection. This is statistical port activity, not live vessel tracking or closure status. | Dataset found; file/schema inspection pending |
+| [Indian Ports Association](https://www.ipa.nic.in/) | Port statistics, vessel waiting position, port traffic, projects and port-related information | Government portal directory describes information on traffic handled, vessel arrivals and waiting vessel position. Exact downloadable datasets, update cadence and any machine-readable feed must be located. | Source family found; specific access route pending |
+| [Department of Commerce — TRADESTAT](https://www.tradestat.commerce.gov.in/meidb/commoditywise_import) | India's monthly commodity-wise and country-wise import/export data | Official portal displays HS-classified commodity trade data, with values and periods; the inspected page reported data through October 2026 and a last update of 18 December 2026. This is delayed statistical trade data, not supplier-level or shipment-level visibility. | Strong India trade-context candidate; export/download automation to inspect |
+| [Trade Intelligence and Analytics Portal](https://trade-analytics.commerce.gov.in/public/indiaTrade) | India merchandise-trade indicators by commodity/country and state/district export context | Public portal material says source is DGCIS, with historical coverage from 2016 and CSV/Excel extraction; FAQ describes data updates after a lag of about 45 days after month-end and some extraction routes require CAPTCHA. | Strong context candidate; automation/access constraints to evaluate |
+| [Open Government Data Platform — Flight Schedule](https://data.gov.in/resource/flight-schedule) | Scheduled flight routes and flight numbers | The dataset page lists airline, days of week, destination, flight number and origin; granularity is half-yearly and the page shows an update date of 23 October 2026. This is schedule/reference data, not live flight status. | Dataset identified; API key/download path to inspect |
+| [Indian Railways — FOIS](https://er.indianrailways.gov.in/cris/uploads/files/1615367222293-22.%20Freight%20Operations%20Information%20System%20%28FOIS%29.pdf) | Freight load/train operational information | The FOIS material describes load-wise train details, train routes/stations, and status updates from train-ordering and arrival/departure tasks. This establishes system capability, not public API availability or public reuse permission. | Important freight candidate; access is unresolved |
+| [Indian Railways — NTES/IPIS integration material](https://rb.indianrailways.gov.in/uploads/directorate/tele_comm/ImpLetters/API_based_NTES-IPIS_Integration.pdf) | Passenger train station-arrival/departure board data | The integration document describes a POST service, JSON request examples and customer credentials supplied separately. It appears intended for authorized station display integration, not anonymous public access. | Controlled integration candidate |
+
+### India-specific discovery gaps
+
+- No public, stable, nationwide real-time road-closure API has yet been established from the reviewed official material.
+- No public, stable, nationwide freight-train position/status API has yet been established. FOIS is promising as a system, but access is unresolved.
+- Port traffic and trade statistics are discoverable, but they are not interchangeable with current port restrictions, named vessel calls or the movement of a company's shipment.
+- The India trade portals are potentially valuable for material/country exposure context, but publication lag means they should not be treated as early-warning feeds.
+- The flight-schedule dataset is a baseline reference. Live delay/cancellation information requires a separate operational source.
+
