@@ -51,7 +51,7 @@ These are B2 research decisions, not final Stage E approvals.
 | 31 | OurAirports data | KEEP | Low-friction public-domain airport/runway reference CSVs, but community-maintained and not operational status. | **ADVANCE — REFERENCE STAGE C**. Check VOMM and any additional pilot airport identifiers/coordinates; cross-check operationally important fields. |
 | 32 | US BTS Airline On-Time data | KEEP (BENCHMARK) | Historical US domestic scheduled passenger performance, not India or global cargo. | **DEFER — OUT OF CURRENT SCOPE**. Only relevant to a US passenger-air benchmark, which is not the current pilot. |
 | 33 | Eurostat air transport statistics | KEEP (BENCHMARK) | European aggregate passenger/freight statistics, released with lag; not India airport or flight status. | **OPTIONAL BENCHMARK**. Use only for an explicit European comparison, not the Chennai operational pipeline. |
-| 35 | Open-Meteo Marine API | KEEP (CONDITIONAL LICENCE) | Hourly marine model forecasts; non-commercial hosted API use and CC BY attribution conditions matter. It is not direct observation or closure evidence. | **CONDITIONAL COMPARATOR** to IMD/INCOIS. Test only if numeric wave/current forecasts add a distinct field and the planned use fits non-commercial terms. |
+| 35 | Open-Meteo Marine API | KEEP (CONDITIONAL LICENCE) | Official marine forecasts include numeric ocean-current velocity/direction, waves, swell and sea-surface temperature. User's earlier experiments fetched 2,112 measurements and investigated geographic coverage, missingness, route coverage and temporal consistency. Modelled data; coastal current accuracy is limited. | **ADVANCE — CORE STAGE C**. Prior project tests establish strong technical fit; revalidate representative route points, missingness, grid offsets and forecast consistency. Use as numeric route-condition context, not coastal navigation or closure proof. Free API is non-commercial with rate limits and CC BY attribution. |
 | 36 | Copernicus Marine Service | CONDITIONAL | Large catalogue of global/regional ocean model, satellite and in-situ products; free access but product choice and NetCDF/Zarr processing add work. | **CONDITIONAL COMPARATOR**. Select one named product only if it adds a proven variable/resolution advantage over simpler Indian marine products. |
 | 37 | NOAA National Data Buoy Center | CONDITIONAL | Direct buoy/station observations, but network focus is US coastal waters rather than India. | **DEFER — GEOGRAPHIC MISMATCH**. Retain for a future US-region pilot only. |
 | 38 | NOAA ICOADS | CONDITIONAL | Global heterogeneous ship/buoy archive with long historical records and near-real-time files; complex formats and uneven local density. | **DEFER — LOW FIRST-WAVE FIT**. Use only for a defined scientific/historical marine-observation study. |
@@ -92,16 +92,17 @@ The 13-item validation portfolio plus one USGS earthquake comparator below remai
 
 ## 4. Recommended Stage C test portfolio
 
-The first Stage C portfolio should validate a **complementary set of different roles**, not try to test every B2 candidate equally. The following is the proposed practical portfolio for user review. It is not yet approved to execute.
+The first Stage C portfolio should validate a **complementary set of different roles**, not try to test every B2 candidate equally. Open-Meteo Marine has been promoted to core after the user's prior 2,112-measurement experiment series. The following is the proposed practical portfolio for user review. It is not yet approved to execute.
 
 ### A. Core operational/context candidates
 
 1. **IMF PortWatch** — aggregate maritime port activity.
-2. **IMD marine products** — official Indian marine warnings, subject to an approved access route.
-3. **TomTom Orbis v2** — road incidents and traffic flow, using the free plan only.
-4. **AviationWeather.gov** — airport METAR/TAF weather for VOMM; not flight status.
-5. **GDACS** — cross-mode multi-hazard discovery.
-6. **IPA daily vessel-position report** — conditional local port snapshot; parse a small sequence of dated PDFs, not just one file.
+2. **Open-Meteo Marine** — numeric model forecasts for ocean currents, waves and sea conditions; route-level context only, with coastal accuracy limitations.
+3. **IMD marine products** — official Indian marine warnings, subject to an approved access route.
+4. **TomTom Orbis v2** — road incidents and traffic flow, using the free plan only.
+5. **AviationWeather.gov** — airport METAR/TAF weather for VOMM; not flight status.
+6. **GDACS** — cross-mode multi-hazard discovery.
+7. **IPA daily vessel-position report** — conditional local port snapshot; parse a small sequence of dated PDFs, not just one file.
 
 ### B. Reference layers to validate
 
@@ -120,12 +121,12 @@ The first Stage C portfolio should validate a **complementary set of different r
 
 14. **USGS Earthquake Feeds** — compare a small sample with GDACS; add it only if it supplies materially better event details or coverage.
 
-This is a portfolio of **13 proposed validation items plus one conditional comparator**, not a promise that 14 connectors will be built. Some are datasets/reference layers and some are operational feeds. Stage D must remove redundancy, and Stage E must choose the smallest set that meets the brief.
+This is a portfolio of **14 proposed validation items plus one conditional comparator**, not a promise that 14 connectors will be built. Some are datasets/reference layers and some are operational feeds. Stage D must remove redundancy, and Stage E must choose the smallest set that meets the brief.
 
 ### Alternatives that should not be tested in parallel by default
 
 - HERE Traffic is the road alternative to TomTom.
-- Open-Meteo Marine and Copernicus Marine are alternatives/complements to IMD/INCOIS, depending on variables and permissions.
+- Copernicus Marine remains a conditional comparator if a specific product demonstrably adds resolution, observations or variables beyond Open-Meteo and official IMD/INCOIS products. Open-Meteo Marine is now a core validation candidate because prior project experiments were successful.
 - FlightAware is a possible flight-status gap filler, subject to academic rights and usage costs.
 - CWC, GloFAS and GFM need a defined inland-flood use case.
 - NASA FIRMS and CEMS need an explicit fire/impact-mapping use case.
