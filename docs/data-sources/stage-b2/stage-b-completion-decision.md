@@ -1,137 +1,174 @@
 # Stage B — Completion Decision and Handoff to Stage C
 
 **Research date:** 2026-12-24  
-**Branch:** phase-2/source-feasibility  
+**Branch:** `phase-2/source-feasibility`  
 **Project:** SupplySentry2 — Multi-Agent Supply Chain Risk Monitoring and Decision Support System  
-**Status:** STAGE_B_DOCUMENTATION_COMPLETE — AWAITING_USER_REVIEW
+**Status:** `STAGE_B_DOCUMENTATION_COMPLETE — AWAITING USER REVIEW`
 
-## 1. What Stage B was intended to decide
+## 1. What Stage B had to establish
 
-Stage B narrows the 79 candidate entries from Stage A and B1 using:
-- the controlling project scope: maritime, road and air;
-- useful coverage in an Indian pilot region;
-- what each provider really reports;
-- documented access route, cost and usage limits;
-- storage, display, attribution and redistribution conditions;
-- overlap and complementarity between sources;
-- a small, controlled Stage C experiment plan.
+Stage B had to take the 79 possible entries found in Stage A and decide which were genuinely worth further consideration. B1 performed the quick screen. B2 then needed to investigate the KEEP and CONDITIONAL entries individually, understand what each actually provides, check geography/access/cost/usage conditions, distinguish source types and prepare a practical Stage C test proposal.
 
-Rail is not a required transport mode under the controlling MASTER PROJECT INSTRUCTIONS dated 2026-12-23. Rail candidates remain optional/future research and are not included in required-mode scoring.
+The controlling project brief dated 2026-12-23 requires three transport modes:
+
+- Maritime
+- Road
+- Air
+
+Rail candidates may remain in the research record, but rail is not mandatory under the current brief.
 
 ## 2. Completion summary
 
-| Work item | Stage B result |
+| Work item | Result |
 |---|---|
-| Stage A source discovery | Completed: 79 candidate entries |
+| Stage A source discovery | Completed: 79 candidate entries identified |
 | Stage B1 quick screening | Completed: 79 entries screened; 20 KEEP, 26 CONDITIONAL, 19 DEFER, 3 NOT A SOURCE, 10 DUPLICATE, 1 REJECT |
-| B2.1 geography/coverage review | Completed at documentation level for maritime, road, air and shared hazard/reference layers |
-| B2.2 pilot comparison | Five Indian logistics regions compared; Chennai–Ennore–Kamarajar recommended as the working pilot boundary, subject to Stage C go/no-go |
-| B2.3 detailed provider review | Completed for leading operational candidates and important India-specific supplementary candidates |
-| Access/cost/usage-rights register | Added; explicit blockers and permission questions recorded |
-| B2.4 preliminary shortlist | Reduced to a small set of complementary candidates, separated from reference layers and optional comparators |
-| Stage C experiment plan | Defined as a bounded, read-only, no-paid-usage validation sequence |
-| Source approval | None. No source has passed all required stages to APPROVED_FOR_INTEGRATION |
+| B2.1 geographical coverage | Completed at documentation level |
+| B2.2 pilot comparison | Five Indian logistics regions compared; Chennai–Ennore–Kamarajar remains the working pilot, Mumbai–JNPA the fallback |
+| B2.3 leading provider and access review | Completed at documentation level; access and rights blockers recorded |
+| B2.4 all KEEP/CONDITIONAL candidates | **Completed: all 46 candidates individually researched and dispositioned** |
+| Individual reports | **46 individual reports created and indexed** |
+| Consolidated reconciliation | **Created: every B1 qualifying entry has a B2 outcome and reason** |
+| Stage C portfolio | Proposed by operational, reference and benchmark role; not executed |
+| Integration approval | None. No source is approved for integration |
 
-## 3. Pilot recommendation
+The definitive records are:
+- [46 individual source reports](candidate-reports/README.md)
+- [Candidate-by-candidate reconciliation matrix](candidate-reconciliation-matrix.md)
+- [Stage B2 workspace overview](README.md)
 
-**Recommended working pilot: Chennai–Ennore–Kamarajar Port logistics cluster.**
+## 3. What the complete reconciliation changed
 
-This is a provisional evaluation boundary, not a claim that Chennai has the best live API coverage in India.
+The earlier B2 work had a narrow preliminary five-source shortlist. It was not sufficient to demonstrate what happened to all 46 B1 KEEP/CONDITIONAL entries. This updated pass corrects that gap.
 
-Reasons:
-1. It contains two distinct port facilities, Chennai Port and Kamarajar Port, whose identities can be checked separately rather than merged.
-2. Kamarajar's published road-connectivity information gives specific port-access corridors and links to national highways, making it possible to define a bounded and repeatable road-traffic sample.
-3. Chennai International Airport is a documented aviation station candidate (VOMM), and AviationWeather.gov documents worldwide METAR/TAF coverage.
-4. IMD documents national marine-warning products, and its examples show ACWC Chennai issuing coastal bulletins. The available example is for the South Tamilnadu coast, **not proof of a current warning layer for north-Chennai ports**.
-5. The region is sufficiently compact for a first multi-port/road/airport pilot and is easier to frame as a single corridor than the geographically wider Kolkata–Haldia system.
+The reconciliation shows:
+- some entries are actual operational or warning feeds;
+- some are observations or forecasts;
+- some are reference datasets needed for entity/location matching;
+- some are historical benchmarks;
+- some are routing components or data-distribution mechanisms;
+- some are policy/compliance context;
+- some are alternatives, duplicates at the provider-family level, or outside the current scope.
 
-Why not simply choose Mumbai? Mumbai Port plus JNPA had the largest combined FY 2025-26 cargo total among the five candidates, but throughput is not a measure of API quality. The Mumbai/JNPA geography is broader and more complex for the first bounded test. Mumbai–JNPA remains the strongest alternative if Chennai data checks fail or the project later prioritises container-port scale.
+Therefore, the correct outcome is **not** “46 sources become five.” It is a reasoned classification of the 46 candidates by role and usefulness. Some can advance to Stage C tests; others remain optional, alternative, permission-gated or deferred with an explicit reason.
 
-Why not claim Chennai is already proven best? Documented provider coverage is largely national or global. No documentation-only source establishes that Chennai has better PortWatch rows, IMD warning coverage, traffic-incident density or aviation-weather availability than Mumbai, Visakhapatnam or Cochin. Stage C must validate the local sample. If Chennai lacks minimum usable evidence, revisit the pilot rather than defending it with cargo statistics.
+A few important examples:
+- Geofabrik distributes OSM extracts; it is not a second independent operational source.
+- The IMD API catalogue and the actual IMD marine products are one provider family, not two connectors.
+- WPI and UN/LOCODE provide location/port reference data, not disruption alerts.
+- CPPI, UNCTAD, Comtrade, USGS MCS and Ministry cargo statistics are aggregate/historical benchmarks, not live incident feeds.
+- IPA's dated daily vessel-position PDFs provide a different, more local port snapshot, but not per-vessel AIS tracking.
+- TRADESTAT's page timestamp was recent, but the page inspected on 24 December 2026 stated its final data ended in March 2024 and provisional data ended in June 2024. Its observed data freshness is therefore a material limitation.
+- FOIS is freight-relevant, but public API access was not established and rail is not mandatory under the current brief.
 
-## 4. Preliminary source shortlist
+See the matrix for the full 46-row decision record.
 
-The shortlist is intentionally small. These are candidates to validate, **not approved production dependencies**.
+## 4. Working pilot
 
-| Role | Candidate | Why it remains | Required gate |
-|---|---|---|---|
-| Maritime activity | **IMF PortWatch** | Distinct daily port-activity indicator; potentially useful for comparing port activity over time. It is not a vessel manifest or shipment-delay record. | Row-level records for Chennai and Kamarajar; understand every measure; written confirmation for systematic automated use and downstream storage/display where needed. |
-| India marine warnings | **IMD Port Warning / Coastal Bulletin / Sea Area Bulletin** | Official India-specific warning context that complements port activity indicators. | Establish current account/authentication path, port IDs and coastal layers, response validity/update fields and permitted automated use. |
-| Road incidents/flow | **TomTom Orbis Traffic** | Documented India incident and flow coverage, with a published free monthly allowance for relevant detail/segment products. | Same-corridor Chennai sample, correct product version, quota units and data caching/display terms. No paid usage without separate permission. |
-| Aviation weather | **AviationWeather.gov** | Worldwide METAR/TAF/SIGMET and airport/station references; a low-friction aviation-weather layer. | VOMM sample, timestamps and missing-data behaviour; explicitly retain that it does not provide flight delay/cancellation status. |
-| Cross-mode hazards | **GDACS** | Free documented GeoJSON event API and a shared hazard layer that can be spatially compared with port, road and airport assets. | Inspect event IDs, geometry, update/episode semantics and local intersection; preserve its model/uncertainty disclaimer and source attribution. |
-| Reference geography | **OSM/Geofabrik regional extract** | Road-network and asset-location geometry needed to connect source events to corridors. | Select one regional extract; follow ODbL attribution and share-alike obligations where applicable. |
+**Working pilot recommendation: Chennai–Ennore–Kamarajar logistics cluster.**  
+**Fallback: Mumbai–JNPA / Navi Mumbai.**
 
-### Conditional supplements and deliberate exclusions
+This is a practical boundary for a first experiment, not a proven winner in live data quality. The evidence supports treating Chennai Port and Kamarajar Port as separate entities. The Ministry's August 2026 cargo report lists both separately, and IPA's sample vessel-position report dated 21 December 2026 also has separate rows for Chennai and Kamarajar.
 
-- **INCOIS RSMC wave forecast:** strong candidate for an India-focused ocean-state forecast supplement, but confirm the actual downloadable product, freshness and Terms & Conditions before automation.
-- **CWC Advisory Flood Forecast:** potentially valuable inland flood forecast for road exposure, but the public portal alone does not establish a stable machine-readable station-data API.
-- **IMD NHAI highway warnings:** product names are listed, but endpoint/schema/access details are missing. Request official details; do not guess a route.
-- **HERE Traffic v7:** keep as a comparator only if TomTom coverage is weak or an exact, affordable account entitlement is established. Do not integrate both by default.
-- **Open-Meteo Marine:** use only as a comparison if the free non-commercial terms clearly fit the intended academic use and if it adds information beyond IMD/INCOIS.
-- **AAI NOTAM/METEO access:** registration and approval are required. Academic eligibility and automated-use rights are unknown. If no permitted access path exists, record an aviation-operational-data gap and use clearly labelled synthetic scenarios for evaluation.
-- **USGS Earthquake Feeds:** optional comparator only if it adds a distinct earthquake signal beyond GDACS.
-- **Google News RSS / GDELT:** discovery only, never a verified incident feed; no full article-text ingestion until rights and relevance are reviewed.
-- **MOSDAC GSMaP_ISRO:** deferred because the product is Beta, download requires SSO and the page says additions are intermittent.
-- **NGA WPI, UN/LOCODE, OurAirports and statistical benchmarks:** do not ingest all of them. Add only specific reference or benchmark fields actually needed after the pilot identity model is defined.
+The local coverage, response quality, update continuity and permissions of each source still need Stage C evidence. If Chennai fails minimum usability checks, the pilot region must be reconsidered rather than defended using throughput figures.
 
-## 5. Known coverage gaps that must remain visible
+## 5. Proposed Stage C portfolio for review
 
-1. **Maritime:** PortWatch is an activity proxy and IMD is a warning layer. Neither alone proves that a specific vessel, shipment or port operation is delayed. Rights/access and local port rows remain unverified.
-2. **Road:** TomTom/HERE country coverage does not prove complete local road coverage. Traffic incidents/flow are not automatically official authority closure notices.
-3. **Air:** AviationWeather provides weather context, not flight status, cargo-flight delays, cancellations or airport closure confirmation. AAI operational NOTAM/METEO access remains restricted/uncertain.
-4. **Flood exposure:** CWC has a valuable forecast product, but its programmatic accessibility and reuse conditions are not established.
-5. **Ocean state:** INCOIS has a documented model and public-facing forecast/download pages, but the current downloadable dataset and reuse terms still require checking.
-6. **News:** discovery results can be duplicated, mislocated or unverified. They must never independently establish a confirmed incident.
-7. **Rail:** optional future scope, not a mandatory coverage gap in the controlling brief.
+The [reconciliation matrix](candidate-reconciliation-matrix.md#4-recommended-stage-c-test-portfolio) proposes **13 validation items plus one conditional comparator**. This is an experiment portfolio, not a commitment to build 14 connectors.
 
-Do not turn missing live data into invented real-world incidents. Synthetic events must be marked SYNTHETIC in the database, UI, evaluations and paper.
+### Core operational/context candidates
 
-## 6. Stage C plan prepared, not executed
+1. **IMF PortWatch** — aggregate maritime port activity.
+2. **IMD marine products** — official Indian port/coastal/sea-area warnings, subject to access approval.
+3. **TomTom Orbis v2** — road incidents and traffic flow, using the free plan only.
+4. **AviationWeather.gov** — airport METAR/TAF weather for VOMM; it does not supply flight status.
+5. **GDACS** — global multi-hazard discovery and geometry.
+6. **Indian Ports Association vessel-position reports** — recent local port snapshots with berth/anchorage counts; PDF continuity and parsing remain to be tested.
 
-Stage C is the next stage **only after the user reviews and approves this Stage B handoff**. Recommended sequence:
+### Reference layers
 
-1. **Rights and access preflight:** verify the current account/permission route and usage conditions for IMD, PortWatch and TomTom before repeated collection. Do not create paid plans or request account approvals without the user's decision.
-2. **Pilot reference check:** define exact port identities, VOMM airport and port-access roads using authoritative identifiers and one OSM/Geofabrik regional extract.
-3. **Maritime checks:** query PortWatch references and a small date window for Chennai Port and Kamarajar separately; query current IMD marine products and record authentication/no-data states.
-4. **Road check:** use one or two small read-only requests per TomTom product on the same documented port-access corridors. Compare HERE only if TomTom is not usable or the free/access conditions justify a comparison.
-5. **Air check:** retrieve a small VOMM METAR/TAF/SIGMET sample. Do not label it as a flight-status feed. AAI NOTAM access remains a separate permission inquiry, not a script that guesses endpoints.
-6. **Shared hazard check:** retrieve a small GDACS sample and inspect identifiers, geometry, alert level and timestamp. A global event sample is not proof of local exposure.
-7. **Supplement decision:** investigate INCOIS and CWC only if their documented product adds a distinct signal and access/terms gates can be met. Open-Meteo is optional and subject to its non-commercial terms.
-8. **Quality report:** compare freshness, local coverage, nulls, event relevance, duplicate behaviour, schema stability and safe request limits. Preserve sanitized raw examples and retrieval timestamps.
+7. **OSM via one Geofabrik extract** — road/facility geometry, one underlying data layer with ODbL compliance.
+8. **UN/LOCODE** — multimodal location identifiers.
+9. **NGA World Port Index** — port geometry/attributes and crosswalks, only fields not already provided by UN/LOCODE.
+10. **OurAirports** — airport reference data for VOMM and other selected airports.
 
-### Stage C pass rules
+### Benchmarks
 
-- HTTP 200 means only that the endpoint responded. Continue to parse and inspect data.
-- HTTP 204 or an empty result may mean no data in the requested area/time, not a broken source.
-- 401/403 means stop and follow the documented access route; do not bypass.
-- 429 means stop and respect provider limits.
-- One timeout or browser-access error is not enough to declare a provider unavailable.
-- A source cannot be approved until data quality and usage conditions are separately reviewed.
+11. **Ministry of Ports monthly cargo statistics** — official Chennai/Kamarajar aggregate cargo history.
+12. **UN Comtrade** — country/product trade dependency baseline within free limits.
+13. **USGS Mineral Commodity Summaries 2026** — annual mineral production/reserves/resources context for selected materials.
 
-## 7. Stage B completion boundary
+### Conditional comparator
 
-Stage B is complete because documentary research, comparison, provisional recommendation, access/rights register and test design are documented.
+14. **USGS Earthquake Feeds** — compare a small sample with GDACS; retain only if it adds materially better earthquake detail or coverage.
 
-The following are deliberately **not** claimed complete:
-- endpoint access from the user's machine;
-- actual pilot-region response records;
-- payload parsing or data-quality validation;
-- local coverage density or completeness;
-- permission for every intended storage, display, derivative or redistribution use;
-- integration approval.
+The portfolio should remain small and role-based. The following are not parallel defaults:
+- HERE Traffic is the alternative to TomTom.
+- Open-Meteo Marine and Copernicus Marine are alternatives/complements to IMD/INCOIS, depending on required variables and permissions.
+- FlightAware is a possible aviation flight-status gap filler but requires strict academic licensing and cost review.
+- CWC/GloFAS/GFM need a defined inland-flood use case and local river/asset relevance.
+- ACLED, UCDP, WTO/DGFT policy data, sanctions lists and commodity prices are optional context rather than core transport feeds.
+- Rail marketplace/FOIS remain outside mandatory scope.
 
-Those are Stage C/D/E questions. No probe was run in this completion step. No endpoint test, account creation, paid subscription, credential request, code implementation or database change is part of Stage B.
+## 6. Key access and rights gates
 
+The following conditions are not resolved merely by documentation:
 
-## Research documents
+- **PortWatch:** exact permission for systematic retrieval, persistent storage and downstream display/derived use must be confirmed.
+- **IMD:** current authentication/IP-whitelisting route, permitted automated use and data reuse need confirmation.
+- **TomTom:** a user-owned API key is required; stay within the free allowance, do not add paid credit or upgrade.
+- **IPA:** published PDFs are publicly visible, but no documented API or broad automated-download permission was established.
+- **OSM:** ODbL attribution/share-alike obligations must be designed for correctly.
+- **GDACS:** preserve attribution, alert semantics and disclaimer.
+- **ACLED:** terms restrict raw data exposure and potential substitute/competing platform use; do not use until ACLED confirms the specific project use is permitted.
+- **FlightAware/ICAO:** account entitlement, price and academic/display restrictions need explicit review before use.
+- **Open-Meteo:** free API terms are non-commercial; the exact planned hosting/demo must fit those terms.
+- **World Bank and other datasets:** check each series metadata for third-party restrictions in addition to broad dataset terms.
 
+No paid plan, user account, credential, subscription, access application or permission request was created in this B2 pass.
+
+## 7. What was not done
+
+This is an important boundary.
+
+The 46 candidate reports establish **documentation-level understanding and a provisional disposition**. They do not establish:
+- that an endpoint was contacted from the user's machine;
+- that a response was returned or parsed;
+- that the candidate's Chennai records exist or are complete;
+- that local coverage is adequate;
+- that data are fresh enough for the intended use;
+- that all storage, display, derived-use and redistribution permissions have been granted;
+- that any source is approved for integration.
+
+No Stage C endpoint call, PowerShell probe, user-account creation, API-key request, payment, project implementation or database change was made during this reconciliation.
+
+## 8. Stage C go/no-go and sequence
+
+**Stage C is on hold until the user reviews the 46 reports and the proposed test portfolio and explicitly approves proceeding.**
+
+After approval, Stage C should begin with:
+1. access/terms preflight;
+2. one bounded Chennai/Kamarajar pilot test per selected provider;
+3. reference-data identity and geometry checks;
+4. small read-only requests with timestamps and sanitized samples;
+5. response parsing and data-quality inspection;
+6. a report of pass, conditional, defer or reject with evidence.
+
+If a source requires account approval or permission, the correct action is to stop and ask the provider, not bypass access controls. Any API key must remain on the user's computer and out of chat/Git. No paid plan or billable usage without separate approval.
+
+## 9. Readiness lifecycle
+
+`CANDIDATE_ONLY` → `DOCUMENTATION_VERIFIED` → `ENDPOINT_TESTED` → `RESPONSE_PARSED` → `DATA_QUALITY_CHECKED` → `USAGE_TERMS_REVIEWED` → `APPROVED_FOR_INTEGRATION`
+
+The B2 reports move selected entries to documentation-level review only. **No source has reached APPROVED_FOR_INTEGRATION.**
+
+## Handoff
+
+**Stage B is complete at documentation/reconciliation level.** The next action is user review, not automatic testing.
+
+- [46-report index](candidate-reports/README.md)
+- [46-candidate reconciliation matrix](candidate-reconciliation-matrix.md)
 - [Stage B2 overview](README.md)
-- [India geographical coverage](india-geographical-coverage.md)
-- [Five-region pilot comparison and working recommendation](pilot-region-comparison.md)
-- [Detailed provider evaluation](detailed-source-evaluation.md)
-- [Access, cost and usage-rights register](access-and-usage-rights-register.md)
-- [Preliminary shortlist and controlled Stage C plan](source-shortlist-and-stage-c-test-plan.md)
-- [India-specific hazard source addendum](india-hazard-source-addendum.md)
+- [Detailed source shortlist and Stage C plan](source-shortlist-and-stage-c-test-plan.md)
 
-**Handoff state:** STAGE_B_DOCUMENTATION_COMPLETE — AWAITING_USER_REVIEW. Do not start Stage C until the user explicitly approves the handoff.
+Do not start Stage C until the user explicitly approves after reviewing these materials.
