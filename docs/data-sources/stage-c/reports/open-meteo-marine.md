@@ -101,7 +101,7 @@ Reproduce a small, current, local sample and check whether the API returns usefu
 - automatic retries: none.
 - Stop remaining requests after HTTP 403 or 429.
 
-The probe uses Python's standard library only and does not connect to the application's PostgreSQL database.
+The probe uses Python's standard library only, makes at most one GET request per location, stops on HTTP 401/403/429, and does not connect to the application's PostgreSQL database.
 
 ### Fields and checks
 
@@ -139,7 +139,8 @@ py -3.12 .\experiments\source-probes\stage-c\probe_open_meteo_marine.py
 ~~~
 
 The script saves:
-- one raw JSON response per successful location;
+- the exact UTF-8 JSON response body per successful location;
+- a SHA-256 hash of each retained response in the summary;
 - one combined hourly CSV;
 - one summary JSON containing inputs, timestamps, response metadata and quality metrics.
 
