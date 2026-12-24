@@ -353,6 +353,35 @@ foreach ($endpoint in $imdDistrictEndpoints) {
     }
 }
 
+# 4b. IMD River Basin Quantitative Precipitation Forecast (QPF).
+# This is a five-day rainfall forecast by river basin/sub-basin, not a river level or flood warning.
+if (-not $script:StopAfterRateLimit) {
+    $basinResponse = Invoke-ReadOnlyGet -Name "IMD River Basin QPF (five-day)" -Uri "https://api.imd.gov.in/api/v1/basinqpf"
+    if ($null -ne $basinResponse) {
+        $basinRecords = @(Get-ArrayRecords -Value $basinResponse)
+        $basinPattern = "(?i)Maharashtra|Tamil.?Nadu|Andhra Pradesh|West Bengal|Kerala|Godavari|Krishna|Mahanadi|Ganga|Brahmaputra|Cauvery|Cauvery|Pennar|Periyar|Bharathapuzha|Narmada|Tapi"
+        $basinMatches = @(
+            foreach ($record in $basinRecords) {
+                $attributes = Get-FeatureAttributes -Feature $record
+                if ($null -ne $attributes) {
+                    $recordText = $attributes | ConvertTo-Json -Depth 6 -Compress
+                    if ($recordText -match $basinPattern) { $attributes }
+                }
+            }
+        )
+        Write-Host "IMD basin-QPF records returned: $($basinRecords.Count)"
+        Write-Host "Candidate-region basin matches: $($basinMatches.Count)"
+        if ($basinMatches.Count -gt 0) {
+            Show-CompactRecords -Name "IMD candidate basin-QPF records" -Records $basinMatches -MaxRecords 20
+        } elseif ($basinRecords.Count -gt 0) {
+            Write-Host "No candidate basin-name match. Showing two schema examples; this does not prove absence of geographic coverage."
+            Show-CompactRecords -Name "IMD basin-QPF schema examples" -Records $basinRecords -MaxRecords 2
+        } else {
+            $basinResponse | ConvertTo-Json -Depth 5
+        }
+    }
+}
+
 # 5. India-specific supplementary hazard sources: CWC and INCOIS.
 # These requests inspect a public web portal and a public ERDDAP catalog.
 # They do not download gridded forecast files or infer local impacts.
@@ -372,6 +401,11 @@ if (-not $script:StopAfterRateLimit) {
             Write-Host "No visible Last model run field found. The portal may render data with JavaScript."
         }
         Write-Host "CWC page body bytes: $([System.Text.Encoding]::UTF8.GetByteCount([string]$cwcResponse.Content))"
+        $scriptRefs = @([regex]::Matches([string]$cwcResponse.Content, '<script[^>]+src=["'']([^"'']+)["'']', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase))
+        Write-Host "CWC script references found: $($scriptRefs.Count)"
+        foreach ($scriptRef in ($scriptRefs | Select-Object -First 20)) {
+            Write-Host ("Script: " + $scriptRef.Groups[1].Value)
+        }
     }
     catch {
         $cwcStatus = $null
