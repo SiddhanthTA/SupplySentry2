@@ -1,7 +1,7 @@
 # Stage B2.2 — Indian Pilot-Region Comparison
 
 **Research date:** 2026-12-24  
-**Status:** `PILOT_NOT_SELECTED` — five candidate regions are under comparison; no finalist or winner is declared until local source samples are reviewed.
+**Status:** `WORKING_PILOT_RECOMMENDED — CHENNAI–ENNORE–KAMARAJAR`; local source adequacy and usage permissions remain unverified until Stage C/D.
 
 ## 1. Decision to make
 
@@ -133,7 +133,7 @@ The five candidate regions have enough documented maritime, road, airport and na
 
 Mumbai/JNPA has the highest combined cargo throughput in this candidate set, while Chennai has a compact two-port cluster. Visakhapatnam adds a high-throughput east-coast single-port cluster with a direct NH-16 connector. Cochin adds a southwest-coast port with documented nearby international-airport access. Kolkata–Haldia adds an eastern-coast two-dock comparison but has a wider geography. None of these scale or infrastructure facts proves better API coverage.
 
-The local sample round should decide which region has the best combination of usable port activity, local IMD warnings, road data and aviation-weather records. Do not select based on city preference or port throughput alone.
+Stage C should first test Chennai's PortWatch, IMD, road and airport-weather coverage. If necessary local records or permitted access are unavailable, use Mumbai–JNPA as the fallback and apply the same criteria. Do not select based on city preference or port throughput alone.
 
 Do not merge separate ports into a single source identity. Mumbai Port and JNPA are distinct; Chennai Port and Kamarajar are distinct; KDS and HDC are separate dock systems. Visakhapatnam and Cochin are single-port candidate clusters in this comparison.
 
