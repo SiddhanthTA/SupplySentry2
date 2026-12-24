@@ -123,4 +123,15 @@ The following are deliberately **not** claimed complete:
 
 Those are Stage C/D/E questions. No probe was run in this completion step. No endpoint test, account creation, paid subscription, credential request, code implementation or database change is part of Stage B.
 
+
+## Research documents
+
+- [Stage B2 overview](README.md)
+- [India geographical coverage](india-geographical-coverage.md)
+- [Five-region pilot comparison and working recommendation](pilot-region-comparison.md)
+- [Detailed provider evaluation](detailed-source-evaluation.md)
+- [Access, cost and usage-rights register](access-and-usage-rights-register.md)
+- [Preliminary shortlist and controlled Stage C plan](source-shortlist-and-stage-c-test-plan.md)
+- [India-specific hazard source addendum](india-hazard-source-addendum.md)
+
 **Handoff state:** STAGE_B_DOCUMENTATION_COMPLETE — AWAITING_USER_REVIEW. Do not start Stage C until the user explicitly approves the handoff.
