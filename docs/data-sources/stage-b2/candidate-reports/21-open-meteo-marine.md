@@ -102,3 +102,8 @@ This remains a Stage C recommendation, not integration approval.
 - [Official Open-Meteo pricing and API limits](https://open-meteo.com/en/pricing)
 - User's prior SupplySentry2 experiments: API investigation, geographic horizon, missing-data, route-coverage and temporal-consistency checks; 2,112 marine measurements fetched.
 - [B1 consolidated matrix, row 35](../../source-screening-stage-b1.md)
+
+
+## Stage C documentation recheck — 2026-12-24
+
+The current official Marine API page contains conflicting forecast-horizon statements: the overview text says up to 16 days, while the `forecast_days` parameter definition lists 0–8 days. The effective operational maximum is unresolved from the page alone. Stage C's first reproducible probe requests three days, which is within both statements. Do not treat either maximum as settled until API validation or provider clarification resolves the discrepancy. This note records the recheck without claiming a new endpoint test.
