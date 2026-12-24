@@ -2,7 +2,7 @@
 
 **Research date:** 2026-12-24  
 **Branch:** `phase-2/source-feasibility`  
-**Scope:** all 46 Stage B1 entries classified KEEP or CONDITIONAL.
+**Scope:** all 46 Stage B1 entries classified KEEP or CONDITIONAL, plus one separately tracked user-proposed candidate.
 
 Each report records the candidate's actual role, evidence in official/provider documentation, geographic and temporal scope, access path, cost/usage-rights questions, project fit, limitations, B2 disposition and unresolved questions.
 
@@ -65,10 +65,12 @@ Each report records the candidate's actual role, evidence in official/provider d
 | 44 | 74 | Indian Ports Association vessel-position reports | [Open report](44-indian-ports-association.md) |
 | 45 | 75 | Department of Commerce TRADESTAT | [Open report](45-department-commerce-tradestat.md) |
 | 46 | 78 | Indian Railways FOIS | [Open report](46-indian-railways-fois.md) |
+| 47 | — | Google News RSS (additional user-proposed candidate) | [Open report](47-google-news-rss.md) |
 
 ## What is complete
 
-- 46 individual candidate reports have been saved as separate files.
+- 46 individual reports cover the original Stage B1 KEEP/CONDITIONAL set; one supplementary Google News RSS report is also included.
+- UKMTO report 02 has been reassessed using the user's historical test evidence and current official UKMTO access information.
 - All 46 are mapped to a single B2 disposition in the reconciliation matrix.
 - The matrix separates operational candidates, reference layers, benchmarks, conditional comparators, permission-gated sources and out-of-scope candidates.
 - No candidate is approved for integration; no Stage C endpoint testing has been performed as part of this pass.
