@@ -50,8 +50,6 @@ Existing report: [IMF PortWatch API and datasets](../stage-b/imf-portwatch-api-a
 
 **Pilot-specific unknown:** Need current responses for portwarning, seabulletin and coastalbulletin; identify candidate port IDs and the actual layer labels across all five regional candidates. Also ask IMD for the proper access path and terms if unauthenticated requests are denied.
 
-**River-basin rainfall product:** The five-day QPF response may add forecast rainfall context for river basins related to the candidate regions. It is a rainfall forecast, not a river water-level forecast or confirmed flood warning. CWC AFF is a potentially complementary river/reservoir level forecast source; compare their actual time and spatial coverage before keeping both.
-
 **River-basin rainfall product:** The current API reference documents `/api/v1/basinqpf` (also with an `id` filter) and fields including basin/sub-basin, issue date, Flood Meteorological Office, basin area, Day1-Day5 rainfall forecast and average areal precipitation (AAP). It is a rainfall forecast by basin, not a river water-level forecast or confirmed flood warning. CWC AFF may complement it with forecast river levels and reservoir inflows; compare actual time and spatial coverage before keeping both.
 
 **Road-related IMD products:** The current API index also lists two NHAI products: **Highway Nowcast Warning** and **Highway Warning - 5 Days**. The index establishes that these product names exist, but the material reviewed does not expose their endpoint URLs, response fields, geography, update timing or access rules. Do not invent an endpoint or treat the index entry as a usable feed. Request the exact API reference and access procedure from IMD. If a machine-readable response is made available, it could complement traffic incidents/flow by providing official weather-related highway warnings; it would not replace a traffic-incident source.
@@ -141,13 +139,11 @@ Existing report: [AviationWeather.gov Data API](../stage-b/aviationweather-gov-d
 
 **What it could add:** Official Indian aeronautical information and, if an accessible machine-readable product is available, airport/runway/airspace restrictions.
 
-**What is established:** AAI's eAIP identifies Chennai International Airport as VOMM, Mumbai as VABB and Kolkata as VECC. This is a useful official reference for airport identifiers and published aeronautical information.
+**What is established:** AAI's eAIP identifies the candidate airport identifiers and publishes aeronautical information. In addition, AAI operates a [Central Aeronautical Data Access Portal / Online Pilot Portal](https://amhs.aai.aero/cadas-ats/webportal.html). AAI says the portal supports flight-plan and ATS-message filing/retrieval, including NOTAM and METEO message access, through a registered account. Registration is subject to administrator verification/approval, and the portal describes intended user groups as casual/general-aviation users, scheduled Indian operators and Indian military agencies.
 
-**What is not established:** Public eAIP reference access is not proof that a supported public live NOTAM API is available for automated use by this project. No such endpoint has been validated in this research pass.
+**What is not established:** This is a restricted portal, not a verified open public developer API. The reviewed page does not establish that a student academic project qualifies for access, whether automated retrieval is permitted, or what may be stored/displayed. No machine-readable endpoint or data agreement has been approved.
 
-**B2 disposition:** **ACCESS_CLARIFICATION_REQUIRED**. Seek AAI/AIS access guidance. If an affordable, permitted feed cannot be obtained, keep the aviation-weather source and use explicitly labelled synthetic airport/airspace restriction scenarios for evaluation; do not label synthetic events as actual events.
-
-Official reference: [AAI AIS/eAIP portal](https://aim-india.aai.aero.in/).
+**B2 disposition:** **ACCESS_CLARIFICATION_REQUIRED**. Ask AAI/AIS whether a research/academic account and permitted machine access are available. If not, keep AviationWeather.gov for weather context and use explicitly labelled synthetic airport/airspace restriction scenarios for evaluation; do not label synthetic events as actual events.
 
 ### 2.8 GDACS — shared global hazard discovery
 
