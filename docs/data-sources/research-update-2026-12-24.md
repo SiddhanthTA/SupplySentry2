@@ -15,7 +15,7 @@ This update adds a dated evidence pass and records several distinctions that mat
 ## 2. Repository and Phase 1 status
 
 - The public repository is `SiddhanthTA/SupplySentry2`; the default branch is `main`.
-- The branch `phase-2/source-feasibility` already exists. A comparison against `main` reports it as 74 commits ahead and 0 behind. The tree comparison reports the Phase 2 documentation and probe files as additions; no existing Phase 1 file appears in the comparison's changed-file list.
+- The branch `phase-2/source-feasibility` already exists and is ahead of, not behind, `main`. The tree comparison reports the Phase 2 documentation and probe files as additions; no existing Phase 1 file appears in the comparison's changed-file list. The 2026-12-24 research updates were committed to this branch; `main` was not modified.
 - The inspected `main` README and Compose file describe React/Vite, FastAPI, PostgreSQL/PostGIS, SQLAlchemy, Alembic and the local services at ports 5173, 8000 and 5433.
 - GitHub Actions run [51324149362](https://github.com/SiddhanthTA/SupplySentry2/actions/runs/51324149362) completed successfully for the inspected `main` commit `03b8ff50b94e3acca0397ce38b60d16d70a41d07`. The checked workflow runs backend Ruff, backend pytest and the frontend production build. This is not evidence that the local Docker stack or PostGIS connection is healthy, and it is not a CI result for later Phase 2 branch commits.
 - Local backend/database health, tests, lint and frontend build are still to be confirmed on the developer's machine.
