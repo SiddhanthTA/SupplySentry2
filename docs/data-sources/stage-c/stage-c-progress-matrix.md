@@ -14,7 +14,7 @@ The maximum evidence state at Stage C entry is `DOCUMENTATION_VERIFIED` based on
 | 2 | Open-Meteo Marine | Model forecast context | Maritime | Public free API; no key for eligible non-commercial use | DOCUMENTATION_VERIFIED; v1.1.0 bounded retrieval, parsing, completeness and immediate-repeat checks completed | Four HTTP 200 responses; 72 timestamps/location/response; 71 future-hour timestamps; 100% numeric completeness for all eight variables; ordered/unique timestamps; repeat values unchanged across 72 common timestamps | Grid offsets 8.876 km / 4.590 km; distinct grid cells; raw hashes differ between repeats although selected hourly arrays match; model-run time not exposed | Free service is non-commercial; CC BY 4.0 attribution; intended demo/use must fit terms | TECHNICAL SAMPLE PASS — later-day forecast-refresh comparison and rights confirmation remain; not approved for integration |
 | 3 | IMD Marine Products | Official warning context | Maritime | Access/approval or IP allow-list may be required | DOCUMENTATION_VERIFIED | NOT RUN | Port/sea-area coverage, issue/validity times, bulletin format | Automated use and reuse need confirmation; do not bypass access | BLOCKED PENDING ACCESS PREFLIGHT |
 | 4 | TomTom Orbis Traffic v2 | Road flow/incidents | Road | User-owned API key; free tier only | DOCUMENTATION_VERIFIED | NOT RUN | Chennai approach roads, segment geometry, incident/flow timestamps | No billing, paid credits or upgrade; key stays local | NOT RUN — proceed only if free-tier key is available |
-| 5 | AviationWeather.gov | Aviation weather context | Air | Public machine-to-machine API documented; no key stated in official guide | DOCUMENTATION_VERIFIED; bounded VOMM probe prepared | NOT RUN — user execution pending | VOMM METAR observation time and TAF issue/validity periods; actual station records and fields | Limited requests, custom User-Agent; storage/display/redistribution terms need review | READY TO TEST — run `probe_aviationweather.py`; no integration approval |
+| 5 | AviationWeather.gov | Aviation weather context | Air | Public machine-to-machine API documented; no key stated in official guide | ENDPOINT_TESTED; RESPONSE_PARSED; selected VOMM fields and timestamps inspected (one sample per product) | Two HTTP 200 responses; one METAR and one TAF object parsed; METAR report time 12:30Z and TAF issue/validity fields present; four TAF forecast segments | Single VOMM snapshot only; no repeat, cross-airport coverage or forecast-accuracy test | Limited requests, custom User-Agent; storage/display/redistribution terms need review | TECHNICAL SAMPLE PASS — VOMM endpoint/structure screen complete; terms and broader coverage remain open; no integration approval |
 | 6 | GDACS | Multi-hazard discovery | Cross-mode | Documented public API | DOCUMENTATION_VERIFIED | NOT RUN | Event geography, dates, updates and alert levels | Preserve source attribution/disclaimer; alert is not damage proof | NOT RUN — Batch 1B |
 | 7 | IPA vessel-position reports | Aggregate port snapshot | Maritime | Public dated PDF reports; no API confirmed | DOCUMENTATION_VERIFIED | NOT RUN | Report continuity; separate Chennai/Kamarajar rows; counts at berth/anchorage | Automated download/storage/reuse still to be checked | NOT RUN — Batch 2 |
 | 8 | OSM via Geofabrik | Road/facility reference | Road / multimodal infrastructure | Regional file download | DOCUMENTATION_VERIFIED | NOT RUN | Pilot-area roads, access tags, topology and geometry | ODbL attribution/share-alike implications | NOT RUN — Batch 1C |
@@ -31,7 +31,7 @@ The maximum evidence state at Stage C entry is `DOCUMENTATION_VERIFIED` based on
 | Batch | Sources | State |
 |---|---|---|
 | 1A | Open-Meteo Marine | v1.1.0 bounded technical test reviewed; later-day refresh and rights checks pending |
-| 1B | AviationWeather.gov, GDACS | AviationWeather.gov probe prepared; VOMM local run pending; GDACS remains not started |
+| 1B | AviationWeather.gov, GDACS | AviationWeather.gov VOMM bounded endpoint/structure screen passed; GDACS remains not started |
 | 1C | OSM/Geofabrik, UN/LOCODE, NGA WPI, OurAirports | Not started |
 | 2 | IMF PortWatch, IMD Marine Products, IPA reports | Not started; access/rights gates apply |
 | 3 | TomTom Orbis Traffic v2 | Not started; free-key gate |
@@ -69,11 +69,11 @@ The maximum evidence state at Stage C entry is `DOCUMENTATION_VERIFIED` based on
 - Open-Meteo Batch 1A is technically screened for retrieval, parsing, selected-field completeness, port-grid differentiation and immediate repeat consistency. A later-day refresh check and rights/attribution confirmation remain open. Integration is not approved.
 
 
-### AviationWeather.gov preparation update — 2026-12-24
+### AviationWeather.gov preparation and test update — 2026-12-24
 
 - Reviewed the current official Data API guide. It documents worldwide METAR and TAF products, JSON support, the `/api/site` route, a custom User-Agent recommendation, a 100-requests/minute ceiling, and a maximum of 400 entries for most endpoints. The guide says historical access extends to the previous 30 days.
-- Prepared a standard-library Python 3.12 probe for Chennai airport VOMM. It makes exactly two bounded requests (one METAR, one TAF), with no retries and a 30-second timeout.
-- The probe preserves each raw response and reports returned fields and key time/location/weather values. It distinguishes METAR observation time from TAF issue and validity fields.
-- **No local endpoint test has been run yet.** Awaiting the user's PowerShell output and generated `summary.json`.
-- The documentation does not settle every persistent-storage, public-display or redistribution condition. This remains a rights review item.
+- Prepared and ran the standard-library Python 3.12 probe for Chennai airport VOMM. Run ID `20261224T123358Z`; exactly two bounded requests, one METAR and one TAF, with no retries and a 30-second timeout.
+- Both products returned HTTP 200; one JSON record was parsed from each. The METAR observation/report time, coordinates and weather fields were present. The TAF issue and validity fields were present, with four forecast segments returned.
+- The first run emitted a non-fatal invalid-escape `SyntaxWarning` from the Windows command path in the module docstring. The probe has been corrected with a raw docstring; summary start-time metadata was also corrected. The successful test output remains valid.
+- VOMM's initial endpoint/structure screen is complete. Repeatability, other-airport coverage, forecast accuracy and persistent-storage/display/redistribution rights remain untested. No integration approval is granted.
 - A weather record is not evidence of a flight delay, cancellation, NOTAM or airport closure.
