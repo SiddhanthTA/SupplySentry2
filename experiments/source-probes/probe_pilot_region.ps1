@@ -418,9 +418,9 @@ if (-not $script:StopAfterRateLimit) {
 
 if (-not $script:StopAfterRateLimit) {
     Write-Host ""
-    Write-Host "===== INCOIS ERDDAP gridded-dataset catalog =====" -ForegroundColor Cyan
+    Write-Host "===== INCOIS ERDDAP dataset search — wave =====" -ForegroundColor Cyan
     Write-Host "Request UTC: $([DateTimeOffset]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ss.fffZ'))"
-    $incoisUri = "https://erddap.incois.gov.in/erddap/griddap/index.csv?page=1&itemsPerPage=1000"
+    $incoisUri = "https://erddap.incois.gov.in/erddap/search/advanced.csv?page=1&itemsPerPage=1000&searchFor=wave"
     try {
         $incoisResponse = Invoke-WebRequest -Uri $incoisUri -Method Get -Headers @{ "User-Agent" = $script:UserAgent; "Accept" = "text/csv" } -TimeoutSec $script:RequestTimeoutSec -UseBasicParsing -ErrorAction Stop
         Write-Host "HTTP status: $([int]$incoisResponse.StatusCode)"
@@ -437,7 +437,7 @@ if (-not $script:StopAfterRateLimit) {
                         ($_ | ConvertTo-Json -Depth 4 -Compress) -match "(?i)wave|wind|current|ocean|surge|swell|tide|tsunami|forecast|rain|sea"
                     } | Select-Object -First 20
                 )
-                Write-Host "Potential ocean/weather dataset matches: $($incoisMatches.Count)"
+                Write-Host "Potential wave/ocean/weather dataset matches: $($incoisMatches.Count)"
                 if ($incoisMatches.Count -gt 0) {
                     $incoisMatches | Format-List *
                 } else {
