@@ -1,0 +1,125 @@
+# Stage C — Practical Source Feasibility Experiments
+
+**Research date:** 2026-12-24  
+**Branch:** \`phase-2/source-feasibility\`  
+**Status:** **APPROVED TO PROCEED — IN PROGRESS**  
+**Portfolio:** 14 validation items + 1 conditional comparator  
+**Working pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu  
+**Fallback:** Mumbai–JNPA / Navi Mumbai
+
+## Purpose and boundary
+
+Stage C tests whether the sources selected at the end of Stage B can actually provide useful, correctly structured, geographically relevant, sufficiently fresh and permitted data for SupplySentry2.
+
+The current continuation handoff explicitly records the user's approval to begin Stage C. This satisfies the review/approval gate written in the historical Stage B completion document. That historical document remains a record of the Stage B handoff; it must not be read as the current Stage C status.
+
+Stage C is **research and isolated feasibility testing only**. It does not implement production connectors, production database tables, the four agents, LLM workflows, the dashboard or simulations. No source is approved for production integration merely because its endpoint works.
+
+## Controlling project requirements
+
+The authoritative MASTER PROJECT INSTRUCTIONS require maritime, road and air transport. Rail is not a mandatory mode. The project retains four specialist agents. The source portfolio must be small and complementary, and the evidence chain must keep source facts, extracted interpretations and simulated outcomes separate.
+
+## Current Stage C portfolio
+
+The authorised validation portfolio is:
+
+### Operational and context sources (7)
+
+1. IMF PortWatch — aggregate port-activity context.
+2. Open-Meteo Marine — model-based wave, swell and current forecasts.
+3. IMD Marine Products — official Indian marine warnings and bulletins; access-gated.
+4. TomTom Orbis Traffic v2 — road flow and incidents; free-account/key gate.
+5. AviationWeather.gov — aviation weather, especially METAR/TAF; not flight status.
+6. GDACS — multi-hazard event discovery.
+7. Indian Ports Association vessel-position reports — dated aggregate port snapshots, not vessel tracking.
+
+### Reference datasets (4)
+
+8. OpenStreetMap through one suitable Geofabrik regional extract — road/facility geometry, with ODbL obligations.
+9. UN/LOCODE — multimodal location identifiers.
+10. NGA World Port Index — port reference attributes and crosswalk validation.
+11. OurAirports — airport reference data.
+
+### Benchmarks (3)
+
+12. Ministry of Ports monthly cargo statistics — aggregate port/cargo context.
+13. UN Comtrade — country/partner/commodity trade statistics.
+14. USGS Mineral Commodity Summaries 2026 — annual mineral supply-context data.
+
+### Conditional comparator (1)
+
+15. USGS Earthquake Feeds — test only as a comparison against GDACS; retain only if it contributes material additional value.
+
+Google News RSS remains on hold pending a rights/automated-use clarification. UKMTO remains access-gated. Neither has been silently added to the authorised automated Stage C portfolio.
+
+## Research records
+
+- [Stage C experiment plan](stage-c-experiment-plan.md)
+- [Stage C progress matrix](stage-c-progress-matrix.md)
+- [Open-Meteo Marine Stage C report](reports/open-meteo-marine.md)
+- [Stage B2 candidate reconciliation matrix](../stage-b2/candidate-reconciliation-matrix.md)
+- [Stage B2 access and usage-rights register](../stage-b2/access-and-usage-rights-register.md)
+- [Stage B2 candidate report index](../stage-b2/candidate-reports/README.md)
+
+## Evidence lifecycle
+
+Use the following states without skipping levels:
+
+1. \`CANDIDATE_ONLY\`
+2. \`DOCUMENTATION_VERIFIED\`
+3. \`ENDPOINT_TESTED\`
+4. \`RESPONSE_PARSED\`
+5. \`DATA_QUALITY_CHECKED\`
+6. \`USAGE_TERMS_REVIEWED\`
+7. \`APPROVED_FOR_INTEGRATION\`
+
+The initial Stage C baseline is documentation-verified from Stage B2. Historical experiments are recorded separately and do not automatically count as a reproducible Stage C result. At the start of Stage C, no source has reached \`APPROVED_FOR_INTEGRATION\`.
+
+## Batch sequence
+
+- **Batch 1A — Open-Meteo Marine:** first controlled local test, two separate pilot-port reference points, three forecast days and a small set of wave/current variables.
+- **Batch 1B — AviationWeather.gov and GDACS:** bounded public endpoint tests for VOMM METAR/TAF and a small recent multi-hazard sample.
+- **Batch 1C — public reference files:** one regional OSM/Geofabrik extract, UN/LOCODE, NGA WPI and OurAirports. Download size and data terms must be checked before fetching.
+- **Batch 2 — maritime and port sources:** PortWatch, IMD marine products and IPA vessel-position reports, respecting each source's access and rights gate.
+- **Batch 3 — road traffic:** TomTom Orbis Traffic v2 only if a user-owned free-tier key is available; no paid billing or plan change.
+- **Batch 4 — benchmarks:** Ministry of Ports statistics, UN Comtrade and USGS Mineral Commodity Summaries 2026.
+- **Batch 5 — conditional comparison:** USGS earthquake feed against GDACS over a matched time window.
+
+The batches are intentionally incremental. The next dependent batch should be prepared after the previous results are inspected.
+
+## First local experiment
+
+The first experiment uses the standalone script:
+
+\`experiments/source-probes/stage-c/probe_open_meteo_marine.py\`
+
+Run it from the repository root in Windows PowerShell:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_open_meteo_marine.py
+~~~
+
+It uses Python's standard library only. It does not require an API key, create an account, enable billing or modify the project database.
+
+The script saves raw responses and a compact summary locally under:
+
+\`data/source-experiments/stage-c/open-meteo-marine/\`
+
+That output directory is excluded by .gitignore. Do not commit raw experiment outputs. Share the terminal summary and the generated summary.json with the research conversation; do not paste credentials.
+
+## Interpretation rules
+
+- HTTP 200 is only retrieval evidence, not proof of usefulness.
+- Forecast valid time, retrieval time and model-generation metadata must remain separate.
+- A marine forecast is not a direct observation, warning, closure or confirmed delay.
+- Keep requested coordinates and returned model-grid coordinates separately.
+- Chennai Port and Kamarajar Port are separate locations. Do not merge them.
+- A missing value remains missing; do not interpolate or invent it during source validation.
+- Aggregate port counts and cargo statistics are not individual vessel or shipment records.
+- Public availability is not, by itself, permission for automated collection, storage, derived use, display or redistribution.
+- A 401/403 access response is a stop-and-document result, not a reason to bypass controls. A 429 means stop requests to that provider and respect the limit.
+- No account, credentials, paid usage or source approval will be assumed.
+
+## Change control
+
+All Stage C research changes remain on \`phase-2/source-feasibility\`. Preserve Stage A and Stage B records, use incremental commits and do not create a pull request or merge into \`main\` unless requested.
