@@ -121,10 +121,10 @@ Do not treat GDACS alerts or impact estimates as confirmed transport disruption.
 
 ### Batch 1C — Reference data, one source at a time
 
-Do not download or test the whole reference-data group in one batch. Finish and review one source before preparing the next. The first source is OSM via Geofabrik:
+Do not download or test the whole reference-data group in one batch. Finish and review one source before preparing the next. OSM via Geofabrik has completed its single bounded batch; move to UN/LOCODE:
 
-1. **OSM / Geofabrik:** the full test plan and single-run probe are prepared in [the Geofabrik/OSM report](reports/geofabrik-osm.md). Run `probe_geofabrik_osm.py` once after installing the pinned PyOsmium wheel. Review the summary and CSV outputs before moving on.
-2. **UN/LOCODE:** prepare its own edition-pinned download, schema, duplicates, pilot-code/alias/coordinate and rights batch after OSM is reviewed.
+1. **OSM / Geofabrik:** user-run batch `20261224T132706Z` passed download integrity, full PBF parsing, pilot coverage and way-node location resolution. Retain as a static road-network/reference candidate. Attribute sparsity prevents standalone HGV suitability decisions; port way/relation geometries were not assembled in the asset CSV; ODbL intended-use review remains open. No additional PBF scan is needed for this initial screen. See [the Geofabrik/OSM report](reports/geofabrik-osm.md).
+2. **UN/LOCODE:** prepare its own edition-pinned download, schema, duplicates, pilot-code/alias/coordinate and rights batch next.
 3. **NGA World Port Index:** prepare its own download, schema, port-coordinate/attribute and overlap/crosswalk batch after UN/LOCODE is reviewed.
 4. **OurAirports:** prepare its own CSV, VOMM/MAA identity, runway-reference, completeness, update and licence batch after NGA WPI is reviewed.
 
