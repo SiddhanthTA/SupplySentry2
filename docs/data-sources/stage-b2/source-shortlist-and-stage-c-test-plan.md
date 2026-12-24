@@ -1,7 +1,7 @@
 # Stage B2.4 — Provisional Source Shortlist and Stage C Test Plan
 
 **Research date:** 2026-12-24  
-**Pilot candidate:** Chennai–Ennore–Kamarajar logistics cluster  
+**Pilot candidates:** Chennai–Ennore–Kamarajar; Mumbai–JNPA / Navi Mumbai; Kolkata–Haldia  
 **Decision state:** Provisional. No source is approved for integration.
 
 ## 1. Why the shortlist is deliberately small
@@ -14,12 +14,12 @@ A source is only shortlisted if it fills a distinct role. A second provider that
 
 | Priority | Candidate | Intended role | Keep / compare / gap | Approval blocker |
 |---|---|---|---|---|
-| 1 | IMF PortWatch | Daily port activity signal for Chennai Port and Kamarajar/Ennore | Keep | Local port IDs/rows and data-use terms |
+| 1 | IMF PortWatch | Daily port activity signal for candidate ports in Chennai/Kamarajar, Mumbai/JNPA and Kolkata/Haldia | Keep | Local port IDs/rows and data-use terms |
 | 2 | IMD marine APIs | Indian port warnings and coastal/sea-area bulletins | Keep | Actual v1 access, local port IDs/layers, payload and reuse rights |
 | 3 | IMD NHAI Highway Nowcast / Highway Warning - 5 Days | Possible official weather-related highway warnings | Access/schema investigation only | API index lists the products, but the reviewed reference does not expose endpoint URLs, fields or access rules |
 | 4 | TomTom Orbis v2 | Road incidents and traffic-flow evidence | First road candidate | API key, same-corridor sample, data density and terms |
 | 5 | HERE Traffic v7 | Road incidents/flow alternative | Comparator only | Account-level usage units, allowance, overage pricing and same-corridor sample |
-| 6 | AviationWeather.gov | Airport weather observations/forecasts and SIGMET warnings | Keep | VOMM samples and third-party data-reuse review |
+| 6 | AviationWeather.gov | Airport weather observations/forecasts and SIGMET warnings | Keep | VOMM, VABB and VECC samples and third-party data-reuse review |
 | 7 | GDACS | Global multi-hazard event discovery and geometry | Keep | Local/event sample, parsing, update semantics and terms |
 | 8 | OSM/Geofabrik | Road and infrastructure reference geography | Keep one regional extract | ODbL attribution/derivative handling and extract validation |
 | 9 | Open-Meteo Marine | Coordinate-based marine forecast context | Conditional comparator | Show it adds information beyond IMD; confirm free non-commercial terms fit |
@@ -39,13 +39,13 @@ Google News RSS and GDELT remain candidate discovery methods, not approved facts
 
 ## 3. Stage C experiments: exact questions
 
-### Test 1 — PortWatch local port reference and daily rows
+### Test 1 — PortWatch candidate-region port reference and daily rows
 
-**Question:** Does PortWatch actually expose distinct reference records for Chennai Port and Kamarajar/Ennore, and do both have recent daily data?
+**Question:** Does PortWatch expose distinct reference records and recent daily data for the candidate ports in Chennai/Kamarajar, Mumbai/JNPA and Kolkata/Haldia?
 
 Check:
 - port ID, port name, country/ISO3, LOCODE and coordinates;
-- whether Chennai and Kamarajar/Ennore are separate entries or represented under another name;
+- whether the relevant ports/dock systems appear as separate entries or under provider-specific aliases;
 - newest available date for each port;
 - 5 most recent daily rows per port;
 - null values, duplicate dates, missing days and field units;
@@ -55,7 +55,7 @@ Do not assume the table values are tonnes. Confirm field definitions.
 
 ### Test 2 — IMD port and coastal warnings
 
-**Question:** Can we access the current v1 marine data, and does it expose the relevant Chennai-area port or coastal records?
+**Question:** Can we access the current v1 marine data, and does it expose useful port or coastal records for Chennai/Kamarajar, Mumbai/JNPA and Kolkata/Haldia?
 
 Check:
 - HTTP status and content type;
@@ -67,9 +67,9 @@ Check:
 
 Do not convert a generic marine forecast or severe-weather warning into a port closure.
 
-### Test 3 — AviationWeather VOMM
+### Test 3 — AviationWeather VOMM, VABB and VECC
 
-**Question:** Does the public API return a usable current METAR and TAF for Chennai International Airport?
+**Question:** Does the public API return usable current METAR and TAF observations/forecasts for Chennai, Mumbai and Kolkata airports?
 
 Check:
 - HTTP status (204 is documented as a valid no-data response);
@@ -77,7 +77,7 @@ Check:
 - whether the record is current or stale;
 - null/missing behaviour.
 
-Do not treat METAR/TAF as flight delay or airport closure data.
+Do not treat METAR/TAF as flight delay or airport closure data. Compare missing/stale reports across stations rather than assuming all three have equal reporting density.
 
 ### Test 4 — IMD NHAI highway-warning access clarification
 
@@ -87,7 +87,7 @@ The current [IMD API index](https://api.imd.gov.in/public/api_reference.html) li
 
 Run this only after a legitimate developer key has been obtained and the account terms/pricing are understood. Do not paste keys into chat or commit them.
 
-Compare TomTom and HERE using the same small bounding box/corridor around documented Chennai port-access roads. Ask for:
+Compare TomTom and HERE using the same small bounding boxes/corridors around documented port-access roads in the two co-finalist regions (Chennai and Mumbai). If account access and test limits permit, include a third Kolkata/Haldia corridor as a regional comparator. Ask for:
 - incidents;
 - geometry/location reference;
 - category/severity/description;
@@ -118,9 +118,9 @@ OSM mapping is not evidence of a live closure.
 
 ## 4. Existing public probe versus the missing targeted probe
 
-The existing [generic public-source probe](../../../experiments/source-probes/probe_public_sources.ps1) already includes basic requests for GDACS, Open-Meteo Marine, a generic PortWatch sample, IMD marine endpoints and AviationWeather METAR for VOMM.
+The existing [generic public-source probe](../../../experiments/source-probes/probe_public_sources.ps1) already includes broad requests for GDACS, Open-Meteo Marine, generic PortWatch rows, IMD marine endpoints and AviationWeather METAR for VOMM. It does not compare the candidate ports or airport stations.
 
-That generic PortWatch request does **not** answer whether Chennai Port and Kamarajar/Ennore have their own records. The additional [pilot-region probe](../../../experiments/source-probes/probe_pilot_region.ps1) is designed to locate the matching PortWatch port IDs, retrieve a few daily records and capture current IMD/aviation-weather responses. It is read-only and does not require credentials.
+The [multi-region pilot probe](../../../experiments/source-probes/probe_pilot_region.ps1) locates candidate port IDs for all three regional clusters, retrieves a few latest daily rows per match, queries the current IMD marine endpoints and requests AviationWeather METAR/TAF for VOMM, VABB and VECC. It is read-only and does not require credentials. Run it instead of the generic probe for this comparative round.
 
 ## 5. What to share after running the probe
 
