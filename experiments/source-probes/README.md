@@ -12,6 +12,30 @@ py -3.12 .\experiments\source-probes\stage-c\validate_gdacs_saved_pages.py --run
 
 The audit made no network requests and passed the bounded schema/time/geometry checks for all 200 saved records: 200 unique IDs, no required-field gaps, one optional missing country value, no unexpected event/alert values, no timestamp parse failures or calendar-window anomalies, and no invalid coordinates. All three timestamp fields are timezone-naive, so their UTC convention is unresolved. Neither page proves query completeness because both reached 100 records. No event-detail geometry request or snapshot re-fetch is justified for this geographically remote sample. Rights remain conditional. Review the [GDACS Stage C report](../../docs/data-sources/stage-c/reports/gdacs.md).
 
+The GDACS bounded two-page audit is complete for the saved 200 records; see the [GDACS Stage C report](../../docs/data-sources/stage-c/reports/gdacs.md).
+
+## Next source: OSM via Geofabrik (one complete batch)
+
+The full test plan and single-run probe are prepared. **The test has not been run and no regional PBF has been downloaded yet.**
+
+Install the pinned PyOsmium wheel for Python 3.12:
+
+```powershell
+py -3.12 -m pip install --only-binary=:all: osmium==4.4.0
+```
+
+Then run from the repository root:
+
+```powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_geofabrik_osm.py
+```
+
+The probe checks the live Southern Zone PBF size and published extent for both ports, validates disk space, obtains the MD5 sidecar and requires you to type `DOWNLOAD` before downloading. The public PBF was listed at about 536 MB when researched; live size is rechecked. The disk-backed parser index also needs free space. Use `--output-dir "E:\SupplySentry2-StageC\geofabrik-osm"` only after replacing the example with the actual external-drive path if the repository drive lacks the required space.
+
+The single run checks download integrity, full PBF parsing, pilot roads, geometry completeness, highway classes, access/vehicle attributes, port/facility tag/name candidates and road proximity to both ports. It writes a JSON summary and three CSV files under the chosen output directory. No project database or production files are modified. Keep all downloaded data and outputs out of Git.
+
+After reviewing this source's complete output, prepare the next source's separate batch. Do not start UN/LOCODE, NGA World Port Index or OurAirports in parallel.
+
 The older `probe_pilot_region.ps1` is a Stage B exploratory draft that bundles multiple providers and regions. It is **not** the Stage C current instruction. The general discovery probe is also not the current batch instruction. Follow the [Stage C experiment plan](../../docs/data-sources/stage-c/stage-c-experiment-plan.md) and [progress matrix](../../docs/data-sources/stage-c/stage-c-progress-matrix.md).
 
 ## Run
@@ -24,7 +48,8 @@ git branch --show-current
 git fetch origin
 git switch phase-2/source-feasibility
 git pull --ff-only origin phase-2/source-feasibility
-py -3.12 .\experiments\source-probes\stage-c\validate_gdacs_saved_pages.py --run-dir .\data\source-experiments\stage-c\gdacs-pagination\run_20261224T125127Z
+py -3.12 -m pip install --only-binary=:all: osmium==4.4.0
+py -3.12 .\experiments\source-probes\stage-c\probe_geofabrik_osm.py
 ```
 
 For PowerShell 7, `pwsh -NoProfile -File ...` is also fine.
