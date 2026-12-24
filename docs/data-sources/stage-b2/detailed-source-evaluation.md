@@ -263,7 +263,7 @@ Supplementary conditional candidates: **CWC AFF** (river/reservoir level forecas
 No source is approved for integration at the end of B2.3.
 
 
-## 3. Documentation update — access, terms and version checks (24 December 2026)
+## 6. Documentation update — access, terms and version checks (24 December 2026)
 
 This dated update supersedes any earlier wording that treated a public endpoint or developer page as enough to establish permission.
 
