@@ -1,4 +1,4 @@
-"""Bounded Open-Meteo Marine Stage C validation probe.
+r"""Bounded Open-Meteo Marine Stage C validation probe.
 
 Run from repository root:
     py -3.12 .\experiments\source-probes\stage-c\probe_open_meteo_marine.py
@@ -48,8 +48,13 @@ def parse_time(value):
     if not isinstance(value, str):
         return None
     try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except ValueError:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        # Normalize offset-naive timestamps as UTC. This prevents comparisons
+        # between naive API timestamps and timezone-aware retrieval times.
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc)
+    except (ValueError, OverflowError):
         return None
 
 def haversine(a_lat, a_lon, b_lat, b_lon):
@@ -85,7 +90,9 @@ def fetch(loc, repeat):
                 "duration_seconds": round(time.perf_counter()-tick, 3),
                 "http_status": exc.code, "error": str(exc),
                 "error_preview": body.decode("utf-8", "replace")[:500]}
-    except (URLError, TimeoutError, OSError) as exc:
+    except Exception as exc:
+        # Record an individual request failure and continue the bounded run.
+        # No implicit retry is performed.
         return {"location": loc, "repeat": repeat, "url": url,
                 "request_started_utc": iso(started_at), "retrieved_at_utc": iso(now()),
                 "duration_seconds": round(time.perf_counter()-tick, 3),
