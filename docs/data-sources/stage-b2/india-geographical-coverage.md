@@ -84,7 +84,7 @@ The objective is **not** to find one API that covers everything. It is to assemb
 
 **Maritime facilities**
 - JNPA and Mumbai Port are separate ports and must not be merged into one provider record or one port identifier.
-- The Ministry of Ports' FY 2024-25 provisional container table reports JNPA at 7.30 million TEUs. Mumbai Port's row in that container-specific table is negligible; this does not mean Mumbai Port has negligible total cargo, because its cargo mix differs. [Ministry of Ports, Update on the Indian Ports Sector to 31 March 2025, Table 5](https://www.shipmin.gov.in/sites/default/files/Update%20on%20Indian%20Ports%20Sector%20upto%2031.03.2025_0.pdf).
+- The latest FY 2025-26 official performance records show JNPA handled 102.01 MMT total cargo and 8.17 million TEUs; Mumbai Port handled 75.15 MMT total cargo. They remain separate ports with different cargo mixes. See the [pilot-region comparison](pilot-region-comparison.md) for the three-region like-for-like summary and source links.
 - JNPA's official road page identifies NH4B, NH4, NH17, NH3/NH8 and SH54 as key links. It notes that NH4B carries container traffic to and from the port. [JNPA road connectivity](https://www.jnport.gov.in/page/road-access/b3lZcGREdXhwNVZKWlE2aHQzR3dMZz09).
 
 **Road**
@@ -100,13 +100,13 @@ The objective is **not** to find one API that covers everything. It is to assemb
 - IMD's national API family is relevant, but this research pass did not find a Mumbai-specific sample in the reviewed API reference.
 - GDACS and Open-Meteo provide global context.
 
-**Coverage view:** strongest container-port activity candidate of the three, with good road and airport reference evidence. It is a serious alternative. However, the reviewed material does not yet provide the same Chennai-specific IMD coastal-bulletin example, and local endpoint samples remain outstanding.
+**Coverage view:** JNPA is the strongest container gateway among the candidates by reported TEUs, and Mumbai + JNPA have the largest combined total cargo throughput of the three regional clusters. The road and airport reference evidence is useful, but IMD local-warning and endpoint samples remain outstanding.
 
 ### Candidate C — Kolkata–Haldia
 
 **Maritime facilities**
 - Syama Prasad Mookerjee Port has two distinct dock systems: Kolkata Dock System and Haldia Dock Complex.
-- Its 2024-25 administrative material reports combined throughput around 63.94 million tonnes. Haldia is approximately 104 km downstream of Kolkata Dock System, so this is a more geographically spread pilot than a single urban cluster. [SMPK 2024-25 project / administrative material](https://smportkolkata.shipping.gov.in/smpk/hld/wp-content/uploads/sites/3/2026/02/RFQ-Cum-RFP_OT-and-11.pdf).
+- The latest FY 2025-26 port performance report records 70.872 MMT combined throughput (KDS 19.017 MMT; HDC 51.855 MMT). Haldia is approximately 104 km downstream of Kolkata Dock System, so this is a more geographically spread pilot than a single urban cluster. See the [pilot-region comparison](pilot-region-comparison.md) for its source link and container-traffic figures.
 - Haldia's access page describes NH116 and railway connectivity, but rail remains optional under the current project brief. [Haldia Dock Complex — Access](https://smportkolkata.shipping.gov.in/smpk/hld/en/access/).
 
 **Road**
@@ -121,7 +121,7 @@ The objective is **not** to find one API that covers everything. It is to assemb
 - IMD's published Sea Area Bulletin example is issued by ACWC Kolkata for the South West Bay. It establishes a regional bulletin example, not a live Haldia/Kolkata port warning. [IMD API reference](https://api.imd.gov.in/public/api_reference.html).
 - GDACS and Open-Meteo provide global context.
 
-**Coverage view:** credible eastern-region alternative with official port, road and airport references, but the two-dock geography makes a single compact local pilot less straightforward.
+**Coverage view:** credible eastern-region alternative with official port, road and airport references, but the two-dock geography makes a single compact local pilot less straightforward. Use the FY 2025-26 performance figures in the [pilot-region comparison](pilot-region-comparison.md); the older FY 2024-25 figure is not the current comparison basis.
 
 ## 4. What "coverage" means in this project
 
@@ -161,6 +161,4 @@ AAI NOTAM access is a separate operational-data gap. Google News RSS/GDELT remai
 
 ## 6. Items still needing user-side evidence
 
-The existing [public-source PowerShell probe](../../../experiments/source-probes/probe_public_sources.ps1) already includes basic one-request samples for GDACS, Open-Meteo Marine, PortWatch, IMD, AviationWeather VOMM and several other public candidates. It has not been run in the current local environment as part of this B2.1 research pass.
-
-For Stage C/B2.3, improve the generic PortWatch query so it searches specifically for Chennai Port and Kamarajar/Ennore, then obtains their `portid` values and retrieves a small date sample. Also run the existing VOMM METAR query and capture response status, field names, timestamps and null/missing behaviour. Do not paste API keys or other credentials.
+The existing [general public-source PowerShell probe](../../../experiments/source-probes/probe_public_sources.ps1) includes broad one-request samples but does not compare candidate port records. The focused [multi-region pilot probe](../../../experiments/source-probes/probe_pilot_region.ps1) is now the intended local test. It checks PortWatch candidate port IDs and daily records, IMD marine response samples, and AviationWeather METAR/TAF for VOMM, VABB and VECC. It has not yet been run or validated locally. Do not run both scripts in the same test session and do not paste API keys or other credentials.
