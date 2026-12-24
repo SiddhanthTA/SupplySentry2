@@ -2,7 +2,7 @@
 
 **Date prepared:** 2026-12-24  
 **Research branch:** `phase-2/source-feasibility`  
-**Status:** Approved to proceed; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS endpoint and two-page pagination screens passed; remaining portfolio tests and GDACS final validation checks pending  
+**Status:** Approved to proceed; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS bounded two-page audit completed; Geofabrik/OSM single-source test plan and probe prepared but not yet run; remaining portfolio tests pending  
 **Portfolio:** 14 validation items + 1 conditional comparator
 
 ## 1. Objective
@@ -67,7 +67,7 @@ A source does not pass simply because it returns HTTP 200. A technical pass does
 
 | Source | Objective and bounded test | Required evidence / initial success criteria | Dependencies and blockers |
 |---|---|---|---|
-| **8. OSM via one Geofabrik regional extract** | Identify one suitably bounded extract covering the pilot. Check compressed size before download; then inspect only the roads, access roads, port facilities and relevant transport features needed for the prototype. | Confirm extract edition/date, coordinate reference system, key OSM tags, geometry validity, road-network continuity and whether the two port areas can be represented. | ODbL attribution and share-alike obligations must be understood for any database or derived database distribution. Geofabrik is the download route, not a second underlying dataset. |
+| **8. OSM via one Geofabrik regional extract** | Use the Southern Zone PBF after a live size/disk preflight and an extent check for both pilot ports. In one bounded run, verify download MD5/SHA-256, parse the full PBF, inspect local road geometry/classes/access attributes, node-location completeness, port/facility candidates and nearest road vertices to both ports. | Confirm current extract metadata and extent; parse the PBF; count nodes/ways/relations and pilot highway classes; report clipped local road length, geometry completeness, name/ref/surface/maxspeed/lanes/oneway/access/HGV tag coverage, simple node-degree indicators and port-tag/name candidates. All outputs are measured, not treated as ground-truth completeness. | Use the public Southern Zone `.osm.pbf` (about 536 MB at research time; live size is rechecked). PyOsmium 4.4.0 wheel for Python 3.12 Windows x86-64. Geofabrik is only the distribution route. ODbL attribution and downstream database/share-alike obligations remain to be reviewed. See [Geofabrik/OSM Stage C report](reports/geofabrik-osm.md). |
 | **9. UN/LOCODE** | Obtain one identifiable release and search for Chennai, Kamarajar/Ennore and selected relevant transport places. | Record release/version, codes, names, country, function codes and any coordinates. Check duplicates, aliases and whether records can serve as cross-source identifiers. | Confirm current distribution terms and version. Do not assume downloadability means every downstream use is unrestricted. |
 | **10. NGA World Port Index** | Retrieve the current distributable dataset and inspect only Chennai/Kamarajar and a small comparator sample. | Confirm port IDs, names, coordinates, attributes, edition/date, missingness and whether it adds fields that UN/LOCODE does not provide. | Verify current download access, distribution terms and update/version. Keep only complementary fields; do not retain a redundant connector. |
 | **11. OurAirports** | Download the relevant airport reference CSV once and filter India/VOMM/MAA plus one comparator if useful. | Check airport ID, ICAO/IATA codes, name, coordinates, type, scheduled-service flag, runway references and last-updated/freshness fields where available. | Community-maintained reference data; verify licence and field provenance. Do not use it as operational flight-status data. |
@@ -119,9 +119,16 @@ The historical 2,112-measurement run remains separate historical evidence; it is
 **GDACS first-page and two-page pagination screens passed on 2026-12-24.** The two requests returned 200 distinct event IDs across two pages, with both pages at the 100-record cap; full-result completeness remains unknown. The user then completed offline proximity analysis of all 200 saved features: all were Point geometries, none fell inside the pilot box or within 250 km of either port, and the nearest was 1,692.368 km from Kamarajar. This is a pilot proximity screen, not an impact calculation. The remaining local step is the consolidated temporal/schema audit in `experiments/source-probes/stage-c/validate_gdacs_saved_pages.py`; the command is in the [GDACS Stage C report](reports/gdacs.md).
 Do not treat GDACS alerts or impact estimates as confirmed transport disruption. Do not infer flight status from METAR or TAF.
 
-### Batch 1C — Reference data
+### Batch 1C — Reference data, one source at a time
 
-Check file size, date and terms before download. Avoid full-world data when one regional extract or a small filtered table is enough.
+Do not download or test the whole reference-data group in one batch. Finish and review one source before preparing the next. The first source is OSM via Geofabrik:
+
+1. **OSM / Geofabrik:** the full test plan and single-run probe are prepared in [the Geofabrik/OSM report](reports/geofabrik-osm.md). Run `probe_geofabrik_osm.py` once after installing the pinned PyOsmium wheel. Review the summary and CSV outputs before moving on.
+2. **UN/LOCODE:** prepare its own edition-pinned download, schema, duplicates, pilot-code/alias/coordinate and rights batch after OSM is reviewed.
+3. **NGA World Port Index:** prepare its own download, schema, port-coordinate/attribute and overlap/crosswalk batch after UN/LOCODE is reviewed.
+4. **OurAirports:** prepare its own CSV, VOMM/MAA identity, runway-reference, completeness, update and licence batch after NGA WPI is reviewed.
+
+Check file size, release date and terms before each download. Avoid full-world data when one regional extract or a small filtered table is enough.
 
 ### Batch 2 — Maritime and port sources
 
