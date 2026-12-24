@@ -27,7 +27,7 @@ A source is only shortlisted if it fills a distinct role. A second provider that
 | 11 | GDACS | Global multi-hazard event discovery and geometry | Keep | Local/event sample, parsing, update semantics and terms |
 | 12 | OSM/Geofabrik | Road and infrastructure reference geography | Keep one regional extract | ODbL attribution/derivative handling and extract validation |
 | 13 | Open-Meteo Marine | Coordinate-based marine forecast context | Conditional comparator | Show it adds information beyond IMD; confirm free non-commercial terms fit |
-| 14 | AAI NOTAM/AIS access | Airport/airspace/runway operational restrictions | Access investigation only | No public supported automated feed established |
+| 14 | AAI Central Aeronautical Data Access Portal / AIS | Airport/airspace/runway restrictions and NOTAM/METEO messages | Restricted-access investigation only | Registration and administrator approval required; academic eligibility and automated-use permission unknown |
 
 ### Separate news/context track
 
@@ -186,6 +186,19 @@ Download only the regional extract for the selected pilot (not the entire India 
 - geometry validity and OSM object identifiers.
 
 OSM mapping is not evidence of a live closure.
+
+### Test 6 — AAI NOTAM / ATS-message access clarification
+
+AAI's [Central Aeronautical Data Access Portal](https://amhs.aai.aero/cadas-ats/webportal.html) states that registered aviation stakeholders can retrieve flight plans and ATS messages, including NOTAM and METEO information. Account registration requires administrator verification/approval, and the listed user groups are aviation-operational categories.
+
+Do not attempt to bypass login or scrape authenticated pages. Ask AAI/AIS:
+- whether a student-led academic research project is eligible for an account or supervised access;
+- whether NOTAM/METEO messages for the five selected airports can be retrieved through a documented interface;
+- whether automated requests are permitted;
+- what storage, derived-use, display, attribution and retention restrictions apply;
+- whether the access is free for an approved academic use case.
+
+If access is not available, record the aviation operational-data gap. Do not silently substitute an unverified third-party NOTAM feed.
 
 ## 4. Existing public probe versus the missing targeted probe
 
