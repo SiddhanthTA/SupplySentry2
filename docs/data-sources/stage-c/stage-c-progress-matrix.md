@@ -1,12 +1,12 @@
 # Stage C — Progress Matrix
 
 **Last updated:** 2026-12-24  
-**Branch:** \`phase-2/source-feasibility\`  
+**Branch:** `phase-2/source-feasibility`  
 **Stage status:** Approved to proceed; first local experiment prepared; no current Stage C user-run results received.
 
 ## Status interpretation
 
-The maximum evidence state at Stage C entry is \`DOCUMENTATION_VERIFIED\` based on the Stage B2 reports. Open-Meteo has separate historical project experiment evidence (2,112 measurements); that evidence is not relabelled as a new Stage C run. The result column remains \`NOT RUN\` until reproducible current output is reviewed.
+The maximum evidence state at Stage C entry is `DOCUMENTATION_VERIFIED` based on the Stage B2 reports. Open-Meteo has separate historical project experiment evidence (2,112 measurements); that evidence is not relabelled as a new Stage C run. The result column remains `NOT RUN` until reproducible current output is reviewed.
 
 | # | Source | Role | Transport mode | Access / dependency | Current evidence state | Retrieval / parsing / quality | Freshness / coverage focus | Rights gate | Stage C result / next action |
 |---:|---|---|---|---|---|---|---|---|---|
@@ -43,5 +43,5 @@ The maximum evidence state at Stage C entry is \`DOCUMENTATION_VERIFIED\` based 
 - **2026-12-24:** Stage C approved by the user in the continuation handoff. This supersedes the historical Stage B2 "awaiting approval" status; it does not alter the historical Stage B records.
 - **2026-12-24:** Confirmed 14 validation sources plus one conditional earthquake comparator. Google News RSS remains on hold and UKMTO remains access-gated.
 - **2026-12-24:** Open-Meteo Marine selected for Batch 1A because historical project experiments recorded 2,112 measurements and current documentation supports a bounded, no-key test. Its earlier test results are historical evidence, not a new Stage C outcome.
-- **2026-12-24:** Current Open-Meteo Marine documentation reports an 8-day maximum forecast horizon. An older B2 statement of 16 days is superseded by the current official API documentation.
+- **2026-12-24:** Current Open-Meteo Marine documentation is internally inconsistent: overview text says up to 16 days, while the `forecast_days` parameter definition lists 0–8 days. The effective maximum remains unresolved; the first experiment requests three days, within both statements.
 - **Pending:** Update individual source rows only from actual user-run outputs, dated endpoint observations and terms evidence. No source is approved for integration.
