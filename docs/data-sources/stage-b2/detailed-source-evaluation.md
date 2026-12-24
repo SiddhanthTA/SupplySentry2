@@ -42,11 +42,14 @@ Existing report: [IMF PortWatch API and datasets](../stage-b/imf-portwatch-api-a
 - Sea Area Bulletin and Coastal Bulletin examples contain named layers, issuing office, observation/validity/update times, wind, weather, visibility and sea condition.
 - The published Coastal Bulletin example contains a Port Signal field and is issued by ACWC Chennai for the South Tamilnadu coast. It is an old documentation example, not a current record for Chennai Port or Kamarajar Port.
 - Cyclone warning products may include geographic polygons.
+- The API reference documents River Basin QPF at `/api/v1/basinqpf`; fields include basin/sub-basin, forecast issue date, flood meteorological office, basin area and Day1 through Day5 rainfall forecasts.
 - The API index lists Highway Nowcast Warning and Highway Warning - 5 Days, but the exact endpoint details/fields for these two products were not established from the material reviewed.
 
 **Access/cost:** A current API registration/login portal exists. The public documentation does not clearly state whether the v1 endpoints require a key, token, session, IP allow-list or product entitlement. The older 2023 PHP API documentation mentions IP whitelisting; do not assume that same rule applies to the newer v1 URLs. No fee/quota or reuse permission was confirmed.
 
 **Pilot-specific unknown:** Need current responses for portwarning, seabulletin and coastalbulletin; identify candidate port IDs and the actual layer labels across all five regional candidates. Also ask IMD for the proper access path and terms if unauthenticated requests are denied.
+
+**River-basin rainfall product:** The five-day QPF response may add forecast rainfall context for river basins related to the candidate regions. It is a rainfall forecast, not a river water-level forecast or confirmed flood warning. CWC AFF is a potentially complementary river/reservoir level forecast source; compare their actual time and spatial coverage before keeping both.
 
 **Road-related IMD products:** The current API index also lists two NHAI products: **Highway Nowcast Warning** and **Highway Warning - 5 Days**. The index establishes that these product names exist, but the material reviewed does not expose their endpoint URLs, response fields, geography, update timing or access rules. Do not invent an endpoint or treat the index entry as a usable feed. Request the exact API reference and access procedure from IMD. If a machine-readable response is made available, it could complement traffic incidents/flow by providing official weather-related highway warnings; it would not replace a traffic-incident source.
 
