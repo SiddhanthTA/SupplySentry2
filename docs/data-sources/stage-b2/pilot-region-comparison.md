@@ -53,9 +53,9 @@ Notes:
 - PortWatch daily activity estimates are not the same as the official annual cargo totals above.
 - Keep each port and each dock system as a separate location/source identifier, even when comparing a wider regional cluster.
 
-## 4. Provisional assessment: Chennai and Mumbai are co-finalists
+## 4. Candidate-by-candidate assessment
 
-The documentary evidence is not sufficient to lock a pilot region. The next local sample round must compare both leading candidates, with Kolkata–Haldia retained as a third candidate.
+The documentary evidence is not sufficient to lock a pilot region. All five candidates remain open until the focused local sample round is reviewed.
 
 ### Chennai–Ennore–Kamarajar
 
@@ -75,7 +75,7 @@ Weaknesses / unknowns:
 ### Mumbai–JNPA / Navi Mumbai
 
 Strengths:
-1. Mumbai Port and JNPA together handled 177.16 MMT in FY 2025-26, the largest combined total among these three candidate clusters.
+1. Mumbai Port and JNPA together handled 177.16 MMT in FY 2025-26, the largest combined total among these five candidate regions.
 2. JNPA handled 8.17 million TEUs in FY 2025-26, giving this candidate the strongest container-port scale.
 3. JNPA publishes specific road connections, including NH4B, NH4, NH17, NH3/NH8 and SH54.
 4. Mumbai airport VABB is present in AAI's eAIP.
@@ -152,7 +152,7 @@ The actual road geometry and buffer distances must be set after loading and chec
 
 The pilot remains an evaluation boundary, not a permanent restriction on future India-wide coverage.
 
-## 8. Conditions before calling the pilot final
+## 7. Conditions before calling the pilot final
 
 The recommendation becomes final only after the following checks:
 
@@ -167,9 +167,9 @@ The recommendation becomes final only after the following checks:
 | Hazard source | GDACS local event sample and geometry parsing; USGS only if it adds a distinct useful layer | Documentation reviewed; local sample pending |
 | Terms | Automated retrieval, storage, display, derivatives, attribution and redistribution permissions | Not yet cleared across candidates |
 
-If PortWatch or IMD cannot provide usable local records, do not hide that weakness. Reassess Mumbai–JNPA or choose a more limited pilot and clearly document the resulting coverage gap.
+If PortWatch or IMD cannot provide usable local records for a candidate, do not hide that weakness. Compare the remaining regions using the same criteria. If none offers sufficient evidence across the required modes, document the gap and revise the pilot boundary rather than pretending coverage exists.
 
-## 9. B2.2 decision
+## 8. B2.2 decision
 
 - **Candidate set:** Chennai–Ennore–Kamarajar; Mumbai–JNPA / Navi Mumbai; Visakhapatnam; Kolkata–Haldia; Cochin–Kochi.
 - **Decision state:** `PILOT_NOT_SELECTED`; select one only after comparative local endpoint samples and source-terms checks.
