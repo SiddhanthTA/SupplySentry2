@@ -88,11 +88,12 @@ The [reconciliation matrix](candidate-reconciliation-matrix.md#4-recommended-sta
 ### Core operational/context candidates
 
 1. **IMF PortWatch** — aggregate maritime port activity.
-2. **IMD marine products** — official Indian port/coastal/sea-area warnings, subject to access approval.
-3. **TomTom Orbis v2** — road incidents and traffic flow, using the free plan only.
-4. **AviationWeather.gov** — airport METAR/TAF weather for VOMM; it does not supply flight status.
-5. **GDACS** — global multi-hazard discovery and geometry.
-6. **Indian Ports Association vessel-position reports** — recent local port snapshots with berth/anchorage counts; PDF continuity and parsing remain to be tested.
+2. **Open-Meteo Marine** — numeric model forecasts for ocean currents, waves and sea conditions, promoted to core based on prior project experiments; coastal accuracy limitations apply.
+3. **IMD marine products** — official Indian port/coastal/sea-area warnings, subject to access approval.
+4. **TomTom Orbis v2** — road incidents and traffic flow, using the free plan only.
+5. **AviationWeather.gov** — airport METAR/TAF weather for VOMM; it does not supply flight status.
+6. **GDACS** — global multi-hazard discovery and geometry.
+7. **Indian Ports Association vessel-position reports** — recent local port snapshots with berth/anchorage counts; PDF continuity and parsing remain to be tested.
 
 ### Reference layers
 
@@ -113,7 +114,7 @@ The [reconciliation matrix](candidate-reconciliation-matrix.md#4-recommended-sta
 
 The portfolio should remain small and role-based. The following are not parallel defaults:
 - HERE Traffic is the alternative to TomTom.
-- Open-Meteo Marine and Copernicus Marine are alternatives/complements to IMD/INCOIS, depending on required variables and permissions.
+- Open-Meteo Marine is now a core Stage C candidate based on prior successful experiments. Copernicus Marine remains a conditional comparator if a named product adds materially better resolution, observations or variables.
 - FlightAware is a possible aviation flight-status gap filler but requires strict academic licensing and cost review.
 - CWC/GloFAS/GFM need a defined inland-flood use case and local river/asset relevance.
 - ACLED, UCDP, WTO/DGFT policy data, sanctions lists and commodity prices are optional context rather than core transport feeds.
