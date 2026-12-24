@@ -1,3 +1,7 @@
+> **Current-status notice (24 December 2026):** This document contains the earlier B2.4 shortlist and detailed test-design notes. It is superseded as the authoritative source-selection decision by the [candidate-by-candidate reconciliation of all 46 KEEP/CONDITIONAL entries](candidate-reconciliation-matrix.md). The current proposed portfolio is **13 validation items plus one conditional USGS earthquake comparator**, grouped as core operational/context candidates, reference layers and benchmarks. The older five-region PowerShell probe remains a draft and is **not approved to run as-is**. Stage C has not started and requires explicit user approval after review of the reconciliation matrix. Use the [current Stage B handoff](stage-b-completion-decision.md) as the approval document.
+
+---
+
 # Stage B2.4 — Provisional Source Shortlist and Stage C Test Plan
 
 **Research date:** 2026-12-24  
