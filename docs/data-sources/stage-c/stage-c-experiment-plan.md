@@ -1,0 +1,155 @@
+# Stage C — Practical Source Feasibility Experiment Plan
+
+**Date prepared:** 2026-12-24  
+**Research branch:** \`phase-2/source-feasibility\`  
+**Status:** Approved to proceed; tests not yet completed  
+**Portfolio:** 14 validation items + 1 conditional comparator
+
+## 1. Objective
+
+Stage C turns the documentation findings from Stage B into measured, reproducible evidence. For each candidate, test whether a small and bounded sample can be accessed, parsed, interpreted correctly, matched to the relevant geography and time, and used under acceptable terms.
+
+Stage C does not select the final integration set. Stage D compares sources and redundancy; Stage E selects the smallest useful portfolio. Production connectors and application implementation remain out of scope.
+
+## 2. Scope and controlling assumptions
+
+- Mandatory transport modes: maritime, road and air. Rail is not mandatory.
+- Working pilot: Chennai–Ennore–Kamarajar. Fallback: Mumbai–JNPA / Navi Mumbai.
+- Chennai Port and Kamarajar Port are separate locations. The first marine probe tests them separately.
+- The four-agent architecture in MASTER PROJECT INSTRUCTIONS remains the project direction, but agents are not implemented in this research stage.
+- The portfolio contains 14 validation items and one conditional USGS earthquake comparator.
+- Google News RSS remains on hold for rights clarification. UKMTO remains access-gated. Do not add either to the automated test list without a specific new permission/access basis.
+- No paid subscriptions, account creation, billing activation, API-key sharing in chat, access-control bypass or production database changes.
+
+## 3. Common experiment protocol
+
+For every source, record:
+
+1. Experiment identifier and test date/time in UTC.
+2. Provider documentation and exact endpoint/download URL.
+3. Requested geography, date window, query parameters and other inputs.
+4. Authentication/account requirements and whether access was granted.
+5. HTTP/download status, content type, response size and request duration where available.
+6. Actual records returned and their format.
+7. Fields, identifiers, coordinates, units and timestamps actually present.
+8. Missingness, invalid values, duplicates, inconsistent arrays/identifiers and parsing failures.
+9. Publication/observation/forecast-valid time separately from retrieval time.
+10. Repeatability and update behaviour, tested with a small number of controlled re-requests.
+11. Licence, terms, attribution, automated access, storage, derived-use, display and redistribution conditions.
+12. Unique supply-chain contribution, overlap with other sources, limitations and a reasoned disposition.
+
+Preserve raw source metadata and a small raw response sample where terms allow. Record a cryptographic file hash for retained samples where practical. Do not retain or publish material that the provider's terms prohibit.
+
+### Standard outcomes
+
+- **PASS:** a bounded sample can be retrieved, parsed and mapped to the expected data meaning and geography; required fields are usable; no material access or rights blocker is found for the intended academic use.
+- **CONDITIONAL:** useful evidence exists, but an access, rights, coverage, missingness, freshness or data-quality question remains.
+- **FAIL:** the documented access route is unavailable or the returned content cannot support the stated role after a reasonable bounded test.
+- **NOT TESTED / BLOCKED:** a test was not attempted because it requires approval, a key, an unresolved rights decision, or an unavailable sample.
+
+A source does not pass simply because it returns HTTP 200. A technical pass does not imply \`APPROVED_FOR_INTEGRATION\`.
+
+## 4. Portfolio experiment register
+
+### Group A — Operational and context sources
+
+| Source | Objective and bounded test | Required evidence / initial success criteria | Dependencies and blockers |
+|---|---|---|---|
+| **1. IMF PortWatch** | Inspect the port reference layer; identify Chennai and Kamarajar as separate records; query a small latest-row sample from the daily port-activity table for each matched port ID. | Confirm identifiers, field names, date semantics, activity measures, units, record continuity and actual data freshness. A usable result must distinguish the two ports and provide interpretable dated activity values. | Public ArcGIS endpoints were documented, but systematic retrieval, persistent storage, downstream display and derived-use permissions remain to be confirmed. Do not call aggregate activity a manifest or closure. |
+| **2. Open-Meteo Marine** | Reproduce a small forecast sample at Chennai Port and Kamarajar Port separately. Request wave, swell and ocean-current fields for three forecast days using the sea-grid selection. Later, repeat one point once to inspect update consistency. | HTTP success; valid JSON; expected hourly arrays and units; parseable, ordered valid timestamps; non-null coverage for critical wave/current fields; requested-versus-returned grid offset measured; same-grid-cell reuse flagged; model/update metadata recorded only when actually exposed. | No key for qualifying free use. Free API is non-commercial and rate-limited; CC BY 4.0 attribution applies. Current Marine API docs say up to 8 forecast days, not the older 16-day statement. Current/tide grids are approximately 0.08 degrees (~8 km) and are not suitable for coastal navigation. |
+| **3. IMD Marine Products** | First establish the documented product and access path. If public access is permitted, make one bounded sample request for named products such as Port Warning, Sea Area Bulletin and Coastal Bulletin. | Determine whether records exist for the relevant sea area/port; identify issue time, validity period, warning text, port/area identifiers and update behaviour. Parse only the format actually returned. | Authentication, IP allow-listing, approval and permitted automated use/reuse are unresolved. Stop at 401/403 or an approval gate; do not probe hidden endpoints or bypass restrictions. |
+| **4. TomTom Orbis Traffic v2** | After the user confirms a user-owned free-tier key is available, make a small Chennai port-access-corridor flow/incident query. | Confirm actual incident/flow fields, timestamps, road geometry/location, update semantics, local coverage and usable response limits. Check whether the returned road segment can be matched to OSM geometry. | API key and account required. Free plan only. No paid credits, billing activation, upgrade or purchase. Never request the key in chat. |
+| **5. AviationWeather.gov** | Retrieve a bounded recent METAR and TAF sample for Chennai airport VOMM. Consider a single comparison airport only if needed after VOMM is understood. | Confirm response format, station identifier, observation/issue/validity times, weather fields, missingness and whether VOMM returns real records. Preserve METAR observations separately from TAF forecasts. | Public machine-to-machine API; use a custom User-Agent and small request volume. This is weather data, not flight status, cancellation or NOTAM confirmation. |
+| **6. GDACS** | Retrieve a small recent event sample for documented hazard types; inspect one or two returned records and their geometry. Then test whether any returned event intersects or is near the chosen pilot area using its actual coordinates. | Confirm event ID, event type, alert level, event/episode dates, update time, geometry and feed semantics. A usable event record must retain its uncertainty and source attribution. | Public API documentation exists. Keep within stated terms/disclaimer. An alert is not proof of local damage, transport closure or company exposure. |
+| **7. IPA vessel-position reports** | Obtain a small sequence of dated public reports, preferably three dates, and inspect the Chennai and Kamarajar rows independently. | Confirm publication date, continuity, port naming, counts at berth/anchorage, units, remarks, table extraction accuracy and whether dated snapshots can be compared. | No documented public API was established. Automated download, persistent storage and reuse rights remain to be checked. Aggregate counts are not vessel identities, tracks or shipment status. |
+
+### Group B — Reference datasets
+
+| Source | Objective and bounded test | Required evidence / initial success criteria | Dependencies and blockers |
+|---|---|---|---|
+| **8. OSM via one Geofabrik regional extract** | Identify one suitably bounded extract covering the pilot. Check compressed size before download; then inspect only the roads, access roads, port facilities and relevant transport features needed for the prototype. | Confirm extract edition/date, coordinate reference system, key OSM tags, geometry validity, road-network continuity and whether the two port areas can be represented. | ODbL attribution and share-alike obligations must be understood for any database or derived database distribution. Geofabrik is the download route, not a second underlying dataset. |
+| **9. UN/LOCODE** | Obtain one identifiable release and search for Chennai, Kamarajar/Ennore and selected relevant transport places. | Record release/version, codes, names, country, function codes and any coordinates. Check duplicates, aliases and whether records can serve as cross-source identifiers. | Confirm current distribution terms and version. Do not assume downloadability means every downstream use is unrestricted. |
+| **10. NGA World Port Index** | Retrieve the current distributable dataset and inspect only Chennai/Kamarajar and a small comparator sample. | Confirm port IDs, names, coordinates, attributes, edition/date, missingness and whether it adds fields that UN/LOCODE does not provide. | Verify current download access, distribution terms and update/version. Keep only complementary fields; do not retain a redundant connector. |
+| **11. OurAirports** | Download the relevant airport reference CSV once and filter India/VOMM/MAA plus one comparator if useful. | Check airport ID, ICAO/IATA codes, name, coordinates, type, scheduled-service flag, runway references and last-updated/freshness fields where available. | Community-maintained reference data; verify licence and field provenance. Do not use it as operational flight-status data. |
+
+### Group C — Benchmarks
+
+| Source | Objective and bounded test | Required evidence / initial success criteria | Dependencies and blockers |
+|---|---|---|---|
+| **12. Ministry of Ports monthly cargo statistics** | Obtain one recent report and one older comparison period; extract Chennai and Kamarajar separately. | Confirm period, publication date, port names, cargo categories, units, revisions and parsing accuracy. Determine whether commodity detail is sufficient for the project question. | Public reports may be PDFs rather than a stable API. Automated reuse and storage terms should be checked. Monthly aggregates are not real-time shipment records. |
+| **13. UN Comtrade** | Test a small, documented query for India, selected partner countries and selected battery/critical-mineral commodity codes within the free allowance. | Confirm reporter/partner codes, HS classification/version, period, commodity code, quantity/value measures, units, record limits and latest available period. Record any code ambiguity. | Use public/free access only. Do not buy Premium. Do not assume a material name maps one-to-one to an HS code. |
+| **14. USGS Mineral Commodity Summaries 2026** | Download the official 2026 summary/relevant tables and inspect only the selected material chapters or tables. | Confirm edition, publication date, material coverage, country granularity, years, units, production/reserves/resources definitions and source notes. | Annual benchmark, not live monitoring. Respect the cited source/attribution and any embedded third-party material terms. |
+
+### Group D — Conditional comparator
+
+| Source | Objective and bounded test | Required evidence / initial success criteria | Dependencies and blockers |
+|---|---|---|---|
+| **15. USGS Earthquake Feeds** | Retrieve one bounded GeoJSON time window that can be matched to GDACS. Compare the event IDs, event times, coordinates, magnitudes/depths and update details for a small sample. | Keep only if it adds earthquake detail, timeliness, coverage or identifiers that GDACS does not adequately provide. Quantify overlap and unique records; otherwise mark redundant. | Conditional by design. Do not retain simply to increase source count. Do not treat an earthquake record as proof of damage or transport impact. |
+
+## 5. Batch execution order and dependencies
+
+### Batch 1A — Open-Meteo Marine (first)
+
+- Two distinct pilot-port reference coordinates.
+- One request per location; no automatic retries.
+- Three forecast days; eight selected wave/swell/current variables.
+- UTC timestamps and sea-grid selection.
+- Save raw response, hourly CSV and summary locally.
+- Stop further calls on HTTP 403 or 429.
+- Do not repeat the previous full experiment series. The historical 2,112-measurement run is already recorded; this test checks a compact, current, reproducible slice.
+
+### Batch 1B — AviationWeather.gov and GDACS
+
+Run only after Batch 1A output has been reviewed. Keep requests small and record station/event semantics.
+
+### Batch 1C — Reference data
+
+Check file size, date and terms before download. Avoid full-world data when one regional extract or a small filtered table is enough.
+
+### Batch 2 — Maritime and port sources
+
+Start with PortWatch and the IPA report availability/continuity checks. For IMD, resolve the public/approved access path first; a gated result is documented rather than bypassed.
+
+### Batch 3 — Road traffic
+
+TomTom is tested only if a free user-owned key can be obtained without payment or billing. If not, record the blocker and continue with OSM as static road-network reference only.
+
+### Batch 4 — Benchmarks
+
+Test one sample period and selected materials. Keep reference statistics separate from real-time event feeds.
+
+### Batch 5 — Earthquake comparison
+
+Run USGS and GDACS over a matched time window. Do not issue a second broad hazard-feed test if GDACS results already show the source adds no material value.
+
+## 6. Initial measurable checks
+
+The following are screening checks, not universal provider quality standards. A threshold is a project decision and must be interpreted in the context of the source's stated resolution and intended use.
+
+- **Retrieval:** one bounded request/download completes without access-control or rate-limit violations.
+- **Parsing:** returned format is parsed without silently dropping records or fields.
+- **Schema:** required fields are present or clearly recorded as unavailable.
+- **Time:** original source times parse; ordering/validity is checked; retrieval time is recorded separately.
+- **Geography:** relevant records can be located or matched; coordinate offsets and coordinate reference systems are recorded.
+- **Completeness:** null counts and percentages are reported for every required field. For the first Open-Meteo slice, 80% completeness for the critical wave-height and current-velocity arrays is a provisional screening target; below that is flagged for review, not hidden.
+- **Duplicates:** stable source IDs are preferred; approximate matches are only candidates, not proof of duplicate events.
+- **Freshness:** compare the latest source timestamp with retrieval time and the provider's stated publication/update cadence.
+- **Repeatability:** re-request only one representative sample where necessary; do not stress-test rate limits.
+- **Rights:** verify the actual intended academic use, including automated retrieval, persistent storage, derived analysis, display and redistribution.
+
+## 7. Experiment implementation rules
+
+- Use Python 3.12 and Windows PowerShell commands.
+- Prefer the standard library for small probes; add dependencies only where a format genuinely requires them.
+- Use explicit timeouts, bounded requests, clear logs and useful exception handling.
+- No uncontrolled retries. Stop on 429; do not bypass 401/403.
+- Keep credentials in the user's local environment only. Never ask for them in chat or commit them.
+- Raw responses, local result files and large downloads stay outside Git unless a small sample is clearly permitted and useful.
+- No production database tables, connectors, agents or frontend features are created in Stage C.
+- Keep each test reproducible with its input parameters, timestamp, source URL and script version.
+
+## 8. Stage C completion criteria
+
+Stage C is complete only when every portfolio item has an explicit disposition of tested, blocked/not tested, deferred or rejected, with enough evidence to support the decision. The final report must distinguish what ran locally from what was researched through documentation, and must identify all untested permissions/access gates.
+
+Stage C completion does not automatically select production sources. Stage D performs comparative analysis, and Stage E makes the final smallest-useful-set recommendation for user review.
