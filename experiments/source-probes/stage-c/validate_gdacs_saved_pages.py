@@ -219,7 +219,6 @@ def main() -> int:
                 page_ids.append(event_id)
             else:
                 page_missing_ids += 1
-                missing_required["eventid"] += 1
 
             flags: list[str] = []
             for key in REQUIRED_PROPERTIES:
@@ -387,7 +386,14 @@ def main() -> int:
         detail_candidates = []
 
     csv_path = run_dir / "gdacs_final_validation_events.csv"
-    fieldnames = list(rows[0].keys()) if rows else ["page", "feature_index", "audit_flags"]
+    fieldnames = [
+        "page", "feature_index", "event_id", "event_type", "alert_level",
+        "country", "event_name", "fromdate", "todate", "datemodified",
+        "fromdate_timezone_status", "geometry_type", "coordinate_count",
+        "coordinates_valid", "pilot_bbox_coordinate_match",
+        "min_distance_to_chennai_port_km", "min_distance_to_kamarajar_port_km",
+        "nearest_port", "nearest_port_distance_km", "audit_flags",
+    ]
     with csv_path.open("w", newline="", encoding="utf-8-sig") as handle:
         writer = csv.DictWriter(handle, fieldnames=fieldnames)
         writer.writeheader()
@@ -414,6 +420,7 @@ def main() -> int:
             "full_query_completeness_proven": False,
         },
         "property_presence_nonempty_counts": dict(sorted(property_presence.items())),
+        "url_property_presence_counts": dict(sorted(url_property_keys.items())),
         "required_property_missing_counts": dict(missing_required),
         "descriptive_property_missing_counts": dict(missing_descriptive),
         "event_type_counts": dict(event_type_counts),
