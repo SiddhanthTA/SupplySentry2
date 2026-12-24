@@ -255,13 +255,13 @@ These sources were not part of the original 79-entry B1 inventory. Their screeni
 
 The highest-priority practical candidates are:
 
-1. **PortWatch** — daily port activity; confirm the two local port records and usage terms.
-2. **IMD** — official Indian port/coastal and district warning/nowcast products; resolve the v1 access method and exact local records. NHAI highway products are listed but their endpoint details remain unverified.
-3. **TomTom Orbis v2** — first road API test; HERE is a same-corridor comparator if its account pricing is clear.
-4. **AviationWeather.gov** — METAR/TAF/SIGMET sample for VOMM; treat as weather context only.
-5. **GDACS** — shared global hazard feed and event geometry.
-6. **OSM/Geofabrik** — only the reference geography needed for the pilot.
+1. **PortWatch** — daily port activity; the service metadata has a recent 22 December data-edit timestamp, but candidate-port rows and definitions still need local validation.
+2. **IMD** — official marine, district-warning/nowcast and basin-rainfall forecasts. Confirm local records, current v1 access and reuse conditions. NHAI highway product endpoint details remain unresolved.
+3. **TomTom Orbis v2** — first road API test; HERE is a same-corridor comparator if account pricing is clear.
+4. **AviationWeather.gov** — METAR/TAF/SIGMET sample for the five candidate airports; treat as weather context only.
+5. **GDACS** — shared global hazard discovery and event geometry.
+6. **OSM/Geofabrik** — only the reference geography needed for the selected pilot.
 
-Open-Meteo Marine remains conditional on demonstrable extra value and non-commercial-use fit. AAI NOTAM access is an unresolved aviation operational gap. The news layer remains a separate discovery/rights question.
+Supplementary conditional candidates: **CWC AFF** (river/reservoir level forecasts; public portal timestamp is fresh but machine data access is unverified) and **INCOIS wave forecast/ERDDAP** (potential India-focused wave/swell layer; current operational forecast dataset ID still unknown). **Open-Meteo Marine** remains a comparator only if it adds distinct value and its free non-commercial terms fit. **MOSDAC GSMaP_ISRO** remains deferred pending access/freshness clarification. AAI NOTAM access is an unresolved aviation operational gap. Google News RSS is discovery evidence, not a verified event feed.
 
 No source is approved for integration at the end of B2.3.
