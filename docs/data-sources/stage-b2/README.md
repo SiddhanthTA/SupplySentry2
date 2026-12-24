@@ -44,7 +44,7 @@ Each transition requires evidence. A failed or inaccessible hosted request is no
 
 ## Current pilot status
 
-**No pilot region has been selected yet.** Five candidates are being compared: Chennai–Ennore–Kamarajar, Mumbai–JNPA / Navi Mumbai, Visakhapatnam, Kolkata–Haldia and Cochin–Kochi. The updated comparison uses FY 2025-26 port cargo figures where available, but throughput is not a source-readiness score. The focused probe checks port records, IMD responses, marine forecast samples, global hazard-feed structure, airport weather and local news discovery across the five regions. Local data quality, road coverage and usage rights must be reviewed before selection.
+**No pilot region has been selected yet.** Five candidates are being compared: Chennai–Ennore–Kamarajar, Mumbai–JNPA / Navi Mumbai, Visakhapatnam, Kolkata–Haldia and Cochin–Kochi. The updated comparison uses FY 2025-26 port cargo figures where available, but throughput is not a source-readiness score. The focused probe checks port records, IMD marine/district/basin warnings, CWC portal freshness, INCOIS catalog availability, marine forecast samples, global hazard-feed structure, airport weather and local news discovery across the five regions. CWC and INCOIS are post-B1 conditional candidates; their presence in the probe does not mean they are approved.
 
 ## Next work
 
