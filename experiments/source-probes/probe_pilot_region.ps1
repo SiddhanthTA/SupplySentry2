@@ -135,7 +135,7 @@ function Show-CompactRecords {
 
 $script:StopAfterRateLimit = $false
 $runStart = [DateTimeOffset]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
-Write-Host "SupplySentry2 focused multi-region pilot-candidate probe" -ForegroundColor Green
+Write-Host "SupplySentry2 focused five-region pilot-candidate probe" -ForegroundColor Green
 Write-Host "Candidates: Chennai/Kamarajar (VOMM), Mumbai/JNPA (VABB), Visakhapatnam (VOVZ), Kolkata/Haldia (VECC), Cochin/Kochi (VOCI)"
 Write-Host "Start UTC: $runStart"
 Write-Host "Read-only requests only. No API keys, passwords or cookies are used."
@@ -218,6 +218,60 @@ if (-not $script:StopAfterRateLimit) {
         }
     }
 
+    # 2b. Open-Meteo Marine: one forecast sample per candidate region,
+    # using a matching PortWatch port coordinate (not an arbitrary city-centre point).
+    $marineGroups = @(
+        @{ Name = "Chennai/Kamarajar"; Pattern = "(?i)Chennai|Kamarajar|Ennore" },
+        @{ Name = "Mumbai/JNPA"; Pattern = "(?i)Mumbai|Jawaharlal Nehru|JNPA|Nhava Sheva" },
+        @{ Name = "Visakhapatnam"; Pattern = "(?i)Visakhapatnam|Vishakhapatnam|Vizag" },
+        @{ Name = "Kolkata/Haldia"; Pattern = "(?i)Kolkata|Haldia" },
+        @{ Name = "Cochin/Kochi"; Pattern = "(?i)Cochin|Kochi" }
+    )
+
+    foreach ($group in $marineGroups) {
+        if ($script:StopAfterRateLimit) { break }
+        $matchingPort = @($targetPorts | Where-Object { [string]$_.portname -match $group.Pattern } | Select-Object -First 1)
+        if ($matchingPort.Count -eq 0) {
+            Write-Host "Open-Meteo Marine skipped for $($group.Name): no matching PortWatch coordinate was returned."
+            continue
+        }
+
+        $latitude = $matchingPort[0].lat
+        $longitude = $matchingPort[0].lon
+        if ($null -eq $latitude -or $null -eq $longitude) {
+            Write-Host "Open-Meteo Marine skipped for $($group.Name): PortWatch coordinate is missing."
+            continue
+        }
+
+        $marineUri = New-QueryUri -BaseUri "https://marine-api.open-meteo.com/v1/marine" -Parameters @{
+            latitude = $latitude
+            longitude = $longitude
+            hourly = "wave_height,wave_direction,wave_period"
+            forecast_days = "1"
+        }
+        $marineResponse = Invoke-ReadOnlyGet -Name ("Open-Meteo Marine — " + $group.Name + " (reference: " + [string]$matchingPort[0].portname + ")") -Uri $marineUri
+        if ($null -ne $marineResponse) {
+            Write-Host "Returned model/grid coordinates: latitude=$($marineResponse.latitude), longitude=$($marineResponse.longitude)"
+            if ($null -ne $marineResponse.hourly) {
+                $times = @($marineResponse.hourly.time)
+                $sampleCount = [Math]::Min(3, $times.Count)
+                $hourlySample = @(
+                    for ($i = 0; $i -lt $sampleCount; $i++) {
+                        [PSCustomObject]@{
+                            time = $times[$i]
+                            wave_height = @($marineResponse.hourly.wave_height)[$i]
+                            wave_direction = @($marineResponse.hourly.wave_direction)[$i]
+                            wave_period = @($marineResponse.hourly.wave_period)[$i]
+                        }
+                    }
+                )
+                $hourlySample | ConvertTo-Json -Depth 4
+            } else {
+                $marineResponse | ConvertTo-Json -Depth 4
+            }
+        }
+    }
+
     if ($targetPorts.Count -eq 0) {
         Write-Warning "No matching candidate port names found in returned Indian reference rows. This does not prove PortWatch lacks the ports: inspect the row count, query limit, aliases and provider naming convention first."
     }
@@ -258,7 +312,24 @@ foreach ($endpoint in $imdEndpoints) {
     }
 }
 
-# 4. AviationWeather: query all five candidate airports in one request per product.
+# 5. GDACS: one global seven-day event sample for schema/geometry inspection.
+# This is not yet a local-impact decision; geometry must be checked against pilot assets later.
+$gdacsFromDate = [DateTime]::UtcNow.Date.AddDays(-7).ToString("yyyy-MM-dd")
+$gdacsToDate = [DateTime]::UtcNow.Date.ToString("yyyy-MM-dd")
+$gdacsUri = "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=EQ%3BTC%3BFL&fromdate=$gdacsFromDate&todate=$gdacsToDate&alertlevel=red%3Borange%3Bgreen"
+$gdacsResponse = Invoke-ReadOnlyGet -Name "GDACS global hazard events — previous seven UTC days" -Uri $gdacsUri
+if ($null -ne $gdacsResponse) {
+    $gdacsRecords = @(Get-ArrayRecords -Value $gdacsResponse)
+    Write-Host "GDACS event features returned: $($gdacsRecords.Count)"
+    $shown = 0
+    foreach ($feature in $gdacsRecords) {
+        if ($shown -ge 5) { break }
+        $feature | Select-Object type,id,geometry,properties | ConvertTo-Json -Depth 8
+        $shown++
+    }
+}
+
+# 6. AviationWeather: query all five candidate airports in one request per product.
 $aviationEndpoints = @(
     @{ Name = "AviationWeather METAR — five candidate airports"; Uri = "https://aviationweather.gov/api/site/metar?ids=VOMM,VABB,VOVZ,VECC,VOCI&format=json" },
     @{ Name = "AviationWeather TAF — five candidate airports"; Uri = "https://aviationweather.gov/api/site/taf?ids=VOMM,VABB,VOVZ,VECC,VOCI&format=json" }
@@ -276,6 +347,6 @@ foreach ($endpoint in $aviationEndpoints) {
 
 Write-Host ""
 Write-Host "Finished UTC: $([DateTimeOffset]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ss.fffZ'))" -ForegroundColor Green
-Write-Host "A successful HTTP response is not an integration approval."
+Write-Host "A successful HTTP response is not an integration approval. Open-Meteo coordinates may snap to a model grid; inspect returned coordinates."
 Write-Host "Preserve observation/issue time separately from retrieval time; forecasts, warnings, activity counts and closures are different data."
 Write-Host "Do not rerun immediately after HTTP 429, and do not share secrets or cookies."
