@@ -25,6 +25,17 @@ The objective is **not** to find one API that covers everything. It is to assemb
 - network/location reference data;
 - limited news/context discovery where permitted.
 
+## 2. PortWatch service-metadata freshness check (24 December 2026)
+
+The public ArcGIS layer metadata was re-opened during the final B2 documentation pass:
+
+- [Daily_Ports_Data table metadata](https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Ports_Data/FeatureServer/0?f=pjson) reports `dataLastEditDate = 2026-12-22T14:11:47.141Z`.
+- [PortWatch port-reference layer metadata](https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/PortWatch_ports_database/FeatureServer/0?f=pjson) reports `dataLastEditDate = 2026-11-21T00:37:17.073Z`.
+- The daily table is an ArcGIS **Table**, has a DateOnly `date` field, a string `portid`, category fields such as `portcalls_container`, `portcalls_dry_bulk`, `portcalls_general_cargo`, and import/export category fields. Its current metadata advertises `maxRecordCount=1000` and pagination support.
+- The reference point layer exposes identifiers including `portid`, `portname`, country, ISO3, latitude, longitude and LOCODE.
+
+These are useful signs that the service metadata and daily data table were edited recently. They are **not** a row-level check of any Indian candidate port. The ArcGIS query endpoint was not retrievable through the hosted browser during this pass, so the local PowerShell query remains required. The metadata itself also does not define the units/semantics of every aggregate field; confirm those before interpreting or storing them.
+
 ## 2. What the evidence says about India-wide coverage
 
 | Candidate | Information it can provide | Documented geographic coverage | What it does not prove | B2.1 view |
