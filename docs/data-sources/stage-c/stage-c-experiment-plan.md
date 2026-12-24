@@ -2,7 +2,7 @@
 
 **Date prepared:** 2026-12-24  
 **Research branch:** `phase-2/source-feasibility`  
-**Status:** Approved to proceed; Open-Meteo Batch 1A bounded technical test completed and reviewed; remaining portfolio tests pending  
+**Status:** Approved to proceed; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS endpoint and two-page pagination screens passed; remaining portfolio tests and GDACS final validation checks pending  
 **Portfolio:** 14 validation items + 1 conditional comparator
 
 ## 1. Objective
