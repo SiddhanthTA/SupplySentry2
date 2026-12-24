@@ -318,7 +318,7 @@ foreach ($endpoint in $imdEndpoints) {
     }
 }
 
-# 5. IMD district-wise warning and nowcast products.
+# 4. IMD district-wise warning and nowcast products.
 # These are district/station weather-risk products, not transport closure records.
 $imdDistrictEndpoints = @(
     @{ Name = "IMD District-wise Warnings"; Uri = "https://api.imd.gov.in/api/v1/districtwarning" },
@@ -350,6 +350,81 @@ foreach ($endpoint in $imdDistrictEndpoints) {
         } else {
             $districtResponse | ConvertTo-Json -Depth 5
         }
+    }
+}
+
+# 5. India-specific supplementary hazard sources: CWC and INCOIS.
+# These requests inspect a public web portal and a public ERDDAP catalog.
+# They do not download gridded forecast files or infer local impacts.
+
+if (-not $script:StopAfterRateLimit) {
+    Write-Host ""
+    Write-Host "===== CWC Advisory Flood Forecast portal freshness =====" -ForegroundColor Cyan
+    Write-Host "Request UTC: $([DateTimeOffset]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ss.fffZ'))"
+    try {
+        $cwcResponse = Invoke-WebRequest -Uri "https://aff.india-water.gov.in/home.php" -Method Get -Headers @{ "User-Agent" = $script:UserAgent; "Accept" = "text/html" } -TimeoutSec $script:RequestTimeoutSec -UseBasicParsing -ErrorAction Stop
+        Write-Host "HTTP status: $([int]$cwcResponse.StatusCode)"
+        Write-Host "Content-Type: $($cwcResponse.Headers['Content-Type'])"
+        $lastRun = [regex]::Match([string]$cwcResponse.Content, "Last model run:([^<]+)", [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+        if ($lastRun.Success) {
+            Write-Host "Portal Last model run: $($lastRun.Groups[1].Value.Trim())"
+        } else {
+            Write-Host "No visible Last model run field found. The portal may render data with JavaScript."
+        }
+        Write-Host "CWC page body bytes: $([System.Text.Encoding]::UTF8.GetByteCount([string]$cwcResponse.Content))"
+    }
+    catch {
+        $cwcStatus = $null
+        try { if ($null -ne $_.Exception.Response) { $cwcStatus = [int]$_.Exception.Response.StatusCode } } catch {}
+        if ($null -ne $cwcStatus) { Write-Host "HTTP status: $cwcStatus" }
+        Write-Host "CWC portal error: $($_.Exception.GetType().FullName): $($_.Exception.Message)"
+        if ($cwcStatus -eq 429) { $script:StopAfterRateLimit = $true }
+    }
+}
+
+if (-not $script:StopAfterRateLimit) {
+    Write-Host ""
+    Write-Host "===== INCOIS ERDDAP gridded-dataset catalog =====" -ForegroundColor Cyan
+    Write-Host "Request UTC: $([DateTimeOffset]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ss.fffZ'))"
+    $incoisUri = "https://erddap.incois.gov.in/erddap/griddap/index.csv?page=1&itemsPerPage=1000"
+    try {
+        $incoisResponse = Invoke-WebRequest -Uri $incoisUri -Method Get -Headers @{ "User-Agent" = $script:UserAgent; "Accept" = "text/csv" } -TimeoutSec $script:RequestTimeoutSec -UseBasicParsing -ErrorAction Stop
+        Write-Host "HTTP status: $([int]$incoisResponse.StatusCode)"
+        Write-Host "Content-Type: $($incoisResponse.Headers['Content-Type'])"
+        Write-Host "Catalog body bytes: $([System.Text.Encoding]::UTF8.GetByteCount([string]$incoisResponse.Content))"
+
+        try {
+            $incoisRows = @(ConvertFrom-Csv -InputObject ([string]$incoisResponse.Content) -ErrorAction Stop)
+            Write-Host "Catalog rows parsed: $($incoisRows.Count)"
+            if ($incoisRows.Count -gt 0) {
+                Write-Host "Catalog columns: $(@($incoisRows[0].PSObject.Properties.Name) -join ', ')"
+                $incoisMatches = @(
+                    $incoisRows | Where-Object {
+                        ($_ | ConvertTo-Json -Depth 4 -Compress) -match "(?i)wave|wind|current|ocean|surge|swell|tide|tsunami|forecast|rain|sea"
+                    } | Select-Object -First 20
+                )
+                Write-Host "Potential ocean/weather dataset matches: $($incoisMatches.Count)"
+                if ($incoisMatches.Count -gt 0) {
+                    $incoisMatches | Format-List *
+                } else {
+                    $incoisRows | Select-Object -First 10 | Format-List *
+                }
+            }
+        }
+        catch {
+            Write-Host "CSV parser note: $($_.Exception.Message)"
+            $preview = [string]$incoisResponse.Content
+            if ($preview.Length -gt 2500) { $preview = $preview.Substring(0, 2500) + "..." }
+            Write-Host "Catalog response preview:"
+            Write-Host $preview
+        }
+    }
+    catch {
+        $incoisStatus = $null
+        try { if ($null -ne $_.Exception.Response) { $incoisStatus = [int]$_.Exception.Response.StatusCode } } catch {}
+        if ($null -ne $incoisStatus) { Write-Host "HTTP status: $incoisStatus" }
+        Write-Host "INCOIS ERDDAP catalog error: $($_.Exception.GetType().FullName): $($_.Exception.Message)"
+        if ($incoisStatus -eq 429) { $script:StopAfterRateLimit = $true }
     }
 }
 
