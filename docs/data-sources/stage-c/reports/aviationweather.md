@@ -4,7 +4,7 @@
 **Branch:** `phase-2/source-feasibility`  
 **Source:** AviationWeather.gov Data API  
 **Pilot station:** Chennai International Airport, ICAO `VOMM`  
-**Current status:** **DOCUMENTATION VERIFIED; LOCAL TEST PREPARED; ENDPOINT NOT YET TESTED**
+**Current status:** **BOUNDED VOMM ENDPOINT TEST PASSED; RIGHTS AND BROADER COVERAGE REVIEW PENDING**
 
 ## 1. Purpose and project role
 
@@ -46,33 +46,45 @@ The probe requests one METAR and one TAF sample for VOMM; uses the documented `/
 
 **Execution state:** The probe has been prepared and committed to the research branch. It has not been run on the user's machine. No endpoint status, record count, VOMM coverage or data-quality result is claimed yet.
 
-## 4. What the local output must establish
+## 4. Bounded local result — 2026-12-24
 
-After the user runs the probe, inspect:
+The user ran the probe on Windows with Python 3.12. Run ID: `20261224T123358Z`; station: `VOMM`.
 
-1. Whether each endpoint returns HTTP 200, 204, or an access/error response.
-2. Whether the response is valid JSON with the expected record structure.
-3. Whether returned records identify station `VOMM` and include usable coordinates.
-4. For METAR, whether observation/report timestamps parse and are recent relative to retrieval time; inspect available wind, visibility, temperature, cloud and raw-report fields.
-5. For TAF, identify the actual issue and validity fields returned; do not assume field names or infer forecast validity if absent.
-6. Missing/null fields, duplicate records, unexpected station identifiers and timestamp anomalies.
-7. Whether the response includes enough metadata to preserve source time separately from retrieval time.
+| Product | HTTP | Parsed records | Response size | Request time |
+|---|---:|---:|---:|---:|
+| METAR | 200 | 1 | 419 bytes | 0.668 s |
+| TAF | 200 | 1 | 1,872 bytes | 0.600 s |
+
+Both endpoints returned JSON and the probe parsed each record as an object. The METAR record identified `VOMM` / Chennai International, with coordinates `12.994, 80.18`. The report/observation time was `2026-12-24T12:30:00Z`; retrieval was at `12:33:58Z`. Available fields included temperature 27°C, dew point 23°C, wind 070° at 7 knots, visibility 6,000 m in the raw report, altimeter 1012 hPa, cloud cover FEW at 2,000 ft, and decoded flight category `MVFR`. The parsed numeric visibility field was 3.73, consistent with 6,000 m expressed in statute miles.
+
+The TAF was issued at `2026-12-24T11:00:00Z` and was valid from `2026-12-24T12:00:00Z` through `2026-12-25T18:00:00Z`. Four forecast segments were returned, including a temporary `TEMPO` period from `2026-12-25T00:00:00Z` to `03:00:00Z` with fog (`BR`) and raw visibility of 1,500 m. The structured visibility value for that segment was 0.93, consistent with the raw metric value converted to statute miles.
+
+The source provides distinct observation and forecast times, which is useful for temporal handling. The two products must remain separate. These are one-time samples, not a persistence, completeness, forecast-accuracy or operational-impact test. One record per endpoint does not establish duplicate behaviour or coverage across other Indian airports.
+
+**Observed implementation note:** The first run displayed a non-fatal Python `SyntaxWarning` because the Windows command path appeared in a normal docstring. The probe source has been corrected to use a raw docstring. Its summary start-time field has also been corrected to capture the actual beginning of the run, rather than a time recorded after the requests.
+
+## 5. What remains to establish
+
+1. Repeat at a later time to observe whether the latest METAR and TAF are refreshed as expected.
+2. Test at least one additional relevant Indian airport only if broader air-network coverage is needed for the source comparison.
+3. Inspect missing/null values and timestamp behaviour over multiple runs.
+4. Confirm terms for long-term storage, public display and redistribution before integration.
 
 A 204 is a valid no-data response, not an API failure. A 401/403 is an access stop, and 429 is a rate-limit stop. Do not bypass either.
 
-## 5. Rights and use limitations
+## 6. Rights and use limitations
 
 The reviewed API guide establishes a public machine-to-machine access path and technical restrictions. It does not, by itself, settle all terms for long-term persistence, derived analysis, dashboard display or redistribution of the returned content. Those conditions remain to be checked before integration or public demonstration. Preserve provider attribution and any applicable notices.
 
-## 6. Preliminary assessment
+## 7. Preliminary assessment
 
-**Documentation-level assessment: retain as a high-priority aviation-weather candidate.**
+**Preliminary assessment: retain as a high-priority aviation-weather candidate.**
 
-The documented worldwide METAR/TAF products match the project's aviation-weather context requirement. Whether it is technically useful at VOMM remains **untested** until the bounded local probe is run and reviewed. Whether the data may be stored and displayed in the intended project remains subject to terms review.
+The VOMM test achieved an initial technical sample pass: both documented endpoints responded successfully, returned the expected JSON object structure, and exposed usable station and time fields. This is sufficient to close the first bounded endpoint/structure screen for VOMM.
 
-No source-level PASS, integration approval or claim of operational disruption detection is made at this stage.
+It is **not** a forecast-accuracy test, long-term reliability assessment, airport-wide coverage assessment or proof of flight/cargo disruption. Rights for persistent storage and dashboard display remain unverified. AviationWeather.gov is not approved for production integration at this stage.
 
-## 7. Official references
+## 8. Official references
 
 - [AviationWeather.gov Data API](https://aviationweather.gov/data/api/)
 - [AviationWeather.gov data product information](https://aviationweather.gov/help/data/)
