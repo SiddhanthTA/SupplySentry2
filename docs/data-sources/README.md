@@ -52,7 +52,7 @@ Passing one stage does not imply passing the next.
 | [Stage B1 supplemental screens](stage-b1/README.md) | Quick assessments for previously uncovered road, rail, maritime, weather, benchmark and reference candidates |
 | [Stage B2 research workspace](stage-b2/README.md) | Geographical coverage, pilot-region comparison, detailed retained-source investigation and final shortlist workflow |
 | [B2.1 India geographical coverage](stage-b2/india-geographical-coverage.md) | Documentation-level map of India/global coverage and local gaps for key source families |
-| [B2.2 pilot-region comparison](stage-b2/pilot-region-comparison.md) | Evidence-based comparison of Chennai–Ennore–Kamarajar, Mumbai–JNPA and Kolkata–Haldia |
+| [B2.2 pilot-region comparison](stage-b2/pilot-region-comparison.md) | Evidence-based comparison of five Indian logistics regions; no pilot selected yet |
 | [B2.3 detailed source evaluation](stage-b2/detailed-source-evaluation.md) | Product, endpoint, access, cost, terms and complementarity review of core candidates |
 | [B2.4 shortlist and Stage C plan](stage-b2/source-shortlist-and-stage-c-test-plan.md) | Provisional source roles, local tests, pass/fail handling and evidence required before Stage D |
 | [India hazard source addendum](stage-b2/india-hazard-source-addendum.md) | Post-B1 screening of CWC flood forecasts, INCOIS wave/ocean forecasts and MOSDAC rainfall data |
@@ -64,7 +64,7 @@ The Stage A inventory contains 79 candidate entries, not 79 unique APIs. A conso
 
 ## Stage B2 status
 
-B2.1 documentation-based geographical coverage screening is complete. B2.2 compared Chennai–Ennore–Kamarajar, Mumbai–JNPA, Visakhapatnam, Kolkata–Haldia and Cochin–Kochi but selected no pilot. B2.3 documentation review and B2.4 provisional shortlist/test planning are documented. The pilot is not final and no source is approved: comparative local PortWatch, IMD, traffic and aviation-weather samples plus usage-rights checks remain open. See the [Stage B2 workspace](stage-b2/README.md).
+B2.1 documentation-based geographical coverage screening is complete. B2.2 compared Chennai–Ennore–Kamarajar, Mumbai–JNPA, Visakhapatnam, Kolkata–Haldia and Cochin–Kochi but selected no pilot. B2.3 documentation review and B2.4 provisional shortlist/test planning are documented. The pilot is not final and no source is approved: comparative local PortWatch, IMD, CWC, INCOIS, traffic, aviation-weather and news-discovery samples plus usage-rights checks remain open. See the [Stage B2 workspace](stage-b2/README.md).
 
 **Scope correction:** The 2026-12-23 MASTER PROJECT INSTRUCTIONS require maritime, road and air. Some older repository material still describes maritime-only scope, and the earlier data-source index included rail in its scope wording. Use the newer instructions as the controlling brief for this research; do not silently treat rail as mandatory or claim that older specifications have already been reconciled.
 
