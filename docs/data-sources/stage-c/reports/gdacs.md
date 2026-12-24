@@ -37,7 +37,7 @@ Run from the repository root in Windows PowerShell:
 py -3.12 .\experiments\source-probes\stage-c\probe_gdacs.py
 ~~~
 
-The probe makes one GET request for a 14-day UTC date window, selecting the documented `EQ`, `TC` and `FL` event types and red/orange/green alert levels. It uses a 30-second timeout, a descriptive User-Agent, no automatic retries and no pagination. It preserves the raw response, records the response status, duration, byte count and SHA-256, and inspects GeoJSON shape, property keys, event-type and alert-level counts, geometry types, duplicate candidate IDs and a coarse pilot-area coordinate screen.
+The probe makes one GET request over a UTC date range from 2026-12-10 through 2026-12-24 (a 14-day difference between boundary dates, covering 15 calendar dates inclusively), selecting the documented `EQ`, `TC` and `FL` event types and red/orange/green alert levels. It uses a 30-second timeout, a descriptive User-Agent, no automatic retries and no pagination. It preserves the raw response, records the response status, duration, byte count and SHA-256, and inspects GeoJSON shape, property keys, event-type and alert-level counts, geometry types, duplicate candidate IDs and a coarse pilot-area coordinate screen.
 
 The approximate pilot bounding box is used only to count features with at least one coordinate vertex inside it. It is not a hazard radius, polygon-intersection test or route-impact model.
 
@@ -89,7 +89,7 @@ The existing proximity analysis read the two saved pages and made zero network r
 - Zero records were within 25, 50, 100 or 250 km of either port.
 - Nearest returned event: an earthquake in Myanmar, 1,692.368 km from Kamarajar Port; nearest to Chennai Port was 1,702.727 km away.
 
-This means the returned two-page sample has no apparent local proximity to the Chennai–Ennore–Kamarajar pilot. It does not prove the entire 14-day query has no relevant events because both pages reached the 100-record cap. The two-page sample was also point-based, not a complete hazard footprint.
+This means the returned two-page sample has no apparent local proximity to the Chennai–Ennore–Kamarajar pilot. It does not prove the full date-bounded query has no relevant events because both pages reached the 100-record cap. The two-page sample was also point-based, not a complete hazard footprint.
 
 **F1 — Consolidated offline temporal and schema audit (prepared; user run pending)**
 
@@ -147,7 +147,7 @@ A no-data response is not automatically an API failure. A 401/403 is an access s
 
 The quick-start guide asks users to acknowledge GDACS as the source. The terms of use describe the data as model-based, provide it “as is”, warn that automatic alerts and impact estimates can contain errors, and require validation against authoritative scientific institutions and national authorities before decision use. The terms also disclaim guarantees of completeness and timeliness.
 
-The official documents reviewed here do not settle every condition for long-term persistence, dashboard display, derived analytics or redistribution. Those conditions remain a separate review item before integration or public demonstration.
+The quick-start guide says the API data are free and requests source acknowledgement, but the March 2025 terms document primarily sets out model uncertainty, verification and service disclaimers. The official documents reviewed here do not settle every condition for long-term persistence, dashboard display, derived analytics or redistribution. Those conditions remain a separate review item before integration or public demonstration.
 
 ## 6. Preliminary assessment
 
