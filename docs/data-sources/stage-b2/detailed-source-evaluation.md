@@ -1,7 +1,7 @@
 # Stage B2.3 — Detailed Source Investigation and Candidate Decisions
 
 **Research date:** 2026-12-24  
-**Working pilot:** Chennai–Ennore–Kamarajar, provisional  
+**Pilot comparison:** Chennai–Ennore–Kamarajar; Mumbai–JNPA / Navi Mumbai; Visakhapatnam; Kolkata–Haldia; Cochin–Kochi  
 **Status:** Documentation review completed for the core candidate families; local access, response quality and final licence review remain open.
 
 ## 1. B2.3 method
@@ -27,7 +27,7 @@ For each provider, keep separate what it actually reports, whether a machine-rea
 
 **Important risk:** The exact licence/retention/derivative-use status of each PortWatch ArcGIS layer is not unambiguously stated in the reviewed metadata. Before recurring collection, dashboard display or redistribution, seek written confirmation from IMF/PortWatch.
 
-**Pilot-specific unknown:** No successful row-level query has yet verified Chennai Port or Kamarajar/Ennore records. This is the first targeted local test.
+**Pilot-specific unknown:** No successful row-level query has yet verified the candidate-region port records. This is the first targeted local test.
 
 **B2 disposition:** **HIGH_PRIORITY_CONDITIONAL**. Keep as a daily maritime activity/proxy source, subject to local row and usage-rights checks. Do not describe its records as individual vessel or shipment delays.
 
@@ -46,7 +46,7 @@ Existing report: [IMF PortWatch API and datasets](../stage-b/imf-portwatch-api-a
 
 **Access/cost:** A current API registration/login portal exists. The public documentation does not clearly state whether the v1 endpoints require a key, token, session, IP allow-list or product entitlement. The older 2023 PHP API documentation mentions IP whitelisting; do not assume that same rule applies to the newer v1 URLs. No fee/quota or reuse permission was confirmed.
 
-**Pilot-specific unknown:** Need current responses for portwarning, seabulletin and coastalbulletin; identify Chennai/Kamarajar IDs and the actual layer labels. Also ask IMD for the proper access path and terms if unauthenticated requests are denied.
+**Pilot-specific unknown:** Need current responses for portwarning, seabulletin and coastalbulletin; identify candidate port IDs and the actual layer labels across all five regional candidates. Also ask IMD for the proper access path and terms if unauthenticated requests are denied.
 
 **Road-related IMD products:** The current API index also lists two NHAI products: **Highway Nowcast Warning** and **Highway Warning - 5 Days**. The index establishes that these product names exist, but the material reviewed does not expose their endpoint URLs, response fields, geography, update timing or access rules. Do not invent an endpoint or treat the index entry as a usable feed. Request the exact API reference and access procedure from IMD. If a machine-readable response is made available, it could complement traffic incidents/flow by providing official weather-related highway warnings; it would not replace a traffic-incident source.
 
