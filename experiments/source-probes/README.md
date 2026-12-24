@@ -4,13 +4,13 @@ Run these scripts from the repository root in Windows PowerShell. Stage C probes
 
 ## Current Stage C instruction
 
-Batch 1A Open-Meteo Marine's bounded technical sample has been run and reviewed. Batch 1B AviationWeather.gov's VOMM METAR/TAF endpoint and structure screen has passed. GDACS's endpoint and two-page pagination screens passed; the user has also completed the offline proximity analysis of the 200 saved features. No point was inside the pilot box or within 250 km of either port. The next local step is the consolidated offline temporal/schema audit:
+Batch 1A Open-Meteo Marine's bounded technical sample has been run and reviewed. Batch 1B AviationWeather.gov's VOMM METAR/TAF endpoint and structure screen has passed. GDACS's endpoint and two-page pagination screens passed; the user has also completed the offline proximity analysis of the 200 saved features. No point was inside the pilot box or within 250 km of either port. The consolidated offline temporal/schema audit has now also been run and reviewed:
 
 ```powershell
 py -3.12 .\experiments\source-probes\stage-c\validate_gdacs_saved_pages.py --run-dir .\data\source-experiments\stage-c\gdacs-pagination\run_20261224T125127Z
 ```
 
-This audit makes no network requests. It checks IDs, key properties, event/alert values, timestamp parsing and window overlap, geometry/coordinate validity, and pilot proximity. Naive timestamps are not assigned UTC. It writes `gdacs_final_validation_summary.json` and `gdacs_final_validation_events.csv` beside the saved raw pages. No event-detail geometry request or snapshot re-fetch is currently justified because the returned sample is geographically remote. GDACS storage/display/redistribution rights remain conditional. Review the [GDACS Stage C report](../../docs/data-sources/stage-c/reports/gdacs.md).
+The audit made no network requests and passed the bounded schema/time/geometry checks for all 200 saved records: 200 unique IDs, no required-field gaps, one optional missing country value, no unexpected event/alert values, no timestamp parse failures or calendar-window anomalies, and no invalid coordinates. All three timestamp fields are timezone-naive, so their UTC convention is unresolved. Neither page proves query completeness because both reached 100 records. No event-detail geometry request or snapshot re-fetch is justified for this geographically remote sample. Rights remain conditional. Review the [GDACS Stage C report](../../docs/data-sources/stage-c/reports/gdacs.md).
 
 The older `probe_pilot_region.ps1` is a Stage B exploratory draft that bundles multiple providers and regions. It is **not** the Stage C current instruction. The general discovery probe is also not the current batch instruction. Follow the [Stage C experiment plan](../../docs/data-sources/stage-c/stage-c-experiment-plan.md) and [progress matrix](../../docs/data-sources/stage-c/stage-c-progress-matrix.md).
 
