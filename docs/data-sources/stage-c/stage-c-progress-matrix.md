@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-24  
 **Branch:** `phase-2/source-feasibility`  
-**Stage status:** Approved to proceed; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS endpoint, pagination and saved-page spatial screen completed; consolidated temporal/schema audit and rights review pending; remaining source tests pending.
+**Stage status:** Approved to proceed; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS bounded two-page technical, spatial and temporal/schema audit completed; GDACS query completeness, timezone semantics and rights remain conditional; remaining source tests pending.
 
 ## Status interpretation
 
@@ -15,7 +15,7 @@ The maximum evidence state at Stage C entry is `DOCUMENTATION_VERIFIED` based on
 | 3 | IMD Marine Products | Official warning context | Maritime | Access/approval or IP allow-list may be required | DOCUMENTATION_VERIFIED | NOT RUN | Port/sea-area coverage, issue/validity times, bulletin format | Automated use and reuse need confirmation; do not bypass access | BLOCKED PENDING ACCESS PREFLIGHT |
 | 4 | TomTom Orbis Traffic v2 | Road flow/incidents | Road | User-owned API key; free tier only | DOCUMENTATION_VERIFIED | NOT RUN | Chennai approach roads, segment geometry, incident/flow timestamps | No billing, paid credits or upgrade; key stays local | NOT RUN — proceed only if free-tier key is available |
 | 5 | AviationWeather.gov | Aviation weather context | Air | Public machine-to-machine API documented; no key stated in official guide | ENDPOINT_TESTED; RESPONSE_PARSED; selected VOMM fields and timestamps inspected (one sample per product) | Two HTTP 200 responses; one METAR and one TAF object parsed; METAR report time 12:30Z and TAF issue/validity fields present; four TAF forecast segments | Single VOMM snapshot only; no repeat, cross-airport coverage or forecast-accuracy test | Limited requests, custom User-Agent; storage/display/redistribution terms need review | TECHNICAL SAMPLE PASS — VOMM endpoint/structure screen complete; terms and broader coverage remain open; no integration approval |
-| 6 | GDACS | Multi-hazard discovery | Cross-mode | Public GeoJSON search API documented; no key stated in quick-start guide | ENDPOINT_TESTED; RESPONSE_PARSED; two-page pagination verified; offline spatial screen completed | 200 features across two HTTP 200 pages; 200 unique IDs; all 200 had Point geometry; 182 EQ / 15 FL / 3 TC; 199 Green / 1 Orange; zero pilot-box matches; zero within 250 km; nearest point 1,692.368 km from Kamarajar | Consolidated temporal/schema audit script prepared; both pages reached 100-record cap, so full query completeness remains unknown | Quick-start attribution recorded; terms disclaimer reviewed; persistent storage, derived use, dashboard display and redistribution still conditional | SPATIAL SCREEN COMPLETE — run `validate_gdacs_saved_pages.py`; detail geometry and snapshot checks not warranted for this remote sample; no integration approval |
+| 6 | GDACS | Multi-hazard discovery | Cross-mode | Public GeoJSON search API documented; no key stated in quick-start guide | ENDPOINT_TESTED; RESPONSE_PARSED; PAGINATION_VERIFIED; DATA_QUALITY_CHECKED for 200 saved records | 200 records; 200 unique IDs; zero duplicate IDs; zero required-property gaps; one optional country value missing; 182 EQ / 3 TC / 15 FL; 199 GREEN / 1 ORANGE; 200 valid Point geometries; no timestamp parse/window/order anomalies; all timestamps timezone-naive | Zero pilot-box matches or events within 250 km; nearest 1,692.368 km from Kamarajar; both pages reached 100 cap, so full search completeness unknown | Quick-start attribution recorded; disclaimer reviewed; timezone convention and persistent storage, derived use, dashboard display and redistribution still need clarification | BOUNDED TWO-PAGE DATA-QUALITY SCREEN COMPLETE — retain for comparative evaluation only; F2/F3 not warranted for remote sample; no integration approval |
 | 7 | IPA vessel-position reports | Aggregate port snapshot | Maritime | Public dated PDF reports; no API confirmed | DOCUMENTATION_VERIFIED | NOT RUN | Report continuity; separate Chennai/Kamarajar rows; counts at berth/anchorage | Automated download/storage/reuse still to be checked | NOT RUN — Batch 2 |
 | 8 | OSM via Geofabrik | Road/facility reference | Road / multimodal infrastructure | Regional file download | DOCUMENTATION_VERIFIED | NOT RUN | Pilot-area roads, access tags, topology and geometry | ODbL attribution/share-alike implications | NOT RUN — Batch 1C |
 | 9 | UN/LOCODE | Multimodal location identifiers | Maritime / road / air | Release download | DOCUMENTATION_VERIFIED | NOT RUN | Chennai, Kamarajar/Ennore and selected transport-place IDs/coordinates | Confirm edition and current distribution terms | NOT RUN — Batch 1C |
@@ -31,7 +31,7 @@ The maximum evidence state at Stage C entry is `DOCUMENTATION_VERIFIED` based on
 | Batch | Sources | State |
 |---|---|---|
 | 1A | Open-Meteo Marine | v1.1.0 bounded technical test reviewed; later-day refresh and rights checks pending |
-| 1B | AviationWeather.gov, GDACS | AviationWeather.gov VOMM screen passed; GDACS endpoint/pagination and offline spatial screen completed; consolidated temporal/schema audit pending |
+| 1B | AviationWeather.gov, GDACS | AviationWeather.gov VOMM endpoint/structure screen passed; GDACS bounded endpoint, pagination, spatial and temporal/schema audit completed; timezone semantics, full query completeness and reuse rights remain conditional |
 | 1C | OSM/Geofabrik, UN/LOCODE, NGA WPI, OurAirports | Not started |
 | 2 | IMF PortWatch, IMD Marine Products, IPA reports | Not started; access/rights gates apply |
 | 3 | TomTom Orbis Traffic v2 | Not started; free-key gate |
@@ -81,3 +81,15 @@ The maximum evidence state at Stage C entry is `DOCUMENTATION_VERIFIED` based on
 - The first run emitted a non-fatal invalid-escape `SyntaxWarning` from the Windows command path in the module docstring. The probe has been corrected with a raw docstring; summary start-time metadata was also corrected. The successful test output remains valid.
 - VOMM's initial endpoint/structure screen is complete. Repeatability, other-airport coverage, forecast accuracy and persistent-storage/display/redistribution rights remain untested. No integration approval is granted.
 - A weather record is not evidence of a flight delay, cancellation, NOTAM or airport closure.
+
+
+### GDACS final bounded audit update — 2026-12-24
+
+- User ran `validate_gdacs_saved_pages.py` against the two saved pages; zero network requests.
+- All 200 event IDs were present and unique across the pages. No duplicate IDs within/across pages and no page overlap.
+- No required properties were missing. One optional `country` value was missing.
+- All event types and alert levels were within the requested vocabulary. All 200 geometries were valid Point records with coordinate data; no invalid coordinate groups were found.
+- All 600 timestamp strings across `fromdate`, `todate` and `datemodified` parsed. No start/end ordering, calendar-window overlap or post-window modification anomalies were found. All timestamp values are timezone-naive; timezone convention remains unresolved.
+- Zero records were within the pilot box or 250 km of either port. Both pages reached 100 records; full query completeness remains unknown.
+- Event-detail/polygon retrieval and a later snapshot request were not warranted for this geographically remote sample. Rights for persistence, derived use, display and redistribution remain conditional.
+- Bounded Stage C technical/data-quality screen is complete for the 200 returned records. Retain GDACS only for comparative evaluation; no integration approval.
