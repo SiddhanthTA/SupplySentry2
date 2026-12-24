@@ -4,7 +4,7 @@
 **Branch:** `phase-2/source-feasibility`  
 **Source:** Global Disaster Awareness and Coordination System (GDACS)  
 **Pilot geography:** Chennai–Ennore–Kamarajar, Tamil Nadu, India  
-**Current status:** **ENDPOINT, GEOJSON PARSING, TWO-PAGE PAGINATION AND OFFLINE PROXIMITY SCREEN COMPLETED; CONSOLIDATED TEMPORAL/SCHEMA AUDIT AND RIGHTS REVIEW PENDING**
+**Current status:** **BOUNDED ENDPOINT, PARSING, PAGINATION, SPATIAL AND TEMPORAL/SCHEMA SCREENS COMPLETED; QUERY COMPLETENESS UNKNOWN; RIGHTS CONDITIONAL**
 
 ## 1. Purpose and project role
 
@@ -91,29 +91,34 @@ The existing proximity analysis read the two saved pages and made zero network r
 
 This means the returned two-page sample has no apparent local proximity to the Chennai–Ennore–Kamarajar pilot. It does not prove the full date-bounded query has no relevant events because both pages reached the 100-record cap. The two-page sample was also point-based, not a complete hazard footprint.
 
-**F1 — Consolidated offline temporal and schema audit (prepared; user run pending)**
+**F1 — Consolidated offline temporal and schema audit (user-run 2026-12-24; completed)**
 
-Run the new audit script against the same saved pagination run. It reads both raw pages and the pagination summary, makes no network requests, and writes a JSON summary plus a per-event CSV. It checks event-ID presence/uniqueness within and across pages; required property presence; event and alert values; timestamp parsing and timezone awareness; event start/end ordering; calendar-date overlap with the requested window; geometry type and coordinate validity; pilot-box matches; and the same port-distance bands.
+The user ran `experiments/source-probes/stage-c/validate_gdacs_saved_pages.py` against the two saved pages. It made zero network requests and produced `gdacs_final_validation_summary.json` and `gdacs_final_validation_events.csv`.
 
-Naive timestamps are preserved as timezone-naive. The script does not silently assign UTC. The query-window comparison uses calendar dates and does not claim exact instant-level semantics.
+- 200 features audited; 200 event IDs present and unique across both pages; zero duplicate IDs within or across pages and zero cross-page overlap.
+- No missing required properties. One record lacked the optional descriptive `country` value.
+- Event types were all within the selected set: 182 EQ, 3 TC and 15 FL. Alert values were 199 GREEN and 1 ORANGE; no unexpected values.
+- All 200 geometries were Points with coordinate data; no invalid coordinate groups were found.
+- All 600 source date strings across `fromdate`, `todate` and `datemodified` parsed. No parse failures, start-after-end anomalies, calendar-window non-overlaps or modification dates after the query end date were detected.
+- All 200 timestamps in each of those three fields were timezone-naive. The probe deliberately did not assign UTC. The calendar-date window check passed, but exact instant ordering/freshness semantics remain unresolved until GDACS confirms the timezone convention.
+- The CSV contained 200 rows and no per-record audit flags.
+- The spatial results remained unchanged: zero pilot-box matches and zero events within 25/50/100/250 km of either port.
 
-~~~powershell
-py -3.12 .\experiments\source-probes\stage-c\validate_gdacs_saved_pages.py --run-dir .\data\source-experiments\stage-c\gdacs-pagination\run_20261224T125127Z
-~~~
+**Interpretation:** the saved sample passes the bounded identifier, required-schema, event/alert vocabulary, timestamp-parse, calendar-window, geometry and coordinate checks. Optional country metadata has one missing value. Timezone semantics are not established. The full query inventory is not complete or proven complete because both pages reached 100 records.
 
 **F2 — Event-detail and geometry-link check (not warranted for this returned sample)**
 
-The offline proximity result found no returned event within the 250 km project screening threshold and no coordinate inside the pilot box. Therefore, no event-detail or polygon request is being made for this sample. This is a deliberate scope decision, not a failed endpoint test. The 250 km threshold is only a prioritisation rule, not a provider-defined impact radius. If a later relevant sample produces nearby events, inspect at most three event-detail/geometry resources using the documented API methods.
+No event-detail or polygon request was made. No returned event fell inside the pilot box or within the 250 km project screening threshold; the closest returned point was 1,692.368 km from Kamarajar Port. This is a deliberate decision not to spend requests on a geographically remote sample, not a failure of the detail endpoint. The 250 km threshold is a project screening choice, not a GDACS impact radius. Revisit only if a later relevant query returns nearby events.
 
-**F3 — Snapshot/update semantics (deferred)**
+**F3 — Snapshot/update semantics (not run; deferred)**
 
-No later snapshot request is being made now. The current two-page sample is geographically remote from the pilot, and no specific unresolved update-semantics question requires another request. A one-time comparison can be revisited in Stage D if GDACS remains a candidate after source-portfolio comparison. No update SLA or long-term reliability claim is made.
+No later snapshot request was made. The current sample is geographically remote, and no further snapshot request is justified for this pilot screen. A controlled comparison may be revisited in Stage D if GDACS remains a candidate after source-portfolio comparison. No update SLA or long-term reliability claim is made.
 
-**F4 — Rights and operational-use review (conditional)**
+**F4 — Rights and operational-use review (conditional; not cleared)**
 
-The API quick-start requests acknowledgement as “Global Disaster Awareness and Coordination System, GDACS” and points users to the March 2025 disclaimer. That disclaimer warns about model uncertainty, the need for validation by authoritative sources, and the lack of a completeness/timeliness guarantee. Those statements are not a full licence determination for all intended uses. The reviewed material does not conclusively settle automated retrieval, raw-response retention, storage of extracted fields, derived analytics, dashboard display or redistribution. Keep GDACS conditional and seek provider clarification before production or public-facing use if these activities are intended.
+The API quick-start requests acknowledgement as “Global Disaster Awareness and Coordination System, GDACS” and points users to the March 2025 disclaimer. The disclaimer warns about model uncertainty, the need for validation against authoritative sources and the lack of a completeness/timeliness guarantee. The reviewed material does not conclusively settle every condition for automated retrieval, raw-response retention, extracted-field storage, derived analytics, dashboard display or redistribution. Keep rights conditional and seek provider clarification before production or public-facing use if these activities are intended.
 
-**Completion rule:** the spatial screen is complete; run and review F1 before closing the technical data-quality audit. F2 is not applicable to this returned sample unless a nearby candidate exists. F3 is deferred, not passed. Rights remain a separate condition. GDACS alerts are hazard-awareness evidence, not confirmation of asset damage, port closure, route interruption or company exposure.
+**Completion rule and disposition:** the bounded technical and data-quality audit of the 200 saved records is complete. Event-detail geometry and a later snapshot are not applicable to this geographically remote sample at this stage. The two-page query remains incomplete/unknown, timestamp timezone semantics need clarification, and rights remain conditional. GDACS is retained as a cross-mode hazard-discovery candidate for comparative evaluation, but demonstrated local value for this Chennai pilot sample is low. No integration approval is granted.
 
 ### Offline pilot-proximity follow-up
 
@@ -151,11 +156,15 @@ The quick-start guide says the API data are free and requests source acknowledge
 
 ## 6. Preliminary assessment
 
-**Preliminary assessment: retain as a cross-mode hazard-discovery candidate for comparative evaluation, but the tested Chennai pilot sample showed no nearby events. Endpoint, GeoJSON parsing, bounded pagination and spatial proximity screens are complete. The consolidated temporal/schema audit remains to be run; detail-geometry retrieval is not warranted for this geographically remote sample; rights remain conditional.**
+**Assessment: bounded Stage C technical/data-quality screen complete for the 200 saved records; retain GDACS only as a candidate for comparative evaluation, not as an approved integration.**
 
-The user-run sample confirms a reachable GeoJSON search interface. Across the two saved pages, 200 unique event IDs were returned, all with Point geometries and no coordinate vertices inside the pilot box. The nearest point was over 1,690 km from either port. The 100-record cap was reached on both pages, so the full result set remains unknown. The consolidated offline audit is prepared but its temporal/schema findings have not yet been produced.
+The saved sample has 200 unique event IDs, no missing required properties, no unexpected event or alert values, no timestamp parse failures or calendar-window anomalies, and 200 valid Point geometries. One optional `country` value is absent. All event timestamps are timezone-naive, so their exact timezone/instant semantics remain unknown.
 
-No full-inventory or local-impact claim is made, and production integration is not approved. The user's proximity outputs and generated CSV/summary should remain local experiment artifacts and should not be committed. Run F1 with the new offline audit script; no extra F2 or F3 requests are currently justified. Rights review remains open.
+For the Chennai–Ennore–Kamarajar pilot, none of the 200 points fell inside the coarse pilot box or within 250 km of either port. The nearest was 1,692.368 km from Kamarajar. This shows low demonstrated local relevance in this returned sample; it does not establish that the full result set, other time windows or other supply-chain geographies lack relevant hazards.
+
+Both pages reached the 100-record cap, so the complete 14-Dec calendar-date search result set remains unknown. The two-page pagination mechanism works, but exhaustive completeness was not tested. No event-detail/polygon or later-snapshot request was warranted for this remote sample. Rights for automated retrieval and downstream storage/display/redistribution remain conditional. Do not claim full coverage, verified local impact or production readiness.
+
+The user's raw responses, generated CSV and JSON are local experiment artifacts and should not be committed.
 
 ## 7. Official references
 
