@@ -157,7 +157,7 @@ The ICAO API Data Service sample catalogue includes entries labelled Realtime NO
 
 This finding applies specifically to the ICAO NOTAM database and must not be generalised to every ICAO API. It does, however, mean that the existence of a "Realtime NOTAMs" sample entry is not proof of a functioning current feed. Do not select ICAO as a live NOTAM source unless a fresh authenticated query demonstrates current data and the update stream has resumed. The licensing restrictions described above remain a separate blocker.
 
-**Official evidence:** [ICAO AAITF/21-WP/07, 19–22 May 2026](https://www.icao.int/sites/default/files/APAC/Meetings/2026/2026%20AAITF21/03-Working-Papers/WP07%20NOTAM%20Proliferation%20Analysis.pdf) (section 2.2, page 2).
+**Official evidence:** [ICAO AAITF/21-WP/07, 19–22 May 2026](https://www.icao.int/sites/default/files/APAC/Meetings/2026/2026%20AAITF21/03-Working%20Papers/WP07%20NOTAM%20Proliferation%20Analysis.pdf) (section 2.2, page 2).
 
 ## 13. Provisional assessment
 
