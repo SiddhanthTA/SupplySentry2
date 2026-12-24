@@ -112,13 +112,15 @@ The historical 2,112-measurement run remains separate historical evidence; it is
 
 ### Batch 1B — AviationWeather.gov and GDACS
 
-**AviationWeather.gov probe prepared; local execution pending.** Start with VOMM only. The probe makes one request to each of the documented `/api/site/metar` and `/api/site/taf` routes using `ids=VOMM&format=json`, a custom User-Agent and a 30-second timeout. It stores raw responses and a compact field/time summary. It makes no retries and stops on 401/403/429. Review the [AviationWeather.gov Stage C report](reports/aviationweather.md) and run:
+**AviationWeather.gov VOMM endpoint/structure screen passed on 2026-12-24.** Both METAR and TAF returned HTTP 200 and one JSON object each. The result is documented in the [AviationWeather.gov Stage C report](reports/aviationweather.md). Rights, repeatability and broader airport coverage remain open.
+
+**GDACS is ready for its bounded local test.** Official documentation describes a free GeoJSON search API and a 100-record response limit. The probe uses one 14-day search request for earthquake (`EQ`), tropical cyclone (`TC`) and flood (`FL`) records at red/orange/green alert levels. It makes no retries or pagination requests, uses a 30-second timeout, preserves the raw response locally and counts feature coordinate vertices inside a coarse pilot-area box. A response at 100 records may be incomplete. Review the [GDACS Stage C report](reports/gdacs.md) and run:
 
 ~~~powershell
-py -3.12 .\experiments\source-probes\stage-c\probe_aviationweather.py
+py -3.12 .\experiments\source-probes\stage-c\probe_gdacs.py
 ~~~
 
-After the VOMM result is reviewed, proceed to GDACS with a small recent event sample. Do not combine METAR observations and TAF forecasts or infer flight status from either.
+Do not treat GDACS alerts or impact estimates as confirmed transport disruption. Do not infer flight status from METAR or TAF.
 
 ### Batch 1C — Reference data
 
