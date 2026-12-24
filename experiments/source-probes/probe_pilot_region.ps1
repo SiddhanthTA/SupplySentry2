@@ -1,4 +1,4 @@
-# SupplySentry2 Stage B2 — focused Chennai pilot-region probes
+# SupplySentry2 Stage B2 — focused multi-region pilot-candidate probes
 # Windows PowerShell 5.1+ and PowerShell 7+
 # Read-only GET requests only. No credentials are requested or stored.
 # This script is intentionally small and does not download or save response bodies.
@@ -135,8 +135,8 @@ function Show-CompactRecords {
 
 $script:StopAfterRateLimit = $false
 $runStart = [DateTimeOffset]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
-Write-Host "SupplySentry2 focused pilot-region probe" -ForegroundColor Green
-Write-Host "Pilot: Chennai Port + Kamarajar/Ennore + Chennai Airport (VOMM)"
+Write-Host "SupplySentry2 focused multi-region pilot-candidate probe" -ForegroundColor Green
+Write-Host "Candidates: Chennai/Kamarajar (VOMM), Mumbai/JNPA (VABB), Kolkata/Haldia (VECC)"
 Write-Host "Start UTC: $runStart"
 Write-Host "Read-only requests only. No API keys, passwords or cookies are used."
 Write-Host "Do not run this alongside probe_public_sources.ps1 in the same test session."
@@ -166,12 +166,12 @@ if (-not $script:StopAfterRateLimit) {
     $targetPorts = @(
         foreach ($feature in $allIndiaPorts) {
             $a = Get-FeatureAttributes -Feature $feature
-            if ($null -ne $a -and ([string]$a.portname -match "(?i)Chennai|Kamarajar|Ennore")) { $a }
+            if ($null -ne $a -and ([string]$a.portname -match "(?i)Chennai|Kamarajar|Ennore|Mumbai|Jawaharlal Nehru|JNPA|Nhava Sheva|Kolkata|Haldia")) { $a }
         }
     )
 
     Write-Host "India reference rows returned: $($allIndiaPorts.Count)"
-    Write-Host "Matching Chennai/Kamarajar/Ennore reference rows: $($targetPorts.Count)"
+    Write-Host "Matching candidate-region port reference rows: $($targetPorts.Count)"
     $targetPorts | Select-Object portid,portname,country,ISO3,lat,lon,LOCODE | ConvertTo-Json -Depth 5
 
     if ($null -ne $portRefsResponse -and $null -ne $portRefsResponse.exceededTransferLimit) {
@@ -219,7 +219,7 @@ if (-not $script:StopAfterRateLimit) {
     }
 
     if ($targetPorts.Count -eq 0) {
-        Write-Warning "No matching name found in returned Indian reference rows. This does not prove PortWatch lacks the ports: inspect the row count, query limit, aliases and provider naming convention first."
+        Write-Warning "No matching candidate port names found in returned Indian reference rows. This does not prove PortWatch lacks the ports: inspect the row count, query limit, aliases and provider naming convention first."
     }
 }
 
@@ -230,21 +230,38 @@ $imdEndpoints = @(
     @{ Name = "IMD Coastal Bulletin v1"; Uri = "https://api.imd.gov.in/api/v1/coastalbulletin" }
 )
 
+$candidateTextPattern = "(?i)Chennai|Tamil.?Nadu|Tamilnadu|Kamarajar|Ennore|Mumbai|Maharashtra|Konkan|Jawaharlal Nehru|JNPA|Nhava Sheva|Kolkata|Haldia|West Bengal|Bay of Bengal"
+
 foreach ($endpoint in $imdEndpoints) {
     if ($script:StopAfterRateLimit) { break }
     $imdResponse = Invoke-ReadOnlyGet -Name $endpoint.Name -Uri $endpoint.Uri
     if ($null -ne $imdResponse) {
         Write-Host "Top-level keys: $(@($imdResponse.PSObject.Properties.Name) -join ', ')"
         $imdRecords = @(Get-ArrayRecords -Value $imdResponse)
-        if ($imdRecords.Count -gt 0) { Show-CompactRecords -Name $endpoint.Name -Records $imdRecords -MaxRecords 2 }
-        else { $imdResponse | ConvertTo-Json -Depth 5 }
+        $localMatches = @(
+            foreach ($record in $imdRecords) {
+                $attributes = Get-FeatureAttributes -Feature $record
+                if ($null -ne $attributes) {
+                    $textValue = $attributes | ConvertTo-Json -Depth 7 -Compress
+                    if ($textValue -match $candidateTextPattern) { $attributes }
+                }
+            }
+        )
+        if ($localMatches.Count -gt 0) {
+            Show-CompactRecords -Name ($endpoint.Name + " candidate-region matches") -Records $localMatches -MaxRecords 10
+        } elseif ($imdRecords.Count -gt 0) {
+            Write-Host "No candidate-name match in the returned bulletin list. Showing up to two records for schema inspection; this does not prove lack of geographic coverage."
+            Show-CompactRecords -Name ($endpoint.Name + " schema samples") -Records $imdRecords -MaxRecords 2
+        } else {
+            $imdResponse | ConvertTo-Json -Depth 5
+        }
     }
 }
 
-# 4. AviationWeather: Chennai International Airport, ICAO station VOMM.
+# 4. AviationWeather: query all three candidate airports in one request per product.
 $aviationEndpoints = @(
-    @{ Name = "AviationWeather METAR — VOMM"; Uri = "https://aviationweather.gov/api/site/metar?ids=VOMM&format=json" },
-    @{ Name = "AviationWeather TAF — VOMM"; Uri = "https://aviationweather.gov/api/site/taf?ids=VOMM&format=json" }
+    @{ Name = "AviationWeather METAR — VOMM/VABB/VECC"; Uri = "https://aviationweather.gov/api/site/metar?ids=VOMM,VABB,VECC&format=json" },
+    @{ Name = "AviationWeather TAF — VOMM/VABB/VECC"; Uri = "https://aviationweather.gov/api/site/taf?ids=VOMM,VABB,VECC&format=json" }
 )
 
 foreach ($endpoint in $aviationEndpoints) {
@@ -252,7 +269,7 @@ foreach ($endpoint in $aviationEndpoints) {
     $aviationResponse = Invoke-ReadOnlyGet -Name $endpoint.Name -Uri $endpoint.Uri
     if ($null -ne $aviationResponse) {
         $records = @(Get-ArrayRecords -Value $aviationResponse)
-        if ($records.Count -gt 0) { Show-CompactRecords -Name $endpoint.Name -Records $records -MaxRecords 2 }
+        if ($records.Count -gt 0) { Show-CompactRecords -Name $endpoint.Name -Records $records -MaxRecords 10 }
         else { $aviationResponse | ConvertTo-Json -Depth 5 }
     }
 }
