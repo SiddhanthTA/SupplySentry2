@@ -40,3 +40,5 @@ Thumbs.db
 *.log
 *.sqlite3
 *.db
+# Local Stage C source experiment outputs (raw provider payloads and summaries)
+data/source-experiments/stage-c/
