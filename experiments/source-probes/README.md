@@ -1,16 +1,18 @@
 # Read-only source probes
 
-Run these scripts from the repository root in Windows PowerShell. They perform small, one-time GET requests and print compact response summaries. They do not save complete source responses or repeat calls to test limits.
+Run these scripts from the repository root in Windows PowerShell. Stage C probes perform bounded GET requests and print compact summaries; some preserve raw provider responses locally for reproducibility. They do not repeat calls to stress or test provider limits.
 
 ## Current Stage C instruction
 
-The active first test is the isolated Open-Meteo Marine probe at `stage-c/probe_open_meteo_marine.py`. Run it from the repository root with:
+Batch 1A Open-Meteo Marine's bounded technical sample has been run and reviewed. Batch 1B AviationWeather.gov's VOMM METAR/TAF endpoint and structure screen has also passed. The next local test is the GDACS probe at `stage-c/probe_gdacs.py`:
 
 ```powershell
-py -3.12 .\experiments\source-probes\stage-c\probe_open_meteo_marine.py
+py -3.12 .\experiments\source-probes\stage-c\probe_gdacs.py
 ```
 
-The older `probe_pilot_region.ps1` is a Stage B exploratory draft that bundles multiple providers and regions. It is **not** the Stage C first test and must not be run as part of Batch 1A. The general discovery probe is also not the current batch instruction. Follow the [Stage C experiment plan](../../docs/data-sources/stage-c/stage-c-experiment-plan.md) and [progress matrix](../../docs/data-sources/stage-c/stage-c-progress-matrix.md).
+The GDACS probe makes one 14-day GeoJSON request for EQ/TC/FL events at red/orange/green alert levels, with no retries or pagination. Review the [GDACS Stage C report](../../docs/data-sources/stage-c/reports/gdacs.md). Its response may be capped at 100 records; a full-cap response must be treated as potentially incomplete.
+
+The older `probe_pilot_region.ps1` is a Stage B exploratory draft that bundles multiple providers and regions. It is **not** the Stage C current instruction. The general discovery probe is also not the current batch instruction. Follow the [Stage C experiment plan](../../docs/data-sources/stage-c/stage-c-experiment-plan.md) and [progress matrix](../../docs/data-sources/stage-c/stage-c-progress-matrix.md).
 
 ## Run
 
@@ -22,7 +24,7 @@ git branch --show-current
 git fetch origin
 git switch phase-2/source-feasibility
 git pull --ff-only origin phase-2/source-feasibility
-py -3.12 .\experiments\source-probes\stage-c\probe_open_meteo_marine.py
+py -3.12 .\experiments\source-probes\stage-c\probe_gdacs.py
 ```
 
 For PowerShell 7, `pwsh -NoProfile -File ...` is also fine.
