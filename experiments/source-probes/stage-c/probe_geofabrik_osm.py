@@ -480,10 +480,10 @@ def process_pbf(pbf_path: Path, run_dir: Path) -> dict:
                         coordinates.append(None)
                         invalid_refs += 1
 
+            way_touches_bbox = False
             if highway:
                 highway_counts_region[highway] += 1
                 clipped_segments = []
-                way_touches_bbox = False
                 for coord in coordinates:
                     if coord is not None and inside_bbox(coord[0], coord[1]):
                         way_touches_bbox = True
@@ -593,7 +593,14 @@ def process_pbf(pbf_path: Path, run_dir: Path) -> dict:
             if matched_name:
                 target_name_matches.append({
                     "object_type": "way", "osm_id": obj.id,
-                    "name": name, "inside_pilot_bbox": bool(highway and way_touches_bbox) if highway else None,
+                    "name": name,
+                    "inside_pilot_bbox": (
+                        way_touches_bbox
+                        or any(
+                            coord is not None and inside_bbox(coord[0], coord[1])
+                            for coord in coordinates
+                        )
+                    ),
                 })
 
     finally:
@@ -938,7 +945,7 @@ def main() -> int:
         summary["finished_at_utc"] = utc_iso(utc_now())
         summary_path = run_dir / "summary.json"
         summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
-        print(f"GDACS/Geofabrik probe stopped: {type(exc).__name__}: {exc}", file=sys.stderr)
+        print(f"Geofabrik/OSM probe stopped: {type(exc).__name__}: {exc}", file=sys.stderr)
         print(f"Partial summary: {summary_path}")
         return 1
 
