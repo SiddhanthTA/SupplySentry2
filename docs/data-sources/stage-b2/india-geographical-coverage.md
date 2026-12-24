@@ -60,7 +60,7 @@ The objective is **not** to find one API that covers everything. It is to assemb
 
 **Maritime facilities**
 - Chennai Port and Kamarajar Port are two distinct port facilities in the same wider northern Chennai logistics cluster.
-- Chennai Port Authority reports 54.96 million tonnes of total cargo in FY 2024-25 and 1,818,114 TEUs of container traffic. [Chennai Port Authority annual-report page](https://www.chennaiport.gov.in/annual-report); [Chennai Port FY 2024-25 summary](https://www.chennaiport.gov.in/api/static/default/tendor/Tender%20Document-Revenue%20Audit%202023-2025/).
+- Chennai Port Authority reports 54.96 million tonnes of total cargo in FY 2024-25 and 1,818,114 TEUs of container traffic. [Chennai Port Authority annual-report page](https://www.chennaiport.gov.in/annual-report); [Chennai Port FY 2024-25 summary](https://www.chennaiport.gov.in/api/static/default/tendor/Tender%20Document-Revenue%20Audit%202023-2025.pdf).
 - Kamarajar's official road page describes approximately 21 km of internal roads and links to NH4, NH5, NH45, the Port Access Road, TPP Road, Inner Ring Road, Chennai Bypass and Outer Ring Road. Some additional northern access infrastructure is still described as a project expected by 2027, so it must not be represented as already operational. [Kamarajar Port road connectivity](https://www.kamarajarport.in/port-operations/roads).
 - Chennai Port Authority's published report describes the 30.1 km Chennai-Ennore Port Road Connectivity Project as completed and in use; the Chennai-Port-to-Maduravoyal elevated road was described separately as in progress in that report. [Chennai Port Authority report](https://chennaiport.gov.in/api/static/default/inner_content/mp2022.pdf).
 
