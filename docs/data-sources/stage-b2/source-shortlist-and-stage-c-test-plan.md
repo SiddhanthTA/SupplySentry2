@@ -117,7 +117,23 @@ The focused probe requests one forecast sample for each candidate where a matchi
 
 A forecast is not an observed sea condition, port closure or confirmed shipment disruption. If the model-grid point is materially distant from the port, record that limitation.
 
-### Test 8 — OSM reference extraction
+### Test 8 — Google News RSS local discovery comparison
+
+The five-region probe runs one 30-day, location-focused Google News RSS search per candidate region. It prints only the headline, publisher, published time and link.
+
+Compare:
+- number of returned items for each region;
+- whether titles are genuinely about the named port/city/airport/road area;
+- coverage across port/maritime, road/highway, airport/aviation and natural-hazard topics;
+- publisher diversity and repeated/syndicated headlines;
+- publication time versus retrieval time;
+- obvious false positives caused by place-name collisions or broad national stories.
+
+This is a discovery-quality comparison, not proof that a disruption occurred. Open the linked primary source where possible and require independent evidence before treating a news report as a verified event. Do not persist full article text or redistribute publisher content until rights and terms are reviewed. A headline, link and source timestamp may still have separate terms; record the rights decision rather than assuming RSS implies unrestricted reuse.
+
+GDELT remains a secondary comparator only. Do not add it automatically because the earlier experiment showed noise and duplicate candidates.
+
+### Test 9 — OSM reference extraction
 
 Download only the regional extract for the selected pilot (not the entire India PBF) if a local GIS sample is needed. Inspect:
 - port boundaries or mapped port features;
@@ -131,7 +147,7 @@ OSM mapping is not evidence of a live closure.
 
 The existing [generic public-source probe](../../../experiments/source-probes/probe_public_sources.ps1) already includes broad requests for GDACS, Open-Meteo Marine, generic PortWatch rows, IMD marine endpoints and AviationWeather METAR for VOMM. It does not compare the candidate ports or airport stations.
 
-The [five-region pilot probe](../../../experiments/source-probes/probe_pilot_region.ps1) locates candidate port IDs for all five regional clusters, retrieves up to five latest daily rows per matched port, queries current IMD marine endpoints and requests AviationWeather METAR/TAF for VOMM, VABB, VOVZ, VECC and VOCI. It also requests one Open-Meteo Marine forecast sample per region using a returned PortWatch port coordinate and one recent **global** GDACS sample to inspect event properties/geometry. The GDACS sample does not perform a local spatial-intersection test. The probe is read-only and does not require credentials. Run it instead of the generic probe for this comparative round.
+The [five-region pilot probe](../../../experiments/source-probes/probe_pilot_region.ps1) locates candidate port IDs for all five regional clusters, retrieves up to five latest daily rows per matched port, queries current IMD marine endpoints and requests AviationWeather METAR/TAF for VOMM, VABB, VOVZ, VECC and VOCI. It also requests one Open-Meteo Marine forecast sample per region using a returned PortWatch port coordinate one recent **global** GDACS sample to inspect event properties/geometry, and one 30-day location-focused Google News RSS query per region that returns only headline metadata. The GDACS sample does not perform a local spatial-intersection test. RSS search results do not verify incidents. The probe is read-only and does not require credentials. Run it instead of the generic probe for this comparative round.
 
 ## 5. What to share after running the probe
 
