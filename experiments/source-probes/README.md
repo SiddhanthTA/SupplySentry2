@@ -7,7 +7,10 @@ Run these scripts from the repository root in Windows PowerShell. They perform s
 ```powershell
 Set-Location <path-to-your-SupplySentry2-clone>
 git switch phase-2/source-feasibility
-powershell -NoProfile -ExecutionPolicy Bypass -File .\experiments\source-probes\probe_public_sources.ps1
+git fetch origin
+git switch phase-2/source-feasibility
+git pull origin phase-2/source-feasibility
+powershell -NoProfile -ExecutionPolicy Bypass -File .\experiments\source-probes\probe_pilot_region.ps1
 ```
 
 For PowerShell 7, `pwsh -NoProfile -File ...` is also fine.
@@ -22,14 +25,14 @@ After switching to the research branch, use this focused script to compare five 
 
 - queries the PortWatch India port reference rows and filters for candidate ports in all five regions;
 - reads the PortWatch daily table metadata and requests up to five latest rows for each matched port ID;
-- queries IMD Port Warning, Sea Area Bulletin and Coastal Bulletin v1 endpoints without credentials or access-control workarounds;
+- queries IMD Port Warning, Sea Area Bulletin and Coastal Bulletin v1 endpoints, plus district-wise warning and district-nowcast APIs, without credentials or access-control workarounds;
 - queries Open-Meteo Marine once per candidate region using a matching PortWatch port coordinate;
 - queries one recent global GDACS event sample and prints event properties/geometry for later review;
 - runs one 30-day location-focused Google News RSS search per region and prints only title, publisher, published time and link;
 - queries AviationWeather METAR and TAF for Chennai (VOMM), Mumbai (VABB), Visakhapatnam (VOVZ), Kolkata (VECC) and Cochin (VOCI);
 - reports status/content type and compact data samples; it does not save the full responses.
 
-Run the focused script **instead of** the general script for this five-region comparison. Do not run both in the same test session, because that would repeat some provider requests.
+Run the focused script **instead of** the general script for this five-region comparison. Do not run both in the same test session, because that would repeat some provider requests. The focused script does not require API keys and does not save full responses.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\experiments\source-probes\probe_pilot_region.ps1
