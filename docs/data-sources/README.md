@@ -55,7 +55,7 @@ Passing one stage does not imply passing the next.
 | [B2.2 pilot-region comparison](stage-b2/pilot-region-comparison.md) | Evidence-based comparison of Chennai–Ennore–Kamarajar, Mumbai–JNPA and Kolkata–Haldia |
 | [B2.3 detailed source evaluation](stage-b2/detailed-source-evaluation.md) | Product, endpoint, access, cost, terms and complementarity review of core candidates |
 | [B2.4 shortlist and Stage C plan](stage-b2/source-shortlist-and-stage-c-test-plan.md) | Provisional source roles, local tests, pass/fail handling and evidence required before Stage D |
-| [Focused pilot-candidate probe](../../experiments/source-probes/probe_pilot_region.ps1) | Read-only PowerShell checks for five-region PortWatch records, IMD marine responses, Open-Meteo Marine, GDACS, Google News RSS and VOMM/VABB/VOVZ/VECC/VOCI METAR/TAF |
+| [Focused pilot-candidate probe](../../experiments/source-probes/probe_pilot_region.ps1) | Read-only PowerShell checks for five-region PortWatch records, IMD marine and district warning/nowcast responses, Open-Meteo Marine, GDACS, Google News RSS and VOMM/VABB/VOVZ/VECC/VOCI METAR/TAF |
 
 ## Stage B1 screening result
 
