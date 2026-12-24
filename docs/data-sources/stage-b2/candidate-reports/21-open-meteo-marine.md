@@ -1,55 +1,104 @@
-# Stage B2 candidate 21 — Open-Meteo Marine API
+# Stage B2 candidate 21 — Open-Meteo Marine API (reassessed)
 
 **B1 inventory row:** 35  
 **B1 disposition:** KEEP (CONDITIONAL LICENCE)  
 **Research date:** 2026-12-24  
-**Assessment state:** DOCUMENTATION_VERIFIED; free-service eligibility and pilot forecast quality require separate checks.
+**Assessment state:** DOCUMENTATION_VERIFIED + PRIOR PROJECT EXPERIMENTS COMPLETED; current pilot and use-case limits remain  
+**Revised B2 disposition:** **ADVANCE — CORE STAGE C**
 
 ## 1. What this is
 
-Open-Meteo Marine provides hourly model-based marine forecasts, including wave and ocean conditions. It is a forecast product, not a network of direct ocean-observation buoys and not a port-closure service.
+Open-Meteo Marine provides model-based marine forecasts, including wave height/direction/period, swell, sea-surface temperature, sea-level height and ocean-current velocity/direction. It is a marine forecast source, not a direct ocean-observation buoy network, not an AIS feed and not a port-closure service.
 
-## 2. Evidence reviewed
+This is relevant to SupplySentry2 because it supplies numeric marine conditions that can be checked against a route, location and time window. It complements official warning sources: a forecast of rough seas or strong currents is not itself an official warning or proof of a port closure.
 
-- The official [Marine API specification](https://github.com/open-meteo/open-meteo/blob/main/openapi/marine.yml) describes hourly marine forecast variables such as wave height, direction and period, swell, ocean currents and sea-surface temperature.
-- Open-Meteo's [terms](https://open-meteo.com/en/terms) say the free API is for non-commercial use and sets service limits of 10,000 calls/day, 5,000/hour and 600/minute. The provider may block misuse. Limits and terms can change.
-- The provider's [data licence page](https://open-meteo.com/en/license) states API data are offered under CC BY 4.0, with attribution and an indication of changes required. API service entitlement and data licence are separate issues.
+## 2. Evidence from the user's earlier experiments
 
-## 3. Project fit and coverage
+The user previously completed a sequence of Open-Meteo experiments, including:
 
-**Primary role:** marine forecast context for sea conditions.  
-**Mode:** maritime.  
-**Geography:** global model forecast grid; the returned grid point may differ from the exact requested coordinate.  
-**Time behaviour:** hourly forecasts, with forecast horizon/model choice depending on the current API product.
+- API investigation and available-variable checks;
+- geographic coverage and forecast-horizon checks;
+- missing-data investigation;
+- route-coverage checks;
+- temporal-consistency checks.
 
-It could complement IMD marine warnings by providing numeric forecast fields. However, it does not confirm that a port is closed or that a vessel cannot sail. Model forecasts must retain model run time, valid time, grid coordinates and units.
+Across the recorded collection run, **2,112 marine measurements were fetched**. The project also had a working source-integration roadmap in which Open-Meteo Marine was the next marine source after UKMTO.
 
-## 4. Access, cost and rights
+This is meaningful project-specific evidence that the API was reachable and could return a substantial set of usable records for the tested locations and periods. It is stronger than documentation-only evidence and justifies moving Open-Meteo from a conditional comparator into the core Stage C validation group.
 
-The public API is available without a paid subscription for non-commercial use within the published limits. CC BY 4.0 requires clear attribution. The project must verify that its academic prototype and any public hosted demonstration fit the non-commercial service terms. Do not assume the CC BY data licence alone authorizes unlimited use of the hosted API.
+Important boundary: the historical count does not, by itself, prove that every variable was complete, that all route points were covered equally, that forecasts were accurate against observations, or that the current service behaviour is unchanged. Stage C should reproduce a small representative subset and recheck quality.
 
-## 5. Limitations and risks
+## 3. Current official product and coverage details
 
-- Forecasts are not direct local observations.
-- Grid interpolation may move the value away from the exact port/route coordinate.
-- Model source, run time, forecast horizon and units must be preserved.
-- Free API usage has explicit rate and daily limits.
-- A sea-state forecast is not proof of operational delay or closure.
+The current official documentation lists ocean-current velocity and direction, waves, swell, sea-surface temperature and sea-level height. The API supports hourly marine data and a current-conditions response. Forecasts are continuously updated, with up to 16 forecast days documented.
 
-## 6. B2 disposition
+The current documentation states:
+- ocean currents and tides use numerical models at approximately 0.08° (about 8 km);
+- coastal accuracy is limited, and the provider explicitly says these data are not suitable for coastal navigation;
+- current data are available globally through the listed marine models, but the returned grid-cell coordinate can differ from the requested coordinate;
+- the API returns model/grid metadata, timestamps and units that must be retained.
 
-**Retain as a conditional marine-forecast comparator**, not as a confirmed core source. It is a practical option if it adds numeric wave/current fields beyond IMD's warning bulletins and the non-commercial use terms fit the intended deployment.
+The documentation also distinguishes model update cycles and temporal resolutions. Do not assume all variables update at the same frequency or have the same spatial resolution.
 
-## 7. Unresolved questions
+## 4. Project fit and source complementarity
 
-1. Which model/grid and forecast horizon cover the Chennai approaches?
-2. How far do returned coordinates differ from the requested port/route points?
-3. Does it add materially different variables or update timing compared with IMD and INCOIS?
-4. Does the planned project deployment remain within the free non-commercial API terms?
+**Primary role:** numeric marine-condition forecast context, especially ocean-current velocity/direction and wave/swell conditions.
+
+**Mode:** maritime.
+
+**Geography:** global model coverage, subject to model-specific coverage, grid spacing and local data availability.
+
+**Complementarity:**
+- **IMD marine products:** official Indian warnings and bulletins. These communicate warnings/advisories and should retain their official status and validity periods.
+- **Open-Meteo Marine:** numeric model forecasts for current, waves and other sea conditions. These can provide quantitative context along selected route points and forecast windows.
+- **UKMTO:** maritime-security incident/advisory context, not a marine-weather or current source.
+
+These sources should not be treated as substitutes for one another. Open-Meteo adds a distinct data type and therefore deserves a core validation slot if maritime route exposure is part of the project.
+
+## 5. Access, cost and usage rights
+
+The free API is for non-commercial use and currently documents limits of 10,000 calls/day, 5,000/hour and 600/minute. The free service has no uptime guarantee. The provider's terms explicitly list public research at public institutions and educational content as examples of non-commercial use; commercial applications require a paid plan or separate arrangement.
+
+The API data are offered under CC BY 4.0. Attribution must credit Open-Meteo, link the licence and indicate modifications. The API service entitlement and the data licence are separate: comply with both.
+
+For this academic prototype, the free service appears potentially suitable if the actual deployment remains non-commercial and within the published limits. Recheck the terms before a public hosted demonstration or any commercial use. No paid plan is proposed or required for the bounded Stage C test.
+
+## 6. Limitations and risks
+
+- Forecasts are model outputs, not direct observations.
+- The provider explicitly warns that coastal current/tide accuracy is limited and not suitable for navigation.
+- Approximate 8 km current resolution may be too coarse for harbour entrances, narrow channels or nearshore manoeuvring.
+- The requested coordinate and returned model-grid coordinate may differ; preserve both.
+- Missing values and model transitions must be checked by location, variable and time.
+- Forecast issue/run time must be distinguished from the time the forecast describes.
+- Strong current or wave values are risk indicators, not proof of disruption or delay.
+- Free API service has rate limits and no uptime guarantee.
+
+## 7. Revised B2 disposition
+
+**PREVIOUS: CONDITIONAL COMPARATOR.**  
+**REVISED: ADVANCE — CORE STAGE C.**
+
+Reason: the user's prior experiments fetched 2,112 measurements and investigated geographic coverage, missingness, route coverage and temporal consistency. The API also provides marine variables that complement official IMD warning products rather than duplicating their purpose.
+
+The source should therefore be tested in the first practical validation wave, alongside IMD marine products where access is permitted. Its use should focus on route-level forecast context, not coastal navigation or authoritative closure decisions.
+
+This remains a Stage C recommendation, not integration approval.
+
+## 8. Stage C validation questions
+
+1. Can the previous Chennai–Ennore–Kamarajar and representative route-point tests be reproduced with the current API?
+2. What proportion of requested points return non-null current velocity/direction and wave variables?
+3. How far are returned grid coordinates from requested points, especially near the coast?
+4. Are time arrays, valid times, units and model changes consistent across repeated retrievals?
+5. Do Open-Meteo fields add measurable information beyond IMD warning bulletins?
+6. Does the academic prototype and intended public demonstration remain within the free non-commercial terms?
 
 ## Sources
 
-- [Open-Meteo Marine API specification](https://github.com/open-meteo/open-meteo/blob/main/openapi/marine.yml)
-- [Open-Meteo Terms of Use](https://open-meteo.com/en/terms)
-- [Open-Meteo Data Licence](https://open-meteo.com/en/license)
+- [Official Open-Meteo Marine API documentation](https://open-meteo.com/en/docs/marine-weather-api)
+- [Official Open-Meteo Terms of Use](https://open-meteo.com/en/terms)
+- [Official Open-Meteo Data Licence](https://open-meteo.com/en/license)
+- [Official Open-Meteo pricing and API limits](https://open-meteo.com/en/pricing)
+- User's prior SupplySentry2 experiments: API investigation, geographic horizon, missing-data, route-coverage and temporal-consistency checks; 2,112 marine measurements fetched.
 - [B1 consolidated matrix, row 35](../../source-screening-stage-b1.md)
