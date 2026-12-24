@@ -63,7 +63,7 @@ The official quick-start guide says `pagenumber` can retrieve later blocks of up
 Run from the repository root:
 
 ~~~powershell
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_gdacs_pagination.py
+py -3.12 .\experiments\source-probes\stage-c\probe_gdacs_pagination.py
 ~~~
 
 ## 4. What the local output must establish
