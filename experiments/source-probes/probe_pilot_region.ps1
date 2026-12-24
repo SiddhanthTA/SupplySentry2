@@ -161,7 +161,10 @@ if (-not $script:StopAfterRateLimit) {
         resultRecordCount = "1000"
         f = "json"
     }
-    $portRefsResponse = Invoke-ReadOnlyGet -Name "PortWatch India port-reference rows" -Uri (New-QueryUri -BaseUri ($portRefBase + "/query") -Parameters $portRefParams)
+    $portRefsResponse = $null
+    if (-not $script:StopAfterRateLimit) {
+        $portRefsResponse = Invoke-ReadOnlyGet -Name "PortWatch India port-reference rows" -Uri (New-QueryUri -BaseUri ($portRefBase + "/query") -Parameters $portRefParams)
+    }
     $allIndiaPorts = @(Get-ArrayRecords -Value $portRefsResponse)
     $targetPorts = @(
         foreach ($feature in $allIndiaPorts) {
@@ -180,7 +183,10 @@ if (-not $script:StopAfterRateLimit) {
 
     # 2. Daily table metadata and latest five observations for each matched port.
     $dailyBase = "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Ports_Data/FeatureServer/0"
-    $dailyMeta = Invoke-ReadOnlyGet -Name "PortWatch daily-port table metadata" -Uri (New-QueryUri -BaseUri $dailyBase -Parameters @{ f = "pjson" })
+    $dailyMeta = $null
+    if (-not $script:StopAfterRateLimit) {
+        $dailyMeta = Invoke-ReadOnlyGet -Name "PortWatch daily-port table metadata" -Uri (New-QueryUri -BaseUri $dailyBase -Parameters @{ f = "pjson" })
+    }
 
     $dailyPortIdType = $null
     if ($null -ne $dailyMeta -and $null -ne $dailyMeta.fields) {
@@ -317,7 +323,10 @@ foreach ($endpoint in $imdEndpoints) {
 $gdacsFromDate = [DateTime]::UtcNow.Date.AddDays(-7).ToString("yyyy-MM-dd")
 $gdacsToDate = [DateTime]::UtcNow.Date.ToString("yyyy-MM-dd")
 $gdacsUri = "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=EQ%3BTC%3BFL&fromdate=$gdacsFromDate&todate=$gdacsToDate&alertlevel=red%3Borange%3Bgreen"
-$gdacsResponse = Invoke-ReadOnlyGet -Name "GDACS global hazard events — previous seven UTC days" -Uri $gdacsUri
+$gdacsResponse = $null
+if (-not $script:StopAfterRateLimit) {
+    $gdacsResponse = Invoke-ReadOnlyGet -Name "GDACS global hazard events — previous seven UTC days" -Uri $gdacsUri
+}
 if ($null -ne $gdacsResponse) {
     $gdacsRecords = @(Get-ArrayRecords -Value $gdacsResponse)
     Write-Host "GDACS event features returned: $($gdacsRecords.Count)"
