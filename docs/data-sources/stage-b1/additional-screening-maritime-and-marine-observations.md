@@ -31,7 +31,7 @@
 
 **B1 disposition: KEEP AS BENCHMARK.** High potential for historical port comparison if maritime scenarios remain in the project. No live connector is needed.
 
-**Official references:** [World Bank CPPI 2025](https://www.worldbank.org/en/topic/transport/publication/cppi); [CPPI methodology note](https://www.worldbank.org/en/news/press-release/2026/06/10/).
+**Official references:** [World Bank CPPI 2025](https://www.worldbank.org/en/topic/transport/publication/cppi); [CPPI methodology note](https://thedocs.worldbank.org/en/doc/aac122f6df85534428d66a7b9af4b7f6-0400012026/original/CPPI-Methodology-Note.pdf).
 
 ## 3. Indian Ports Association (IPA): Daily Vessel Position and port statistics
 
