@@ -2,7 +2,7 @@
 
 **Research date:** 2026-12-24  
 **Branch:** `phase-2/source-feasibility`  
-**Status:** B2.1 completed as a documentation-based coverage screen; B2.2 has a provisional pilot recommendation; B2.3/B2.4 remain open pending deeper source checks and targeted local samples.
+**Status:** B2.1 documentation coverage screen completed; B2.2 provisional pilot recommendation documented; B2.3 documentation review completed for core candidates; B2.4 provisional shortlist and Stage C test plan documented. Local endpoint samples, final data-quality checks and usage-rights confirmation remain pending.
 
 ## Purpose
 
@@ -22,8 +22,8 @@ Railway candidates remain in the Stage A/B1 inventory as optional or future rese
 |---|---|---|---|
 | B2.1 | Map source coverage, geography and limitations for the important retained candidates | **Completed (documentation screen)** | [India geographical coverage](india-geographical-coverage.md) |
 | B2.2 | Compare possible Indian pilot regions and recommend one based on evidence | **Provisional recommendation** | [Pilot-region comparison](pilot-region-comparison.md) |
-| B2.3 | Investigate exact products, endpoints, fields, update behaviour, access, cost and terms for the relevant candidates | In progress / pending local samples | Detailed source assessments and focused test records |
-| B2.4 | Reduce candidates into an operational shortlist, references/context list and a Stage C test plan | Pending B2.3 | Shortlist and test plan |
+| B2.3 | Investigate exact products, endpoints, fields, update behaviour, access, cost and terms for the relevant candidates | **Documentation review completed; local evidence pending** | [Detailed source evaluation](detailed-source-evaluation.md) |
+| B2.4 | Reduce candidates into an operational shortlist, references/context list and a Stage C test plan | **Provisional shortlist and test plan documented** | [Shortlist and Stage C test plan](source-shortlist-and-stage-c-test-plan.md) |
 
 ## Decisions already made
 
@@ -48,18 +48,19 @@ Use the **Chennai–Ennore–Kamarajar Port logistics cluster** as the leading p
 
 ## Next work
 
-1. Verify exact Chennai/Kamarajar port records in PortWatch, not just generic rows.
-2. Obtain current IMD response samples and determine the access procedure for its v1 endpoints.
-3. Compare TomTom Orbis v2 and HERE Traffic v7 on the same Chennai road corridors if legitimate developer access is available.
-4. Retrieve METAR and TAF samples for Chennai airport identifier VOMM from AviationWeather.gov.
-5. Review GDACS event geometry and a small local event sample.
-6. Resolve the aviation operational-data gap: public AAI aeronautical reference information is available, but a permitted, practical public machine-readable NOTAM feed has not yet been established.
-7. Decide whether Open-Meteo Marine adds enough information beyond IMD to justify a second weather provider, given the free API's non-commercial restriction.
+1. Run the focused, read-only Chennai pilot probe once and review the returned PortWatch, IMD and AviationWeather records.
+2. Resolve the aviation operational-data gap: public AAI aeronautical reference information is available, but a permitted, practical public machine-readable NOTAM feed has not yet been established.
+3. If road API access can be obtained without starting paid usage, compare TomTom Orbis v2 and HERE Traffic v7 on the same Chennai road corridors. Do not share API keys.
+4. Decide whether Open-Meteo Marine adds enough information beyond IMD to justify a second weather provider, given the free API's non-commercial restriction.
+5. Reconsider Mumbai–JNPA if Chennai lacks usable local port or warning records.
 
 ## Research files
 
 - [B2.1 — India geographical coverage](india-geographical-coverage.md)
 - [B2.2 — Pilot-region comparison](pilot-region-comparison.md)
+- [B2.3 — Detailed source evaluation](detailed-source-evaluation.md)
+- [B2.4 — Provisional shortlist and Stage C test plan](source-shortlist-and-stage-c-test-plan.md)
+- [Focused Chennai pilot-region PowerShell probe](../../../experiments/source-probes/probe_pilot_region.ps1)
 
 ## Scope note
 
