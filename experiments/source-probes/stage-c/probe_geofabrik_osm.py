@@ -420,8 +420,9 @@ def process_pbf(pbf_path: Path, run_dir: Path) -> dict:
                     geometry_stats["nodes_in_pilot_bbox"] += 1
                     if tags:
                         tagged_nodes_in_pilot += 1
-                    if asset_candidate or matched_name:
+                    if asset_candidate:
                         asset_type_counts["node"] += 1
+                    if asset_candidate or matched_name:
                         if len(asset_rows) < max_asset_rows:
                             asset_rows.append({
                                 "object_type": "node",
@@ -551,6 +552,7 @@ def process_pbf(pbf_path: Path, run_dir: Path) -> dict:
                         "name": name,
                         "ref": tags.get("ref"),
                         "highway": highway,
+                        "vehicle_road_candidate": highway in DRIVABLE_HIGHWAY_VALUES,
                         "surface": tags.get("surface"),
                         "smoothness": tags.get("smoothness"),
                         "maxspeed": tags.get("maxspeed"),
@@ -573,17 +575,12 @@ def process_pbf(pbf_path: Path, run_dir: Path) -> dict:
                     })
 
             # Port/facility candidates represented as nodes or ways.
-            if asset_candidate and len(asset_rows) < max_asset_rows:
-                object_coords = []
-                if highway:
-                    # Coordinates were already resolved above.
-                    object_coords = [coord for coord in coordinates if coord is not None]
-                if object_coords:
-                    any_in_bbox = any(inside_bbox(lon, lat) for lon, lat in object_coords)
-                else:
-                    any_in_bbox = False
+            if (asset_candidate or matched_name) and len(asset_rows) < max_asset_rows:
+                object_coords = [coord for coord in coordinates if coord is not None]
+                any_in_bbox = any(inside_bbox(lon, lat) for lon, lat in object_coords)
                 if any_in_bbox:
-                    asset_type_counts["way"] += 1
+                    if asset_candidate:
+                        asset_type_counts["way"] += 1
                     asset_rows.append({
                         "object_type": "way",
                         "osm_id": obj.id,
@@ -870,7 +867,7 @@ def main() -> int:
             run_dir / "pilot_road_features.csv",
             road_rows,
             [
-                "osm_id", "name", "ref", "highway", "surface", "smoothness",
+                "osm_id", "name", "ref", "highway", "vehicle_road_candidate", "surface", "smoothness",
                 "maxspeed", "lanes", "oneway", "access", "motor_vehicle",
                 "motorcar", "hgv", "bridge", "tunnel", "junction",
                 "node_reference_count", "resolved_node_locations",
@@ -935,7 +932,7 @@ def main() -> int:
         print("No database, production project files or Git-tracked data were changed.")
         return 0 if summary["outcome"] == "PBF_PARSED_AND_PILOT_FEATURES_EXTRACTED" else 1
 
-    except (HTTPError, URLError, TimeoutError, OSError, ValueError, RuntimeError, json.JSONDecodeError) as exc:
+    except Exception as exc:
         summary["outcome"] = "FAILED_OR_BLOCKED"
         summary["error"] = f"{type(exc).__name__}: {exc}"
         summary["finished_at_utc"] = utc_iso(utc_now())
