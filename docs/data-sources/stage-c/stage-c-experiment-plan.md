@@ -116,14 +116,7 @@ The historical 2,112-measurement run remains separate historical evidence; it is
 
 **GDACS final validation update:** the user-run offline proximity analysis covered all 200 saved features. All were Point geometries; none fell inside the pilot box or within 250 km of either port. The nearest was 1,692.368 km from Kamarajar. The consolidated temporal/schema audit is now available as `experiments/source-probes/stage-c/validate_gdacs_saved_pages.py`; it reads the saved pages and pagination summary with zero network requests. Event-detail/polygon retrieval is not warranted for this sample because no nearby candidate exists. No later snapshot request is justified now; rights remain conditional. Run the audit command in the [GDACS Stage C report](reports/gdacs.md). Do not repeat the first-page or pagination probes, and do not attempt an exhaustive event harvest.
 
-**GDACS first-page and two-page pagination screens passed on 2026-12-24.** The first page returned 100 features and reached the cap. The bounded pagination comparison then confirmed two distinct pages of 100 event IDs each, with no overlap. Both pages reached the cap, so full-result completeness remains unknown. The next pilot-relevance check is offline analysis of the saved response geometries, not another broad API retrieval. See the [GDACS Stage C report](reports/gdacs.md) and run:
-
-~~~powershell
-py -3.12 .\experiments\source-probes\stage-c\analyze_gdacs_pilot_proximity.py --run-dir .\data\source-experiments\stage-c\gdacs-pagination\run_20261224T125127Z
-~~~
-
-The analysis makes no network requests and reports coarse point/vertex proximity only. It does not calculate hazard impact, asset damage or transport disruption.
-
+**GDACS first-page and two-page pagination screens passed on 2026-12-24.** The two requests returned 200 distinct event IDs across two pages, with both pages at the 100-record cap; full-result completeness remains unknown. The user then completed offline proximity analysis of all 200 saved features: all were Point geometries, none fell inside the pilot box or within 250 km of either port, and the nearest was 1,692.368 km from Kamarajar. This is a pilot proximity screen, not an impact calculation. The remaining local step is the consolidated temporal/schema audit in `experiments/source-probes/stage-c/validate_gdacs_saved_pages.py`; the command is in the [GDACS Stage C report](reports/gdacs.md).
 Do not treat GDACS alerts or impact estimates as confirmed transport disruption. Do not infer flight status from METAR or TAF.
 
 ### Batch 1C — Reference data
