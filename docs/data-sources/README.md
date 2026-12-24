@@ -19,7 +19,7 @@ A source is not integration-ready merely because its website exists or an endpoi
 - Preserve source provenance and original source semantics. Missing values remain unknown; do not fabricate coordinates, dates or severity.
 - Do not collect, commit or request credentials in chat. Do not start paid subscriptions or billable usage.
 - Use official documentation first. Record endpoint results with actual UTC test timestamps.
-- A local PowerShell test is pending until the user runs it and shares its sanitized output.
+- Stage C endpoint probes may be run only after the user has reviewed and explicitly approved the Stage B handoff; provide paste-ready Windows PowerShell commands at that point.
 - Keep production connectors, agents, final database tables, LLM workflows and simulations out of Phase 2.
 
 ## Readiness lifecycle
@@ -58,7 +58,7 @@ Passing one stage does not imply passing the next.
 | [B2.3 detailed source evaluation](stage-b2/detailed-source-evaluation.md) | Product, endpoint, access, cost, terms and complementarity review of core candidates |
 | [B2.4 shortlist and Stage C plan](stage-b2/source-shortlist-and-stage-c-test-plan.md) | Provisional source roles, local tests, pass/fail handling and evidence required before Stage D |
 | [India hazard source addendum](stage-b2/india-hazard-source-addendum.md) | Post-B1 screening of CWC flood forecasts, INCOIS wave/ocean forecasts and MOSDAC rainfall data |
-| [Focused pilot-candidate probe](../../experiments/source-probes/probe_pilot_region.ps1) | Read-only PowerShell checks for five-region PortWatch records, IMD marine, district warning/nowcast and basin-QPF responses, CWC portal metadata, INCOIS ERDDAP catalog, Open-Meteo Marine, GDACS, Google News RSS and VOMM/VABB/VOVZ/VECC/VOCI METAR/TAF |
+| [Exploratory five-region probe draft](../../experiments/source-probes/probe_pilot_region.ps1) | Existing read-only draft covering five regions and multiple sources; it has not been run in this Stage B completion and is not approved to run as-is. See the reduced pilot-only Stage C plan first. |
 
 ## Stage B1 screening result
 
@@ -86,7 +86,7 @@ Read-only probes live under [`experiments/source-probes/`](../../experiments/sou
 
 ## Endpoint testing environment note
 
-The hosted research runtime could not retrieve most external source data endpoints directly. That is a network-access limitation of this environment, not evidence that the providers are down. The USGS past-day GeoJSON feed was separately retrieved and parsed through hosted web retrieval on 2026-12-24; its feed metadata reported 241 features and a generation time of `2026-12-24T03:36:18Z`. PortWatch layer metadata were retrieved; the daily table reports a 2026-12-22 data-edit timestamp, but the actual candidate-port data-row query remains pending. The 14-request local PowerShell probe is still awaiting execution.
+The hosted research runtime could not retrieve most external source data endpoints directly. That is a network-access limitation of this environment, not evidence that the providers are down. The USGS past-day GeoJSON feed was separately retrieved and parsed through hosted web retrieval on 2026-12-24; its feed metadata reported 241 features and a generation time of `2026-12-24T03:36:18Z`. PortWatch layer metadata were retrieved; the daily table reports a 2026-12-22 data-edit timestamp, but the actual candidate-port data-row query remains pending. The existing exploratory five-region PowerShell probe is not approved to run as-is. The reduced Stage C plan awaits user review and explicit approval.
 
 ## Research change log
 
@@ -95,5 +95,5 @@ The hosted research runtime could not retrieve most external source data endpoin
 - **2026-12-23:** Expanded the source review to include Copernicus EMS, GloFAS/GFM, NOAA Marine Cadastre AIS, IMD Coastal Bulletin/Port Signal, India AAI aeronautical access, FAA SWIM, FlightAware and Cirium. Added dataset, quality, normalisation, licensing and integration-planning documents; added a 14-request read-only PowerShell probe.
 - **2026-12-24:** Compared the existing Phase 2 branch against `main`; inspected the existing source-research documents and probe. Added a dated evidence update covering the latest USGS response, PortWatch metadata, GDACS, IMD, OSM, TomTom Orbis v2, HERE, AviationWeather, BTS, Eurostat, Copernicus and CPPI. No integration approval was granted.
 - **2026-12-24:** Completed a candidate-level Stage B1 screen of all 79 Stage A inventory entries. Reused the 52 existing Stage B reports, added four supplemental candidate-screen reports and the consolidated disposition matrix. Main remains untouched; no source was marked APPROVED_FOR_INTEGRATION.
-- **2026-12-24:** Completed Stage B2 documentation research: updated provider access/terms findings, documented Chennai–Ennore–Kamarajar as the working Stage C pilot with Mumbai–JNPA fallback, reduced the preliminary set to five distinct operational/context candidates plus one reference layer, and prepared a bounded pilot-only test sequence. Added access/usage-rights register and Stage B completion handoff. No Stage C endpoint requests, account creation, credential requests or paid usage were performed. Awaiting user review before Stage C.
 - **2026-12-24:** Started Stage B2. Completed a documentation-based India coverage matrix and compared five candidate regions: Chennai–Ennore–Kamarajar, Mumbai–JNPA, Visakhapatnam, Kolkata–Haldia and Cochin–Kochi. Updated the comparison with FY 2025-26 official throughput data and left the pilot unselected pending comparative source samples. Completed the B2.3 documentation review and B2.4 provisional shortlist/test plan; added a focused five-region PowerShell probe. Added a separate post-B1 Indian hazard addendum for CWC, INCOIS and MOSDAC; original B1 counts remain unchanged. No source or pilot region has final approval.
+- **2026-12-24:** Completed Stage B2 documentation research: updated provider access/terms findings, documented Chennai–Ennore–Kamarajar as the working Stage C pilot with Mumbai–JNPA fallback, reduced the preliminary set to five distinct operational/context candidates plus one reference layer, and prepared a bounded pilot-only test sequence. Added access/usage-rights register and Stage B completion handoff. No Stage C endpoint requests, account creation, credential requests or paid usage were performed. Awaiting user review before Stage C.
