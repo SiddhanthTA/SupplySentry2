@@ -92,7 +92,7 @@ Do not automatically integrate all three. The CWC layer could fill an inland riv
 
 The [five-region pilot probe](../../../experiments/source-probes/probe_pilot_region.ps1) now includes:
 - CWC AFF portal status and displayed Last model run time, plus page script references for identifying how the forecast map loads its data;
-- INCOIS ERDDAP grid catalog lookup and a compact list of potential wave/wind/current/surge/swell dataset matches.
+- INCOIS ERDDAP advanced search for wave-related datasets and a compact list of candidate IDs/titles/summaries.
 
 These are discovery checks, not full data validation. For any candidate INCOIS dataset, the follow-up must inspect its metadata, temporal coverage, geographic bounds, variable names/units and a tiny coordinate/time subset before considering it useful.
 
