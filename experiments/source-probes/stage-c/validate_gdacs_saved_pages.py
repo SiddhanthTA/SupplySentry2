@@ -329,8 +329,10 @@ def main() -> int:
                 "fromdate": time_values.get("fromdate"),
                 "todate": time_values.get("todate"),
                 "datemodified": time_values.get("datemodified"),
-                "fromdate_timezone_status": timestamp_status_counts.most_common()[-1][0] if False else (
-                    "OFFSET_AWARE" if start_dt and start_dt.tzinfo else "TIMEZONE_NAIVE" if start_dt else "UNPARSED"
+                "fromdate_timezone_status": (
+                    "OFFSET_AWARE" if start_dt is not None and start_dt.tzinfo is not None
+                    else "TIMEZONE_NAIVE" if start_dt is not None
+                    else "UNPARSED"
                 ),
                 "geometry_type": geometry_type,
                 "coordinate_count": geom["coordinate_count"],
