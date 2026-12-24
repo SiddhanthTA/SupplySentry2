@@ -32,7 +32,7 @@ These are B2 research decisions, not final Stage E approvals.
 | B1 row | Candidate | B1 result | B2 role and finding | B2 disposition |
 |---:|---|---|---|---|
 | 5 | IMF PortWatch | KEEP | Daily/periodic aggregate port-activity context. Potentially useful for Chennai and Kamarajar separately, but not a vessel manifest, shipment status or closure notice. | **ADVANCE — CORE STAGE C**. Check exact port records, date freshness, fields/units and IMF automated-use permission. |
-| 6 | UKMTO | CONDITIONAL | Maritime-security alerts are publicly visible, but no supported public API or stable machine-readable route was established. | **HOLD — ACCESS / RIGHTS**. Reconsider only after an official feed/permission route and Indian Ocean relevance are confirmed. |
+| 6 | UKMTO | CONDITIONAL | Strong historical project evidence: an earlier legacy endpoint returned 83 records/22 fields, but a later request returned HTTP 403. Current official site confirms security warnings/advisories and free email subscriptions subject to approval; no supported public API established. This is maritime security, NOT ocean-current data. | **CONDITIONAL — HIGH-VALUE SECURITY INPUT, ACCESS GATED**. Retain; before automated testing, confirm a supported machine-readable route and permitted use. Do not treat the old endpoint as reliable or bypass 403. |
 | 7 | NGA Maritime Safety Information | CONDITIONAL | Navigational warnings are relevant, but the proper Indian Ocean warning area/coordinator and supported machine-readable access for the Chennai pilot are not established. | **HOLD — ACCESS / RIGHTS**. Seek the appropriate authority/product path before automated tests. |
 | 8 | NGA World Port Index | KEEP | Global port identity and port-characteristic reference. Complements port-activity feeds; not live status. | **ADVANCE — REFERENCE STAGE C**. Check current export, Chennai/Kamarajar identities, IDs, coordinates and missing values. |
 | 9 | UN/LOCODE | KEEP | Global multimodal location codes and attributes. Useful as a cross-source location key; official production and pre-release editions differ. | **ADVANCE — REFERENCE STAGE C**. Check codes/coordinates for the pilot and pin a reproducible edition. |
@@ -77,6 +77,18 @@ These are B2 research decisions, not final Stage E approvals.
 | 74 | Indian Ports Association vessel-position reports | CONDITIONAL | Public dated PDF snapshots with counts at berth/anchorage and remarks. Inspected 21 Dec 2026 report includes Chennai and Kamarajar separately, but provides aggregates rather than vessel IDs/tracks. | **ADVANCE — CONDITIONAL CORE STAGE C**. Test report continuity, parsing accuracy, publication lag and permitted automated download/storage. |
 | 75 | Department of Commerce TRADESTAT | KEEP (BENCHMARK) | India commodity/country trade tables are available, but the page viewed 23 Dec 2026 still stated final data only through Mar 2024 and provisional through Jun 2024. | **DEFER — FRESHNESS WARNING**. Prefer current DGCI&S/official data if available; do not treat the page date as data freshness. |
 | 78 | Indian Railways FOIS | CONDITIONAL / HIGH RELEVANCE | Real-time freight-train, wagon, rake and consignment capabilities are described, but public API/research access is not proven. Rail is not mandatory in the controlling brief. | **DEFER — OUT OF CURRENT SCOPE / ACCESS**. Strong future candidate only if rail is formally added and CRIS grants an approved access path. |
+
+
+### Supplementary candidates reassessed after the 46-row reconciliation
+
+These are additional user-proposed candidates. They do not change the original B1 denominator of 79 or the 46 KEEP/CONDITIONAL rows, and they are not yet approved for Stage C.
+
+| Additional candidate | Evidence and project role | Supplementary B2 disposition |
+|---|---|---|
+| Google News RSS | Prior experiments found highly relevant targeted headlines and collected roughly 822 items across 11 queries in one run. Useful for broad material-specific disruption discovery, but headlines are leads rather than verified events. The feed's own notice restricts use to a personal, non-commercial feed reader; automated project collection, persistence and dashboard use are not established as permitted. | **HOLD — RIGHTS / AUTOMATED-USE CLARIFICATION**. Strong technical candidate, but do not add to automated Stage C until the intended academic project use is confirmed as permitted. |
+| UKMTO | Reassessed above. Earlier successful 83-record/22-field snapshot followed by HTTP 403; official website now confirms warnings/advisories and free, approval-based email subscriptions, but not a supported public API. Security events only, not ocean currents. | **CONDITIONAL — HIGH-VALUE SECURITY INPUT, ACCESS GATED**. Keep in the candidate set; test only through a confirmed supported route and permitted access. |
+
+The 13-item validation portfolio plus one USGS earthquake comparator below remains the proposed first-wave portfolio. Google News RSS and UKMTO are recorded as supplementary, permission/access-gated candidates, not silently added as approved tests or connectors.
 
 ## 4. Recommended Stage C test portfolio
 
