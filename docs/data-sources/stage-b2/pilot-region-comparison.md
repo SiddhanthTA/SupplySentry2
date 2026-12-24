@@ -1,7 +1,7 @@
 # Stage B2.2 — Indian Pilot-Region Comparison
 
 **Research date:** 2026-12-24  
-**Status:** `PROVISIONAL_RECOMMENDATION` — not final until local data samples are reviewed.
+**Status:** `PILOT_NOT_SELECTED` — Chennai and Mumbai are co-finalists pending comparative local data samples; Kolkata–Haldia remains a third candidate.
 
 ## 1. Decision to make
 
@@ -95,21 +95,6 @@ Strengths:
 Weaknesses / unknowns:
 - KDS and HDC are separate dock systems about 104 km apart, so the pilot geography is wider.
 - Haldia-specific PortWatch and IMD warning coverage, local road samples and VECC weather responses remain untested.
-
-## 4. Provisional recommendation: Chennai–Ennore–Kamarajar
-
-**Recommended as the first pilot region for the next stage, subject to local source checks.**
-
-Reasons:
-
-1. It contains two distinct major port facilities, giving us more than one maritime node to test.
-2. Kamarajar's official documentation identifies a concrete set of port-access roads and national-highway connections. This makes it possible to define road test corridors based on actual logistics access, rather than choosing arbitrary city streets.
-3. Chennai International Airport is a documented Indian airport (VOMM), suitable for an AviationWeather METAR/TAF sample.
-4. The official traffic-provider coverage tables include India and/or India - South, so road API tests can be made against the same defined corridors.
-5. IMD's public API reference includes Port Warning, Sea Area Bulletin and Coastal Bulletin products, and includes a Chennai-issued coastal-bulletin example. This is a useful regional lead, but the example is old and refers to South Tamilnadu coast. It does **not** establish live north-Chennai or Kamarajar coverage.
-6. GDACS, USGS and potentially Open-Meteo can contribute national/global hazard context without being forced to provide a city-specific operations feed.
-
-This recommendation is based on the **documented combination of source types and local logistics assets**, not on a claim that Chennai has the largest container throughput or that every API is confirmed to work there.
 
 ## 5. Why no pilot should be locked yet
 
