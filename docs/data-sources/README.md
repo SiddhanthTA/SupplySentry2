@@ -53,6 +53,9 @@ Passing one stage does not imply passing the next.
 | [Stage B2 research workspace](stage-b2/README.md) | Geographical coverage, pilot-region comparison, detailed retained-source investigation and final shortlist workflow |
 | [B2.1 India geographical coverage](stage-b2/india-geographical-coverage.md) | Documentation-level map of India/global coverage and local gaps for key source families |
 | [B2.2 pilot-region comparison](stage-b2/pilot-region-comparison.md) | Evidence-based comparison of Chennai–Ennore–Kamarajar, Mumbai–JNPA and Kolkata–Haldia |
+| [B2.3 detailed source evaluation](stage-b2/detailed-source-evaluation.md) | Product, endpoint, access, cost, terms and complementarity review of core candidates |
+| [B2.4 shortlist and Stage C plan](stage-b2/source-shortlist-and-stage-c-test-plan.md) | Provisional source roles, local tests, pass/fail handling and evidence required before Stage D |
+| [Focused pilot-region probe](../../experiments/source-probes/probe_pilot_region.ps1) | Read-only PowerShell checks for Chennai-area PortWatch records, IMD marine responses and VOMM METAR/TAF |
 
 ## Stage B1 screening result
 
@@ -60,7 +63,7 @@ The Stage A inventory contains 79 candidate entries, not 79 unique APIs. A conso
 
 ## Stage B2 status
 
-B2.1 documentation-based geographical coverage screening is complete. B2.2 recommends the Chennai–Ennore–Kamarajar logistics cluster as the leading pilot candidate, with Mumbai–JNPA as the strongest alternative and Kolkata–Haldia as a second alternative. This is a provisional recommendation only; local PortWatch, IMD, traffic and aviation-weather samples are still required. See the [Stage B2 workspace](stage-b2/README.md).
+B2.1 documentation-based geographical coverage screening is complete. B2.2 recommends the Chennai–Ennore–Kamarajar logistics cluster as the leading pilot candidate, with Mumbai–JNPA as the strongest alternative and Kolkata–Haldia as a second alternative. B2.3 documentation review and B2.4 provisional shortlist/test planning are documented. The pilot is not final and no source is approved: local PortWatch, IMD, traffic and aviation-weather samples plus usage-rights checks remain open. See the [Stage B2 workspace](stage-b2/README.md).
 
 **Scope correction:** The 2026-12-23 MASTER PROJECT INSTRUCTIONS require maritime, road and air. Some older repository material still describes maritime-only scope, and the earlier data-source index included rail in its scope wording. Use the newer instructions as the controlling brief for this research; do not silently treat rail as mandatory or claim that older specifications have already been reconciled.
 
@@ -89,4 +92,4 @@ The hosted research runtime could not retrieve most external source data endpoin
 - **2026-12-23:** Expanded the source review to include Copernicus EMS, GloFAS/GFM, NOAA Marine Cadastre AIS, IMD Coastal Bulletin/Port Signal, India AAI aeronautical access, FAA SWIM, FlightAware and Cirium. Added dataset, quality, normalisation, licensing and integration-planning documents; added a 14-request read-only PowerShell probe.
 - **2026-12-24:** Compared the existing Phase 2 branch against `main`; inspected the existing source-research documents and probe. Added a dated evidence update covering the latest USGS response, PortWatch metadata, GDACS, IMD, OSM, TomTom Orbis v2, HERE, AviationWeather, BTS, Eurostat, Copernicus and CPPI. No integration approval was granted.
 - **2026-12-24:** Completed a candidate-level Stage B1 screen of all 79 Stage A inventory entries. Reused the 52 existing Stage B reports, added four supplemental candidate-screen reports and the consolidated disposition matrix. Main remains untouched; no source was marked APPROVED_FOR_INTEGRATION.
-- **2026-12-24:** Started Stage B2. Completed a documentation-based India coverage matrix and compared Chennai–Ennore–Kamarajar, Mumbai–JNPA and Kolkata–Haldia. Chennai is the provisional pilot recommendation pending focused local samples. No source or pilot region has final approval.
+- **2026-12-24:** Started Stage B2. Completed a documentation-based India coverage matrix and compared Chennai–Ennore–Kamarajar, Mumbai–JNPA and Kolkata–Haldia. Chennai is the provisional pilot recommendation pending focused local samples. Completed the B2.3 documentation review and B2.4 provisional shortlist/test plan; added a focused local PowerShell probe. No source or pilot region has final approval.
