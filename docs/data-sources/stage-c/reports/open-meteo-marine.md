@@ -4,7 +4,7 @@
 **Research date:** 2026-12-24  
 **Branch:** `phase-2/source-feasibility`  
 **B2 disposition:** ADVANCE — CORE STAGE C  
-**Stage C status:** DOCUMENTATION VERIFIED; current bounded local test prepared, awaiting execution  
+**Stage C status:** DOCUMENTATION VERIFIED; first bounded local test passed; expanded future-only/repeatability test prepared, awaiting user execution  
 **Current integration decision:** NOT APPROVED
 
 ## 1. Purpose in SupplySentry2
@@ -83,8 +83,8 @@ Reproduce a small, current, local sample and check whether the API returns usefu
 
 ### Request design
 
-- One request per location; two requests maximum in a normal run.
-- Three forecast days.
+- Expanded validation probe: two requests per location (four requests total), with one immediate repeat for short-term consistency.
+- A 72-hour forecast window using `forecast_hours` so the requested horizon is anchored to the current hour rather than midnight-based daily boundaries.
 - Eight variables:
   - wave_height
   - wave_direction
@@ -97,11 +97,11 @@ Reproduce a small, current, local sample and check whether the API returns usefu
 - timezone: UTC.
 - timestamp format: ISO 8601.
 - cell selection: sea.
-- timeout: 30 seconds.
+- timeout: 35 seconds.
 - automatic retries: none.
-- Stop remaining requests after HTTP 403 or 429.
+- Stop remaining requests after HTTP 401, 403 or 429.
 
-The probe uses Python's standard library only, makes at most one GET request per location, stops on HTTP 401/403/429, and does not connect to the application's PostgreSQL database.
+The expanded probe uses Python's standard library only, makes at most two GET requests per location, stops on HTTP 401/403/429, and does not connect to the application's PostgreSQL database.
 
 ### Fields and checks
 
@@ -138,11 +138,11 @@ Run from repository root in Windows PowerShell:
 py -3.12 .\experiments\source-probes\stage-c\probe_open_meteo_marine.py
 ~~~
 
-The script saves:
-- the exact UTF-8 JSON response body per successful location;
-- a SHA-256 hash of each retained response in the summary;
-- one combined hourly CSV;
-- one summary JSON containing inputs, timestamps, response metadata and quality metrics.
+The v1.1 script saves:
+- the exact UTF-8 JSON response body for each successful request;
+- a SHA-256 hash for each retained response;
+- one combined hourly CSV, with a future-at-retrieval flag;
+- one summary JSON containing inputs, timestamps, response metadata, data-quality metrics and per-location repeat comparisons.
 
 Local output directory:
 `data/source-experiments/stage-c/open-meteo-marine/`
@@ -151,13 +151,21 @@ The output directory is excluded by .gitignore. Raw response files should not be
 
 ## 8. Results
 
-**Current Stage C local test:** NOT YET RUN  
-**HTTP result:** NOT TESTED  
-**Response parsing:** NOT TESTED  
-**Current data quality:** NOT TESTED  
-**Current Chennai/Kamarajar grid offsets:** NOT TESTED  
-**Current repeatability:** NOT TESTED  
-**Project-specific usage decision:** PENDING final confirmation of the intended non-commercial use and any public demo conditions
+**First Stage C run (2026-12-24 12:09:54Z):**
+
+- Chennai Port: HTTP 200; JSON and hourly object parsed; 19.91 seconds; requested-to-grid offset 8.876 km; initial screen passed.
+- Kamarajar Port: HTTP 200; JSON and hourly object parsed; 26.295 seconds; requested-to-grid offset 4.590 km; initial screen passed.
+- Both locations returned 72 hourly timestamps and eight selected variables. The shared hourly CSV contained 144 rows and 14 columns.
+- No missing values were observed in the tested arrays; no duplicate `(location, valid_time)` pairs; timestamps were ordered.
+- The returned grid points were distinct, approximately 18.532 km apart.
+- The request included timestamps at or before retrieval time because the original script used a day-based horizon beginning at 00:00 UTC. At the recorded retrieval time, 59 of the 72 timestamps were strictly future; the rest must not be described as forecasts available after retrieval.
+- No model-run timestamp was exposed. `generationtime_ms` is API response processing time, not forecast initialization time.
+
+**First-run conclusion:** successful bounded retrieval, parsing and initial quality screen. It does not establish forecast accuracy, long-term freshness or model update reliability.
+
+**Expanded v1.1 test:** PREPARED; user execution pending. It requests 72 forecast hours at each location, repeats each request once, marks only timestamps at or after the next UTC hour boundary as future, and compares repeated timestamps, grid coordinates and variable values.
+
+**Project-specific usage decision:** PENDING confirmation that the actual academic/demo use remains within the provider's non-commercial free-service terms.
 
 Do not fill this section with historical project results. Update it only after the user runs the script and shares the actual output.
 
