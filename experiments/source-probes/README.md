@@ -14,19 +14,19 @@ For PowerShell 7, `pwsh -NoProfile -File ...` is also fine.
 
 ## General discovery probe: `probe_public_sources.ps1`
 
-This first-pass script makes 14 small requests across the broad candidate set. It is useful for an initial overview, but its PortWatch query is generic and does not verify the Chennai/Kamarajar port IDs.
+This first-pass script makes 14 small requests across the broad candidate set. It is useful for an initial overview, but its PortWatch query is generic and does not compare the candidate port IDs.
 
 ## Focused pilot probe: `probe_pilot_region.ps1`
 
-After switching to the research branch, use this focused script for the provisional Chennai–Ennore–Kamarajar pilot. It:
+After switching to the research branch, use this focused script to compare the three candidate regions: Chennai–Ennore–Kamarajar, Mumbai–JNPA / Navi Mumbai and Kolkata–Haldia. It:
 
-- queries the PortWatch India port reference rows and filters for Chennai/Kamarajar/Ennore names;
+- queries the PortWatch India port reference rows and filters for candidate ports in all three regions;
 - reads the PortWatch daily table metadata and requests up to five latest rows for each matched port ID;
 - queries IMD Port Warning, Sea Area Bulletin and Coastal Bulletin v1 endpoints without credentials or access-control workarounds;
-- queries AviationWeather METAR and TAF for Chennai airport VOMM;
+- queries AviationWeather METAR and TAF for Chennai (VOMM), Mumbai (VABB) and Kolkata (VECC);
 - reports status/content type and compact data samples; it does not save the full responses.
 
-Run the focused script **instead of** the general script for this Chennai-specific check. Do not run both in the same test session, because that would repeat some provider requests.
+Run the focused script **instead of** the general script for this multi-region comparison. Do not run both in the same test session, because that would repeat some provider requests.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\experiments\source-probes\probe_pilot_region.ps1
@@ -39,7 +39,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\experiments\source-probes\
 - IMF PortWatch daily port activity service
 - IMD port warning, sea-area bulletin and coastal bulletin (includes port-signal text)
 - NGA World Port Index query
-- AviationWeather METAR for Chennai airport (VOMM)
+- AviationWeather METAR for Chennai airport (VOMM) in the broad discovery probe; the focused pilot probe checks VOMM/VABB/VECC
 - USGS global earthquake daily GeoJSON feed
 - Copernicus EMS first three public mapping activations
 - GloFAS published flood-forecast product download API index
