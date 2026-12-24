@@ -27,7 +27,7 @@ Rail candidates may remain in the research record, but rail is not mandatory und
 | B2.2 pilot comparison | Five Indian logistics regions compared; Chennai–Ennore–Kamarajar remains the working pilot, Mumbai–JNPA the fallback |
 | B2.3 leading provider and access review | Completed at documentation level; access and rights blockers recorded |
 | B2.4 all KEEP/CONDITIONAL candidates | **Completed: all 46 candidates individually researched and dispositioned** |
-| Individual reports | **46 individual reports created and indexed** |
+| Individual reports | **46 original B1 reports; one supplementary Google News RSS report; UKMTO reassessed** |
 | Consolidated reconciliation | **Created: every B1 qualifying entry has a B2 outcome and reason** |
 | Stage C portfolio | Proposed by operational, reference and benchmark role; not executed |
 | Integration approval | None. No source is approved for integration |
@@ -62,6 +62,15 @@ A few important examples:
 - FOIS is freight-relevant, but public API access was not established and rail is not mandatory under the current brief.
 
 See the matrix for the full 46-row decision record.
+
+## 3A. Supplementary reassessment requested by the user
+
+Two additional candidates were reassessed after the original 46-row reconciliation:
+
+- **Google News RSS:** prior project experiments showed strong technical discovery value (including a 9/9 relevant-title test and a later collection of about 822 items across 11 queries). However, the feed's own notice restricts use to a personal, non-commercial feed reader. Automated project collection, database persistence and dashboard use are not established as permitted. Supplementary disposition: **HOLD — RIGHTS / AUTOMATED-USE CLARIFICATION**.
+- **UKMTO:** earlier test evidence includes 83 structured records/22 fields, but a later request to the same legacy endpoint returned HTTP 403. Current official UKMTO pages describe maritime-security warnings/advisories and free email subscriptions subject to approval, not a supported public API. Supplementary disposition: **CONDITIONAL — HIGH-VALUE SECURITY INPUT, ACCESS GATED**. UKMTO is not an ocean-current source.
+
+These two candidates do not change the original Stage A/B1 counts or the 46-row KEEP/CONDITIONAL reconciliation. Their individual findings are in [Google News RSS report](candidate-reports/47-google-news-rss.md) and the updated [UKMTO report](candidate-reports/02-ukmto.md). Neither is approved for automated Stage C testing yet.
 
 ## 4. Working pilot
 
