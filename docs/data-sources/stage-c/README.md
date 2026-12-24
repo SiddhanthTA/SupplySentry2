@@ -80,7 +80,7 @@ The initial Stage C baseline is documentation-verified from Stage B2. Historical
 ## Batch sequence
 
 - **Batch 1A — Open-Meteo Marine:** first controlled local test, two separate pilot-port reference points, three forecast days and a small set of wave/current variables.
-- **Batch 1B — AviationWeather.gov and GDACS:** VOMM METAR/TAF endpoint and structure screen passed; GDACS first-page endpoint/structure screen passed with the 100-record cap reached; bounded pagination verification pending.
+- **Batch 1B — AviationWeather.gov and GDACS:** VOMM METAR/TAF endpoint and structure screen passed; GDACS two-page endpoint/structure and pagination screen passed (200 distinct IDs); offline pilot-proximity analysis pending.
 - **Batch 1C — public reference files:** one regional OSM/Geofabrik extract, UN/LOCODE, NGA WPI and OurAirports. Download size and data terms must be checked before fetching.
 - **Batch 2 — maritime and port sources:** PortWatch, IMD marine products and IPA vessel-position reports, respecting each source's access and rights gate.
 - **Batch 3 — road traffic:** TomTom Orbis Traffic v2 only if a user-owned free-tier key is available; no paid billing or plan change.
@@ -159,10 +159,12 @@ Run from the repository root in Windows PowerShell:
 py -3.12 .\experiments\source-probes\stage-c\probe_gdacs.py
 ~~~
 
-It makes one 14-day search request for earthquakes, tropical cyclones and floods at red/orange/green alert levels. The user-run test on 2026-12-24 returned HTTP 200 and a valid GeoJSON FeatureCollection with 100 Point features (90 EQ, 9 FL, 1 TC; 99 Green, 1 Orange) and zero duplicate event IDs within the page. The response reached the documented 100-record cap, so the full search may be incomplete. Zero point coordinates were inside the coarse Chennai–Ennore–Kamarajar box on this page; this is not a no-impact conclusion. A bounded pagination follow-up is now available at `experiments/source-probes/stage-c/probe_gdacs_pagination.py`; it compares the default first page with `pagenumber=2` using two requests and no retries. Run it from the repository root:
+It makes one 14-day search request for earthquakes, tropical cyclones and floods at red/orange/green alert levels. The user-run test on 2026-12-24 returned HTTP 200 and a valid GeoJSON FeatureCollection with 100 Point features (90 EQ, 9 FL, 1 TC; 99 Green, 1 Orange) and zero duplicate event IDs within the page. The response reached the documented 100-record cap, so the full search may be incomplete. Zero point coordinates were inside the coarse Chennai–Ennore–Kamarajar box on this page; this is not a no-impact conclusion. The pagination follow-up returned HTTP 200 on both pages, with 100 distinct event IDs per page and zero overlap (200 distinct IDs total). Both pages reached the cap, so the full result count remains unknown. The two-page probe is `experiments/source-probes/stage-c/probe_gdacs_pagination.py`.
+
+The next step is offline analysis of the saved raw responses, without another API call. Run:
 
 ~~~powershell
-py -3.12 .\experiments\source-probes\stage-c\probe_gdacs_pagination.py
+py -3.12 .\experiments\source-probes\stage-c\analyze_gdacs_pilot_proximity.py --run-dir .\data\source-experiments\stage-c\gdacs-pagination\run_20261224T125127Z
 ~~~
 
-Raw outputs from both probes stay locally under `data/source-experiments/stage-c/` and are excluded from Git. Review the [GDACS Stage C report](reports/gdacs.md). Do not interpret model-based alerts as confirmed transport disruption.
+This reports coarse bounding-box matches and straight-line proximity of event points/geometry vertices to the two pilot ports. It is not a hazard-impact or exposure calculation. The raw inputs and output summary/CSV stay local under `data/source-experiments/stage-c/` and are excluded from Git. Review the [GDACS Stage C report](reports/gdacs.md). Do not interpret model-based alerts as confirmed transport disruption.
