@@ -4,7 +4,7 @@
 **Research date:** 2026-12-24  
 **Branch:** `phase-2/source-feasibility`  
 **B2 disposition:** ADVANCE — CORE STAGE C  
-**Stage C status:** DOCUMENTATION VERIFIED; first bounded local test passed; expanded future-only/repeatability test prepared, awaiting user execution  
+**Stage C status:** DOCUMENTATION VERIFIED; v1.0 and expanded v1.1.0 bounded local tests reviewed; technical retrieval, completeness and immediate-repeat checks passed; cross-time forecast-refresh and rights questions remain open  
 **Current integration decision:** NOT APPROVED
 
 ## 1. Purpose in SupplySentry2
@@ -163,11 +163,25 @@ The output directory is excluded by .gitignore. Raw response files should not be
 
 **First-run conclusion:** successful bounded retrieval, parsing and initial quality screen. It does not establish forecast accuracy, long-term freshness or model update reliability.
 
-**Expanded v1.1 test:** PREPARED; user execution pending. It requests 72 forecast hours at each location, repeats each request once, marks only timestamps at or after the next UTC hour boundary as future, and compares repeated timestamps, grid coordinates and variable values.
+**Expanded v1.1.0 test (user-run 2026-12-24 12:26:12–12:26:15Z):**
+
+- All four requests returned HTTP 200 and parsed as JSON with a valid hourly object. Response sizes were 4,412–4,414 bytes; request durations were 0.771–1.167 seconds.
+- Each location returned 72 hourly timestamps, from 2026-12-24 12:00 UTC through 2026-12-27 11:00 UTC. All timestamps parsed, were chronological and unique; all eight variable arrays matched the 72-entry time array.
+- Retrieval occurred during the 12:00 UTC hour. Therefore, only **71 of 72** timestamps per response were at or after the next UTC hour boundary (13:00 UTC). The 12:00 value is not counted as a future hour.
+- Every selected variable had 72/72 numeric values (100% completeness) at both locations, with no null or non-numeric entries.
+- Chennai returned grid centre 13.125, 80.375015, offset 8.876 km from the requested reference coordinate. Kamarajar returned 13.291664, 80.375015, offset 4.590 km. The two ports resolve to distinct grid cells.
+- The immediate repeat for each port had the same 72 timestamps, unchanged grid centre and **zero changed values across all eight variables at all 72 common timestamps**.
+- The raw JSON SHA-256 hashes differed between each pair of immediate responses, although the response byte counts within each pair were equal. The current comparison checks hourly timestamps, returned grid coordinates and selected hourly values; it does not compare every JSON field. The specific source of the raw hash differences is therefore **unknown**, and the full response bodies must not be described as identical.
+- No model-run/initialization timestamp was exposed. The API's response-generation time must not be treated as the model-run time.
+
+**Expanded-test conclusion:** technical retrieval, parsing, selected-field completeness, grid differentiation and immediate repeat consistency passed for this bounded sample. The test does not establish forecast accuracy, later model updates or long-term reliability.
+
+**Remaining source-level checks:**
+1. Repeat the same bounded sample at a later time, preferably on a later day, and compare forecasts for overlapping valid timestamps to see whether values are refreshed. One immediate repeat cannot answer this.
+2. Inspect the raw JSON bodies if the exact cause of their different SHA-256 hashes matters; preserve the distinction between selected hourly-field equality and full-payload equality.
+3. Confirm the intended academic/demo use is within the provider's non-commercial free-service terms and implement required attribution before any public display.
 
 **Project-specific usage decision:** PENDING confirmation that the actual academic/demo use remains within the provider's non-commercial free-service terms.
-
-Do not fill this section with historical project results. Update it only after the user runs the script and shares the actual output.
 
 ## 9. Preliminary assessment
 
