@@ -463,11 +463,11 @@ def process_pbf(pbf_path: Path, run_dir: Path) -> dict:
                 continue
 
             highway = tags.get("highway")
-            if highway:
-                highway_counts_region[highway] += 1
+            node_refs = []
+            coordinates: list[tuple[float, float] | None] = []
+            invalid_refs = 0
+            if highway or asset_candidate or matched_name:
                 node_refs = list(obj.nodes)
-                coordinates: list[tuple[float, float] | None] = []
-                invalid_refs = 0
                 for node_ref in node_refs:
                     try:
                         valid = node_ref.location.valid()
@@ -479,6 +479,8 @@ def process_pbf(pbf_path: Path, run_dir: Path) -> dict:
                         coordinates.append(None)
                         invalid_refs += 1
 
+            if highway:
+                highway_counts_region[highway] += 1
                 clipped_segments = []
                 way_touches_bbox = False
                 for coord in coordinates:
@@ -586,7 +588,7 @@ def process_pbf(pbf_path: Path, run_dir: Path) -> dict:
                         "object_type": "way",
                         "osm_id": obj.id,
                         "name": name,
-                        "asset_tag_candidate": True,
+                        "asset_tag_candidate": asset_candidate,
                         "target_name_match": matched_name,
                         "geometry_location": "WAY_WITH_NODE_LOCATIONS",
                         "tags_json": json.dumps(tags, ensure_ascii=False, sort_keys=True),
@@ -729,6 +731,16 @@ def main() -> int:
     }
 
     try:
+        try:
+            import osmium  # noqa: F401
+            osmium_version = importlib.metadata.version("osmium")
+        except (ImportError, importlib.metadata.PackageNotFoundError) as exc:
+            raise RuntimeError(
+                "The 'osmium' Python package is required before any large download. Install the pinned wheel first:\n"
+                "  py -3.12 -m pip install --only-binary=:all: osmium==4.4.0"
+            ) from exc
+        summary["parser_dependency"] = {"library": "pyosmium", "version": osmium_version}
+
         print("SupplySentry2 | Geofabrik / OpenStreetMap Stage C validation")
         print(f"Run ID: {run_id}")
         print(f"Output directory: {run_dir}")
