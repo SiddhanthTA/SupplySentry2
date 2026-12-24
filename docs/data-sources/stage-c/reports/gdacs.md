@@ -4,7 +4,7 @@
 **Branch:** `phase-2/source-feasibility`  
 **Source:** Global Disaster Awareness and Coordination System (GDACS)  
 **Pilot geography:** Chennai–Ennore–Kamarajar, Tamil Nadu, India  
-**Current status:** **INITIAL ENDPOINT/STRUCTURE SCREEN PASSED; PAGINATION AND RIGHTS CHECKS PENDING**
+**Current status:** **ENDPOINT, GEOJSON PARSING AND TWO-PAGE PAGINATION SCREEN PASSED; PILOT PROXIMITY AND RIGHTS CHECKS PENDING**
 
 ## 1. Purpose and project role
 
@@ -60,6 +60,26 @@ Outputs are saved locally under `data/source-experiments/stage-c/gdacs/`. Do not
 
 The official quick-start guide says `pagenumber` can retrieve later blocks of up to 100 events. A bounded follow-up probe has been added at `experiments/source-probes/stage-c/probe_gdacs_pagination.py`. It makes exactly two requests for the same date window: the default first page and `pagenumber=2`, with `pagesize=100`, no retries and a 30-second timeout. It compares event IDs to determine whether page 2 contributes additional events. Even a successful two-page comparison does not prove that the full result set is exhausted.
 
+### Two-page pagination result — 2026-12-24
+
+Run ID `20261224T125127Z`:
+
+- Both requests returned HTTP 200 and parsed as GeoJSON FeatureCollections.
+- Page 1 returned 100 features (90 EQ, 9 FL, 1 TC); page 2 returned 100 features (92 EQ, 6 FL, 2 TC).
+- Each page contained 100 unique event IDs with no duplicate IDs within that page. The intersection between the two pages was zero; page 2 contributed 100 IDs not seen on page 1.
+- Both pages reached 100 records. This verifies that the documented page parameter retrieves a distinct second block, and that at least 200 matching event records were available to this query. It does **not** prove that page 2 is the final page or establish the total matching record count.
+- Page 1 and page 2 had the same event-ID set as the first-page probe and a distinct second-page set, respectively; page 1's response hash matched the earlier first-page response hash.
+
+**Interpretation:** the two-page pagination mechanism passed this bounded screen. Exhaustive collection is not a Stage C requirement; the next useful question for this pilot is whether the 200 returned event geometries are geographically close enough to merit further hazard-specific investigation.
+
+### Offline pilot-proximity follow-up
+
+Added `experiments/source-probes/stage-c/analyze_gdacs_pilot_proximity.py`. It reads the two saved raw page files from the pagination run, makes no API requests, and reports point/geometry-vertex matches inside the coarse pilot box plus straight-line distance to the Chennai and Kamarajar reference points. It writes a per-event CSV and summary JSON beside the existing local run files. Distances are only proximity screening, not hazard-impact radii. Run:
+
+~~~powershell
+py -3.12 .\\experiments\\source-probes\\stage-c\\analyze_gdacs_pilot_proximity.py --run-dir .\\data\\source-experiments\\stage-c\\gdacs-pagination\\run_20261224T125127Z
+~~~
+
 Run from the repository root:
 
 ~~~powershell
@@ -92,7 +112,7 @@ The official documents reviewed here do not settle every condition for long-term
 
 The user-run sample confirms a reachable GeoJSON search interface with usable event identifiers, event types, alert levels, dates, modification times, point geometries and severity fields. The 100-record cap was reached, so completeness remains unverified. The coarse pilot-box count was zero for this page and is not a local-impact determination.
 
-No full-inventory, local-area coverage or production-integration approval is made. The next technical check is the bounded two-page pagination probe.
+No full-inventory, local-area coverage or production-integration approval is made. The bounded two-page pagination probe has now passed. The next technical check is an offline proximity analysis of those 200 saved features, followed by a separate rights review before any integration decision.
 
 ## 7. Official references
 
