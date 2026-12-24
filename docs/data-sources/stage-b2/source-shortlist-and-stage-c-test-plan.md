@@ -1,0 +1,156 @@
+# Stage B2.4 — Provisional Source Shortlist and Stage C Test Plan
+
+**Research date:** 2026-12-24  
+**Pilot candidate:** Chennai–Ennore–Kamarajar logistics cluster  
+**Decision state:** Provisional. No source is approved for integration.
+
+## 1. Why the shortlist is deliberately small
+
+The system does not need one source for every topic or every transport type. It needs evidence that works together.
+
+A source is only shortlisted if it fills a distinct role. A second provider that returns essentially the same type of road data is a comparator, not an automatic addition.
+
+## 2. Provisional shortlist by role
+
+| Priority | Candidate | Intended role | Keep / compare / gap | Approval blocker |
+|---|---|---|---|---|
+| 1 | IMF PortWatch | Daily port activity signal for Chennai Port and Kamarajar/Ennore | Keep | Local port IDs/rows and data-use terms |
+| 2 | IMD marine APIs | Indian port warnings and coastal/sea-area bulletins | Keep | Actual v1 access, local port IDs/layers, payload and reuse rights |
+| 3 | TomTom Orbis v2 | Road incidents and traffic-flow evidence | First road candidate | API key, same-corridor sample, data density and terms |
+| 4 | HERE Traffic v7 | Road incidents/flow alternative | Comparator only | Account-level usage units, allowance, overage pricing and same-corridor sample |
+| 5 | AviationWeather.gov | Airport weather observations/forecasts and SIGMET warnings | Keep | VOMM samples and third-party data-reuse review |
+| 6 | GDACS | Global multi-hazard event discovery and geometry | Keep | Local/event sample, parsing, update semantics and terms |
+| 7 | OSM/Geofabrik | Road and infrastructure reference geography | Keep one regional extract | ODbL attribution/derivative handling and extract validation |
+| 8 | Open-Meteo Marine | Coordinate-based marine forecast context | Conditional comparator | Show it adds information beyond IMD; confirm free non-commercial terms fit |
+| 9 | AAI NOTAM/AIS access | Airport/airspace/runway operational restrictions | Access investigation only | No public supported automated feed established |
+
+### Separate news/context track
+
+Google News RSS and GDELT remain candidate discovery methods, not approved facts feeds. If included later, store article URL, publisher, published time, query/retrieval time and source provenance; deduplicate and require an independent source before treating a report as verified. Rights for article text storage/display must be checked before persisting full content.
+
+### Do not add by default
+
+- Do not integrate both TomTom and HERE unless the comparison shows material complementary value.
+- Do not add USGS merely because it is available if GDACS already provides adequate earthquake evidence; compare quality/history first.
+- Do not add multiple Copernicus products until a specific unresolved hazard gap justifies their complexity.
+- Do not add a commercial flight-status API without a clear permitted, affordable academic route.
+- Do not make rail a required mode unless the controlling brief is formally changed.
+
+## 3. Stage C experiments: exact questions
+
+### Test 1 — PortWatch local port reference and daily rows
+
+**Question:** Does PortWatch actually expose distinct reference records for Chennai Port and Kamarajar/Ennore, and do both have recent daily data?
+
+Check:
+- port ID, port name, country/ISO3, LOCODE and coordinates;
+- whether Chennai and Kamarajar/Ennore are separate entries or represented under another name;
+- newest available date for each port;
+- 5 most recent daily rows per port;
+- null values, duplicate dates, missing days and field units;
+- whether the daily measures are port-call/activity counts or a separately defined trade-volume measure.
+
+Do not assume the table values are tonnes. Confirm field definitions.
+
+### Test 2 — IMD port and coastal warnings
+
+**Question:** Can we access the current v1 marine data, and does it expose the relevant Chennai-area port or coastal records?
+
+Check:
+- HTTP status and content type;
+- whether an API key/session/registration/IP whitelist is required;
+- port IDs and exact port names returned;
+- current date, issue date, validity and update fields;
+- issuing office, coastal/sea-area layer, warning text and Port Signal;
+- whether the API returns no warnings, no data or an access error as distinct states.
+
+Do not convert a generic marine forecast or severe-weather warning into a port closure.
+
+### Test 3 — AviationWeather VOMM
+
+**Question:** Does the public API return a usable current METAR and TAF for Chennai International Airport?
+
+Check:
+- HTTP status (204 is documented as a valid no-data response);
+- JSON structure, station ID, observation/issue time and raw report text;
+- whether the record is current or stale;
+- null/missing behaviour.
+
+Do not treat METAR/TAF as flight delay or airport closure data.
+
+### Test 4 — Road API comparison
+
+Run this only after a legitimate developer key has been obtained and the account terms/pricing are understood. Do not paste keys into chat or commit them.
+
+Compare TomTom and HERE using the same small bounding box/corridor around documented Chennai port-access roads. Ask for:
+- incidents;
+- geometry/location reference;
+- category/severity/description;
+- start/end/last-updated times;
+- flow/speed information on the same corridor;
+- request count, response size and account usage impact.
+
+Use one or two read-only requests per endpoint, not continuous polling. If no key is available, leave this test pending rather than signing up for a paid plan.
+
+### Test 5 — GDACS local hazards
+
+Use one bounded recent-date query and inspect:
+- event ID and episode ID;
+- event type, alert level and event/update time;
+- geometry type and coordinate order;
+- whether the event footprint intersects the pilot assets or corridors;
+- whether a blank geometry is distinguishable from an event with no local impact.
+
+### Test 6 — OSM reference extraction
+
+Download only the Tamil Nadu regional extract (not the entire India PBF) if a local GIS sample is needed. Inspect:
+- port boundaries or mapped port features;
+- airport point/polygon;
+- road class and connectivity for selected access corridors;
+- geometry validity and OSM object identifiers.
+
+OSM mapping is not evidence of a live closure.
+
+## 4. Existing public probe versus the missing targeted probe
+
+The existing [generic public-source probe](../../../experiments/source-probes/probe_public_sources.ps1) already includes basic requests for GDACS, Open-Meteo Marine, a generic PortWatch sample, IMD marine endpoints and AviationWeather METAR for VOMM.
+
+That generic PortWatch request does **not** answer whether Chennai Port and Kamarajar/Ennore have their own records. The additional [pilot-region probe](../../../experiments/source-probes/probe_pilot_region.ps1) is designed to locate the matching PortWatch port IDs, retrieve a few daily records and capture current IMD/aviation-weather responses. It is read-only and does not require credentials.
+
+## 5. What to share after running the probe
+
+Share:
+- PowerShell version and whether the script completed;
+- the complete output for each source section;
+- HTTP status, content type and error text;
+- sample record fields and timestamps;
+- any warning about authentication or rate limiting.
+
+Do **not** share API keys, passwords, tokens or cookies. Do not share full personal contact details. Sanitise personal information but retain source URLs, field names, IDs, dates, status codes and non-sensitive sample data.
+
+## 6. Stage C pass/fail rules
+
+| Result | Interpretation | Next action |
+|---|---|---|
+| HTTP 200 + valid records | Endpoint responded | Parse and validate data; not approved yet |
+| HTTP 200 + empty collection | Endpoint may be working but no matching data in query window | Check query/region/time and distinguish no event from no coverage |
+| HTTP 204 | Provider-specific valid no-data response where documented | Record as no data, not API failure |
+| HTTP 401/403 | Authentication or permission restriction likely | Check official access procedure; do not bypass |
+| HTTP 404 | URL/product may be wrong or retired | Recheck official docs and endpoint version |
+| HTTP 429 | Rate limit reached | Stop; do not rerun to probe the limit |
+| DNS/TLS/timeout | Network or connectivity problem | Retry once later or use provider's official support; do not label provider unavailable from one failure |
+| Malformed/inconsistent payload | Data-quality or schema issue | Preserve raw response and assess whether it is usable |
+
+## 7. Stage C outputs required before Stage D
+
+- Timestamped sanitized request logs.
+- Sample JSON/XML responses or compact schema summaries.
+- Field and identifier notes.
+- Location/time quality findings.
+- Missing-data and duplicate findings.
+- Update/freshness observations.
+- Access/quota evidence.
+- Usage-rights and attribution review status.
+- Explicit blockers and reasons.
+
+Stage D should compare the sources and combinations only after these results exist. Stage E should approve only the smallest combination that passes the required tests and terms review.
