@@ -2,7 +2,7 @@
 
 **Research date:** 2026-12-24  
 **Branch:** `phase-2/source-feasibility`  
-**Status:** B2.1 documentation coverage screen completed; B2.2 compared five Indian logistics regions but selected no final pilot; B2.3 documentation review completed for core candidates; B2.4 provisional shortlist and five-region Stage C test plan documented. Local endpoint samples, final data-quality checks and usage-rights confirmation remain pending.
+**Status:** B2.1 documentation coverage screen completed; B2.2 compared five Indian logistics regions but selected no final pilot; B2.3 documentation review completed for core candidates; B2.4 provisional shortlist and five-region Stage C test plan documented. Local endpoint samples, final data-quality checks and usage-rights confirmation remain pending. A separate post-B1 addendum records CWC, INCOIS and MOSDAC as new supplementary candidates without changing B1's 79-entry totals.
 
 ## Purpose
 
@@ -48,7 +48,7 @@ Each transition requires evidence. A failed or inaccessible hosted request is no
 
 ## Next work
 
-1. Run the focused, read-only five-region probe once and review PortWatch, IMD, Open-Meteo Marine, GDACS, AviationWeather and Google News RSS results for all five candidate regions.
+1. Run the focused, read-only five-region probe once and review PortWatch, IMD marine/district/basin forecasts, CWC portal metadata, INCOIS ERDDAP catalog, Open-Meteo Marine, GDACS, AviationWeather and Google News RSS results.
 2. Resolve the aviation operational-data gap: public AAI aeronautical reference information is available, but a permitted, practical public machine-readable NOTAM feed has not yet been established.
 3. If road API access can be obtained without starting paid usage, compare TomTom Orbis v2 and HERE Traffic v7 on equivalent documented port-access corridors across the strongest remaining candidate regions. Do not share API keys.
 4. Decide whether Open-Meteo Marine adds enough information beyond IMD to justify a second weather provider, given the free API's non-commercial restriction.
@@ -60,6 +60,7 @@ Each transition requires evidence. A failed or inaccessible hosted request is no
 - [B2.2 — Pilot-region comparison](pilot-region-comparison.md)
 - [B2.3 — Detailed source evaluation](detailed-source-evaluation.md)
 - [B2.4 — Provisional shortlist and Stage C test plan](source-shortlist-and-stage-c-test-plan.md)
+- [India-specific hazard source addendum](india-hazard-source-addendum.md) (post-B1: CWC, INCOIS and MOSDAC)
 - [Focused five-region pilot-candidate PowerShell probe](../../../experiments/source-probes/probe_pilot_region.ps1)
 
 ## Scope note
