@@ -114,11 +114,13 @@ The historical 2,112-measurement run remains separate historical evidence; it is
 
 **AviationWeather.gov VOMM endpoint/structure screen passed on 2026-12-24.** Both METAR and TAF returned HTTP 200 and one JSON object each. The result is documented in the [AviationWeather.gov Stage C report](reports/aviationweather.md). Rights, repeatability and broader airport coverage remain open.
 
-**GDACS first-page endpoint/structure screen passed on 2026-12-24; pagination is the next check.** The first user-run request returned HTTP 200 and a valid GeoJSON FeatureCollection, but it reached the 100-record cap. The detailed result and caveats are in the [GDACS Stage C report](reports/gdacs.md). The official guide documents `pagenumber` for later record blocks. Run the bounded two-request comparison (default first page + `pagenumber=2`; no retries):
+**GDACS first-page and two-page pagination screens passed on 2026-12-24.** The first page returned 100 features and reached the cap. The bounded pagination comparison then confirmed two distinct pages of 100 event IDs each, with no overlap. Both pages reached the cap, so full-result completeness remains unknown. The next pilot-relevance check is offline analysis of the saved response geometries, not another broad API retrieval. See the [GDACS Stage C report](reports/gdacs.md) and run:
 
 ~~~powershell
-py -3.12 .\experiments\source-probes\stage-c\probe_gdacs_pagination.py
+py -3.12 .\experiments\source-probes\stage-c\analyze_gdacs_pilot_proximity.py --run-dir .\data\source-experiments\stage-c\gdacs-pagination\run_20261224T125127Z
 ~~~
+
+The analysis makes no network requests and reports coarse point/vertex proximity only. It does not calculate hazard impact, asset damage or transport disruption.
 
 Do not treat GDACS alerts or impact estimates as confirmed transport disruption. Do not infer flight status from METAR or TAF.
 
