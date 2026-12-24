@@ -4,7 +4,7 @@
 **Branch:** `phase-2/source-feasibility`  
 **Source:** Global Disaster Awareness and Coordination System (GDACS)  
 **Pilot geography:** Chennai–Ennore–Kamarajar, Tamil Nadu, India  
-**Current status:** **OFFICIAL API DOCUMENTATION VERIFIED; LOCAL ENDPOINT TEST PREPARED**
+**Current status:** **INITIAL ENDPOINT/STRUCTURE SCREEN PASSED; PAGINATION AND RIGHTS CHECKS PENDING**
 
 ## 1. Purpose and project role
 
@@ -41,7 +41,30 @@ The probe makes one GET request for a 14-day UTC date window, selecting the docu
 
 The approximate pilot bounding box is used only to count features with at least one coordinate vertex inside it. It is not a hazard radius, polygon-intersection test or route-impact model.
 
+### First user-run result — 2026-12-24
+
+Run ID `20261224T124510Z` completed the initial endpoint/structure screen:
+
+- One request returned **HTTP 200**, a valid GeoJSON `FeatureCollection`, 134,100 response bytes and a 2.201-second response time.
+- The response contained exactly **100 features**, reaching the documented per-response cap. The result may therefore be incomplete for the full 14-day search.
+- Event types: 90 earthquakes (`EQ`), 9 floods (`FL`) and 1 tropical cyclone (`TC`). Alert levels: 99 green and 1 orange; no red feature appeared in this returned page.
+- All 100 features had `Point` geometry. The returned schema included event and episode IDs, type, alert level, country, event dates, modification time, source, severity data and detail/report/geometry URLs.
+- No duplicate event IDs were detected within this page.
+- Zero returned point coordinates fell inside the coarse pilot bounding box. This describes only the returned page and this simple point-in-box test; it does **not** show that no event affected or could affect the pilot region.
+
+**Interpretation:** the endpoint, GeoJSON parsing and initial event schema screen passed. The 100-record cap prevents treating this as a complete event inventory. The one-page test did not verify pagination.
+
 Outputs are saved locally under `data/source-experiments/stage-c/gdacs/`. Do not commit raw experiment outputs.
+
+### Pagination follow-up
+
+The official quick-start guide says `pagenumber` can retrieve later blocks of up to 100 events. A bounded follow-up probe has been added at `experiments/source-probes/stage-c/probe_gdacs_pagination.py`. It makes exactly two requests for the same date window: the default first page and `pagenumber=2`, with `pagesize=100`, no retries and a 30-second timeout. It compares event IDs to determine whether page 2 contributes additional events. Even a successful two-page comparison does not prove that the full result set is exhausted.
+
+Run from the repository root:
+
+~~~powershell
+py -3.12 .\\experiments\\source-probes\\stage-c\\probe_gdacs_pagination.py
+~~~
 
 ## 4. What the local output must establish
 
@@ -65,11 +88,11 @@ The official documents reviewed here do not settle every condition for long-term
 
 ## 6. Preliminary assessment
 
-**Documentation-level assessment: retain as a high-priority cross-mode hazard-discovery candidate, pending the bounded local test.**
+**Preliminary assessment: retain as a high-priority cross-mode hazard-discovery candidate; initial endpoint/structure screen passed, but the source remains conditional pending pagination, coverage and rights checks.**
 
-The official API offers a practical GeoJSON search interface for multiple hazard categories. Its value to SupplySentry2 depends on actual response structure, useful event coverage, geographic relevance, update behaviour and the ability to connect an event to a transport asset without overstating impact.
+The user-run sample confirms a reachable GeoJSON search interface with usable event identifiers, event types, alert levels, dates, modification times, point geometries and severity fields. The 100-record cap was reached, so completeness remains unverified. The coarse pilot-box count was zero for this page and is not a local-impact determination.
 
-No endpoint PASS, local-area coverage claim or production-integration approval is made until the user-run probe is reviewed.
+No full-inventory, local-area coverage or production-integration approval is made. The next technical check is the bounded two-page pagination probe.
 
 ## 7. Official references
 
