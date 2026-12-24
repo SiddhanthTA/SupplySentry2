@@ -49,7 +49,7 @@ Each transition requires evidence. A failed or inaccessible hosted request is no
 ## Next work
 
 1. Run the focused, read-only five-region probe once and review PortWatch, IMD marine/district/basin forecasts, CWC portal metadata, INCOIS ERDDAP catalog, Open-Meteo Marine, GDACS, AviationWeather and Google News RSS results.
-2. Resolve the aviation operational-data gap: public AAI aeronautical reference information is available, but a permitted, practical public machine-readable NOTAM feed has not yet been established.
+2. Resolve the aviation operational-data gap: AAI's registered Central Aeronautical Data Access Portal advertises NOTAM/METEO retrieval for approved aviation stakeholders, but academic eligibility and automated-use permission remain unconfirmed.
 3. If road API access can be obtained without starting paid usage, compare TomTom Orbis v2 and HERE Traffic v7 on equivalent documented port-access corridors across the strongest remaining candidate regions. Do not share API keys.
 4. Decide whether Open-Meteo Marine adds enough information beyond IMD to justify a second weather provider, given the free API's non-commercial restriction.
 5. Select the pilot only after comparing usable local data, not port scale or city preference alone.
