@@ -8,7 +8,7 @@
 
 ## Purpose
 
-This work identifies data sources that can provide useful, reliable and legally usable information for supply-chain disruption monitoring across maritime, road and air transport.
+This work identifies data sources that can provide useful, reliable and legally usable information for potential supply-chain disruption monitoring across maritime, road, rail and air transport. The final prototype's operational coverage can be narrowed to the scenario and project brief.
 
 A source is not integration-ready merely because its website exists or an endpoint returns HTTP 200. The response must be parsed, its actual fields and geographic/temporal meaning checked, data quality assessed, and usage terms reviewed.
 
