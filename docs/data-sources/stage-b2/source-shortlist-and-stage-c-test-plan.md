@@ -101,11 +101,24 @@ Check:
 
 Do not treat METAR/TAF as flight delay or airport closure data. Compare missing/stale reports across stations rather than assuming all five have equal reporting density.
 
-### Test 5 — IMD NHAI highway-warning access clarification
+### Test 5 — AAI NOTAM / ATS-message access clarification
+
+AAI's [Central Aeronautical Data Access Portal](https://amhs.aai.aero/cadas-ats/webportal.html) states that registered aviation stakeholders can retrieve flight plans and ATS messages, including NOTAM and METEO information. Account registration requires administrator verification/approval, and the listed user groups are aviation-operational categories.
+
+Do not attempt to bypass login or scrape authenticated pages. Ask AAI/AIS:
+- whether a student-led academic research project is eligible for an account or supervised access;
+- whether NOTAM/METEO messages for the five selected airports can be retrieved through a documented interface;
+- whether automated requests are permitted;
+- what storage, derived-use, display, attribution and retention restrictions apply;
+- whether the access is free for an approved academic use case.
+
+If access is not available, record the aviation operational-data gap. Do not silently substitute an unverified third-party NOTAM feed.
+
+### Test 6 — IMD NHAI highway-warning access clarification
 
 The current [IMD API index](https://api.imd.gov.in/public/api_reference.html) lists **Highway Nowcast Warning** and **Highway Warning - 5 Days** under NHAI APIs, but the reviewed public reference does not provide their endpoint URLs, field schema or access procedure. Do not guess a URL or attempt undocumented endpoints. Ask IMD for the current endpoint specification, authentication procedure, sample response, geographic coverage, update schedule and permitted academic storage/display. If IMD supplies a documented public URL and access is permitted, add a separate one-request probe. These products would be weather-related highway warnings, not a full incident/traffic-flow feed.
 
-### Test 6 — Road API comparison
+### Test 7 — Road API comparison
 
 Run this only after a legitimate developer key has been obtained and the account terms/pricing are understood. Do not paste keys into chat or commit them.
 
@@ -119,7 +132,7 @@ After the public-source tests are reviewed, choose the two or three best-support
 
 Use one or two read-only requests per endpoint, not continuous polling. If no key is available, leave this test pending rather than signing up for a paid plan.
 
-### Test 7 — GDACS hazard discovery and local spatial check
+### Test 8 — GDACS hazard discovery and local spatial check
 
 The focused PowerShell probe obtains one recent global event sample to inspect the response structure and geometry. That sample is **not** a local-impact test. After receiving the output, run a bounded query for recent events or use the event geometries returned by the source, then compare their actual footprints with the selected pilot assets/corridors in GIS. Inspect:
 - event ID and episode ID;
@@ -128,7 +141,7 @@ The focused PowerShell probe obtains one recent global event sample to inspect t
 - whether the event footprint intersects the pilot assets or corridors;
 - whether a blank geometry is distinguishable from an event with no local impact.
 
-### Test 8 — Open-Meteo Marine forecast comparison
+### Test 9 — Open-Meteo Marine forecast comparison
 
 The focused probe requests one forecast sample for each candidate where a matching PortWatch port coordinate is available. Inspect:
 - requested coordinate versus returned model/grid coordinate;
@@ -139,7 +152,7 @@ The focused probe requests one forecast sample for each candidate where a matchi
 
 A forecast is not an observed sea condition, port closure or confirmed shipment disruption. If the model-grid point is materially distant from the port, record that limitation.
 
-### Test 9 — CWC Advisory Flood Forecast and INCOIS ERDDAP
+### Test 10 — CWC Advisory Flood Forecast and INCOIS ERDDAP
 
 **CWC AFF portal**
 - Verify HTTP status/content type and capture the displayed Last model run timestamp.
@@ -161,7 +174,7 @@ The probe only checks portal freshness/script references for CWC and the INCOIS 
 
 **MOSDAC GSMaP_ISRO** is not included in the first probe because its current product page describes SSO downloads and Version 1.0 Beta. Keep it deferred unless a rainfall data gap remains.
 
-### Test 10 — Google News RSS local discovery comparison
+### Test 11 — Google News RSS local discovery comparison
 
 The five-region probe runs one 30-day, location-focused Google News RSS search per candidate region. It prints only the headline, publisher, published time and link.
 
@@ -177,7 +190,7 @@ This is a discovery-quality comparison, not proof that a disruption occurred. Op
 
 GDELT remains a secondary comparator only. Do not add it automatically because the earlier experiment showed noise and duplicate candidates.
 
-### Test 11 — OSM reference extraction
+### Test 12 — OSM reference extraction
 
 Download only the regional extract for the selected pilot (not the entire India PBF) if a local GIS sample is needed. Inspect:
 - port boundaries or mapped port features;
@@ -186,19 +199,6 @@ Download only the regional extract for the selected pilot (not the entire India 
 - geometry validity and OSM object identifiers.
 
 OSM mapping is not evidence of a live closure.
-
-### Test 6 — AAI NOTAM / ATS-message access clarification
-
-AAI's [Central Aeronautical Data Access Portal](https://amhs.aai.aero/cadas-ats/webportal.html) states that registered aviation stakeholders can retrieve flight plans and ATS messages, including NOTAM and METEO information. Account registration requires administrator verification/approval, and the listed user groups are aviation-operational categories.
-
-Do not attempt to bypass login or scrape authenticated pages. Ask AAI/AIS:
-- whether a student-led academic research project is eligible for an account or supervised access;
-- whether NOTAM/METEO messages for the five selected airports can be retrieved through a documented interface;
-- whether automated requests are permitted;
-- what storage, derived-use, display, attribution and retention restrictions apply;
-- whether the access is free for an approved academic use case.
-
-If access is not available, record the aviation operational-data gap. Do not silently substitute an unverified third-party NOTAM feed.
 
 ## 4. Existing public probe versus the missing targeted probe
 
