@@ -54,7 +54,7 @@ The objective is **not** to find one API that covers everything. It is to assemb
 - [IMF PortWatch](https://portwatch.imf.org/) advertises global coverage. The current service directory and per-layer fields are recorded in the existing [PortWatch source assessment](../stage-b/imf-portwatch-api-and-datasets.md).
 - [Geofabrik India extracts](https://download.geofabrik.de/asia/india/index.html) provide an India OSM PBF and regional extracts. OSM is reference geography, not live traffic.
 
-## 3. Locality evidence for the three pilot candidates
+## 3. Locality evidence for the five pilot candidates
 
 ### Candidate A — Chennai–Ennore–Kamarajar
 
@@ -123,6 +123,48 @@ The objective is **not** to find one API that covers everything. It is to assemb
 
 **Coverage view:** credible eastern-region alternative with official port, road and airport references, but the two-dock geography makes a single compact local pilot less straightforward. Use the FY 2025-26 performance figures in the [pilot-region comparison](pilot-region-comparison.md); the older FY 2024-25 figure is not the current comparison basis.
 
+### Candidate D — Visakhapatnam
+
+**Maritime facilities**
+- Visakhapatnam Port Authority recorded 91.17 MMT cargo throughput in FY 2025-26. [Akashvani / public broadcaster report](https://newsonair.gov.in/visakhapatnam-port-authority-records-highest-ever-cargo-throughput-of-91-17-mmts-in-fy-2025-26/).
+- Visakhapatnam Port's official road-network page says the city is on the Golden Quadrilateral and the port is connected to NH-16 by a 12 km, four-lane Port Connectivity Road. [Visakhapatnam Port Authority — Road Network](https://vizagport.com/Template/navigateTemplate/gnt/Um9hZCBOZXR3b3Jr).
+
+**Road**
+- TomTom lists India nationally for both incidents and flow.
+- HERE lists India - South and India - Central for traffic products. Exact coverage on NH-16 and the port connector still needs a local sample.
+- The port authority identifies a specific 12 km access road, making a repeatable corridor comparison possible.
+
+**Air**
+- AAI identifies Visakhapatnam Airport as VOVZ (IATA VTZ); AAI airport material describes it as a civil enclave serving the city. [AAI airport information](https://aai.aero/en/airports/visakhapatnam); [AAI airport technical brochure](https://www.aai.aero/sites/default/files/airport_brochures/vizag%20brochure%20pdf_0.pdf).
+- AviationWeather.gov's worldwide METAR/TAF products are applicable as a documentation-level candidate; test VOVZ.
+
+**IMD / hazards**
+- IMD's national marine and cyclone products may be relevant to this Bay of Bengal coast, but no current Visakhapatnam-specific Port Warning or Coastal Bulletin payload was verified in this pass.
+- GDACS and USGS provide wider hazard context; Open-Meteo may add forecast context if justified.
+
+**Coverage view:** strong east-coast single-port candidate with substantial cargo throughput, an identified airport and a documented road connector. Local PortWatch, IMD, traffic and airport-weather responses remain pending.
+
+### Candidate E — Cochin–Kochi
+
+**Maritime facilities**
+- Cochin Port Authority reports a record 38.06 MMT cargo throughput for FY 2025-26. [Cochin Port Authority — Chairman's message / performance update](https://cochinport.gov.in/chairmansmessage/ZW4~ZIp34I8-).
+- The Port Authority says Cochin is connected to Kerala, South Tamil Nadu and South Karnataka through NH47, NH49 and NH17, and that an international airport is in proximity. [Cochin Port Authority — Overview and connectivity](https://cochinport.gov.in/Overview/ZW4~ZIp34I8-).
+
+**Road**
+- TomTom lists India nationally and HERE lists India - South for incidents and flow.
+- NH47, NH49 and NH17 are documented port hinterland links. Actual provider data density on these roads is unknown.
+
+**Air**
+- Cochin International Airport's official FY 2025-26 statistics report 73,134 aircraft movements, 11,442,583 passengers and 72,178 tonnes of cargo. [CIAL traffic and revenue](https://www.cial.aero/Corporate/Financial-Report).
+- AAI aeronautical information identifies Cochin International Airport as VOCI. [AAI NOTAM summary referring to VOCI](https://aim-india.aai.aero/sites/default/files/notam_files/Chennai_A_2023_01.pdf).
+- AviationWeather.gov's worldwide METAR/TAF products are applicable as a documentation-level candidate; test VOCI.
+
+**IMD / hazards**
+- IMD's national API family is potentially relevant to Kerala coastal, heavy-rainfall and cyclone warnings, but the local warning layer/port mapping and current response have not yet been validated.
+- GDACS can supply wider flood/cyclone context. A local flood or cyclone alert must not be represented as confirmed port/airport/road closure.
+
+**Coverage view:** useful southwest-coast port/airport corridor and a strong geographic contrast to east-coast candidates. It has lower port throughput than the other candidate clusters in this comparison, but throughput is not a source-readiness score. Local API samples remain pending.
+
 ## 4. What "coverage" means in this project
 
 A national or global checkmark must not be treated as proof of local operational quality.
@@ -146,9 +188,9 @@ In particular:
 
 ## 5. B2.1 conclusion
 
-Documentation shows enough India-wide source coverage to proceed with a focused pilot-region comparison. It does **not** prove complete live coverage in any candidate city.
+Documentation shows enough India-wide source coverage to compare five pilot-region candidates. It does **not** prove complete live coverage in any candidate city.
 
-The strongest available source families for an initial Indian maritime-road-air pilot are:
+The strongest available source families for an initial Indian maritime-road-air pilot remain:
 
 1. **Maritime activity:** IMF PortWatch, subject to exact port-row and licence checks.
 2. **Indian marine/coastal/road warnings:** IMD, subject to access and local mapping checks.
@@ -161,4 +203,4 @@ AAI NOTAM access is a separate operational-data gap. Google News RSS/GDELT remai
 
 ## 6. Items still needing user-side evidence
 
-The existing [general public-source PowerShell probe](../../../experiments/source-probes/probe_public_sources.ps1) includes broad one-request samples but does not compare candidate port records. The focused [multi-region pilot probe](../../../experiments/source-probes/probe_pilot_region.ps1) is now the intended local test. It checks PortWatch candidate port IDs and daily records, IMD marine response samples, and AviationWeather METAR/TAF for VOMM, VABB and VECC. It has not yet been run or validated locally. Do not run both scripts in the same test session and do not paste API keys or other credentials.
+The existing [general public-source PowerShell probe](../../../experiments/source-probes/probe_public_sources.ps1) includes broad one-request samples but does not compare candidate port records. The focused [multi-region pilot probe](../../../experiments/source-probes/probe_pilot_region.ps1) is now the intended local test. It checks PortWatch candidate port IDs and daily records, IMD marine response samples, and AviationWeather METAR/TAF for VOMM, VABB, VOVZ, VECC and VOCI. It has not yet been run or validated locally. Do not run both scripts in the same test session and do not paste API keys or other credentials.
