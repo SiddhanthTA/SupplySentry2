@@ -4,9 +4,9 @@ Run these scripts from the repository root in Windows PowerShell. They perform s
 
 ## Run
 
+Before switching branches, make sure any local changes are committed or safely stashed. From the repository root:
+
 ```powershell
-Set-Location <path-to-your-SupplySentry2-clone>
-git switch phase-2/source-feasibility
 git fetch origin
 git switch phase-2/source-feasibility
 git pull origin phase-2/source-feasibility
