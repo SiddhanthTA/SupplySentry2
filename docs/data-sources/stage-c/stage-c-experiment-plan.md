@@ -112,7 +112,13 @@ The historical 2,112-measurement run remains separate historical evidence; it is
 
 ### Batch 1B — AviationWeather.gov and GDACS
 
-Run only after Batch 1A output has been reviewed. Keep requests small and record station/event semantics.
+**AviationWeather.gov probe prepared; local execution pending.** Start with VOMM only. The probe makes one request to each of the documented `/api/site/metar` and `/api/site/taf` routes using `ids=VOMM&format=json`, a custom User-Agent and a 30-second timeout. It stores raw responses and a compact field/time summary. It makes no retries and stops on 401/403/429. Review the [AviationWeather.gov Stage C report](reports/aviationweather.md) and run:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_aviationweather.py
+~~~
+
+After the VOMM result is reviewed, proceed to GDACS with a small recent event sample. Do not combine METAR observations and TAF forecasts or infer flight status from either.
 
 ### Batch 1C — Reference data
 
