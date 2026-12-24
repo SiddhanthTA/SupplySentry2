@@ -25,6 +25,7 @@ After switching to the research branch, use this focused script to compare five 
 - queries IMD Port Warning, Sea Area Bulletin and Coastal Bulletin v1 endpoints without credentials or access-control workarounds;
 - queries Open-Meteo Marine once per candidate region using a matching PortWatch port coordinate;
 - queries one recent global GDACS event sample and prints event properties/geometry for later review;
+- runs one 30-day location-focused Google News RSS search per region and prints only title, publisher, published time and link;
 - queries AviationWeather METAR and TAF for Chennai (VOMM), Mumbai (VABB), Visakhapatnam (VOVZ), Kolkata (VECC) and Cochin (VOCI);
 - reports status/content type and compact data samples; it does not save the full responses.
 
