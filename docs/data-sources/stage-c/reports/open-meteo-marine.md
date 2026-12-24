@@ -1,0 +1,192 @@
+# Stage C Source Report — Open-Meteo Marine
+
+**Source:** Open-Meteo Marine API  
+**Research date:** 2026-12-24  
+**Branch:** \`phase-2/source-feasibility\`  
+**B2 disposition:** ADVANCE — CORE STAGE C  
+**Stage C status:** DOCUMENTATION VERIFIED; current bounded local test prepared, awaiting execution  
+**Current integration decision:** NOT APPROVED
+
+## 1. Purpose in SupplySentry2
+
+Open-Meteo Marine supplies numerical marine-model forecast information, including wave, swell, sea-level and ocean-current variables. Its proposed role is to provide quantitative marine-condition context at selected route or port-adjacent points.
+
+It complements, rather than replaces:
+- IMD marine warnings and bulletins, which provide official warning/advisory products;
+- PortWatch, which provides aggregate port-activity context;
+- UKMTO, which is a maritime-security advisory source and remains access-gated.
+
+An Open-Meteo forecast is not a direct sensor observation, official warning, port closure, navigation restriction, vessel delay or confirmed supply-chain disruption.
+
+## 2. Prior project evidence
+
+The Stage B2 reassessment records historical project experiments:
+- API investigation and variable checks;
+- geographical and forecast-horizon checks;
+- missing-data investigation;
+- route-coverage checks;
+- temporal-consistency checks;
+- approximately **2,112 marine measurements fetched** in one earlier collection run.
+
+This is meaningful historical evidence that the API was previously reachable and could return a substantial sample. It is not a new Stage C result. The original scripts and test environment must be inspected before claiming that those tests are directly reproducible today.
+
+The current Stage C probe deliberately does not repeat the full historical experiment sequence. It checks a small current slice at the two distinct pilot-port reference locations.
+
+## 3. Current official product findings
+
+Official documentation checked on 2026-12-24:
+
+- API endpoint: \`https://marine-api.open-meteo.com/v1/marine\`
+- Hourly variables include wave height/direction/period, swell wave height/direction/period, ocean-current velocity and direction, sea-surface temperature and sea-level height.
+- Ocean-current velocity is documented in km/h by default (other units may be requested); ocean-current direction is expressed as the direction the current flows toward.
+- The documentation currently states a maximum forecast horizon of **8 days** for the Marine API.
+- The current/tide products are modelled at approximately **0.08° (~8 km)** resolution. Coastal accuracy is limited; the provider explicitly says the data are not suitable for coastal navigation.
+- The returned latitude/longitude represent the centre of the model grid cell used and may differ by several kilometres from the requested coordinates.
+- The API supports a sea-grid selection option, which is used in the initial probe to avoid a land-grid selection for a coastal port reference.
+- Model products have different resolutions, time steps, forecast lengths and update schedules. Do not assume all variables share a single model or refresh cycle.
+
+### Documentation correction
+
+The earlier B2 report stated that the Marine API offered up to 16 forecast days. The current official Marine API parameter documentation checked on 2026-12-24 lists a maximum of 8 days. The Stage C record uses the current 8-day limit. The earlier 16-day sentence is being corrected in the B2 candidate report with an audit note.
+
+## 4. Access, cost and usage terms
+
+The free API:
+- does not require an API key for eligible non-commercial use;
+- is limited to fewer than 10,000 calls/day, 5,000/hour and 600/minute;
+- is restricted to non-commercial purposes;
+- may be blocked if the service is misused;
+- does not provide the same service entitlement as a paid API subscription.
+
+The API data are offered under CC BY 4.0. Attribution must include appropriate credit, a link to the licence and an indication of changes. The current Marine documentation also asks users to attribute the model-data providers used, as well as Open-Meteo.
+
+For this academic prototype, the free service appears potentially suitable only if the actual use remains within the provider's non-commercial definition. A public hosted demo, later commercial use or a change in project circumstances must be rechecked before relying on the free service. The data licence and the right to use the hosted free API are separate conditions.
+
+No account, key, paid plan or billing action is required for the proposed bounded test. No paid usage is authorised.
+
+## 5. Pilot coordinates used for the first bounded test
+
+The test uses port reference coordinates, not berth-level or navigational positions:
+
+| Location | Latitude | Longitude | Coordinate provenance |
+|---|---:|---:|---|
+| Chennai Port | 13.101205578857394 | 80.29677825324764 | Indian Ports Association port details |
+| Kamarajar Port | 13.258333333333333 | 80.350000000000000 | Kamarajar Port Limited official document, converting 13°15′30″ N, 80°21′00″ E |
+
+Chennai Port and Kamarajar Port are separate major ports. The probe does not create a third major-port entry for Ennore. The returned model-grid coordinate will be measured against each requested reference coordinate. If the API maps both locations to the same grid cell, that limitation will be reported instead of claiming two independently resolved marine locations.
+
+## 6. Stage C bounded experiment
+
+### Objective
+
+Reproduce a small, current, local sample and check whether the API returns useful wave/current time series for the Chennai and Kamarajar port reference points.
+
+### Request design
+
+- One request per location; two requests maximum in a normal run.
+- Three forecast days.
+- Eight variables:
+  - wave_height
+  - wave_direction
+  - wave_period
+  - swell_wave_height
+  - swell_wave_direction
+  - swell_wave_period
+  - ocean_current_velocity
+  - ocean_current_direction
+- timezone: UTC.
+- timestamp format: ISO 8601.
+- cell selection: sea.
+- timeout: 30 seconds.
+- automatic retries: none.
+- Stop remaining requests after HTTP 403 or 429.
+
+The probe uses Python's standard library only and does not connect to the application's PostgreSQL database.
+
+### Fields and checks
+
+- HTTP status, content type, response bytes and request duration.
+- UTC request-start and retrieval timestamps.
+- JSON root keys and hourly object.
+- Requested coordinates and returned grid-centre coordinates.
+- Great-circle requested-to-grid offset.
+- Timestamp count, parse validity, ordering, duplicates and observed time steps.
+- Array lengths and null counts/percentages for every requested variable.
+- Units and timezone metadata.
+- Generation-time field and any model/run fields actually exposed in the response.
+- Whether the two requested locations resolve to the same returned grid cell.
+
+### Provisional screening rule
+
+A location receives the script's \`MEETS_INITIAL_SCREEN\` flag only when:
+- the JSON and hourly object parse;
+- all selected variable arrays match the time-array length;
+- timestamps parse, are ordered and are unique;
+- returned grid coordinates are present;
+- both wave_height and ocean_current_velocity have at least 80% non-null values.
+
+The 80% threshold is a project screening target, not a provider guarantee or general scientific standard. A result below the threshold is flagged for review. It is not silently discarded, and a script flag does not equal integration approval.
+
+## 7. Reproducibility
+
+Script:
+\`experiments/source-probes/stage-c/probe_open_meteo_marine.py\`
+
+Run from repository root in Windows PowerShell:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_open_meteo_marine.py
+~~~
+
+The script saves:
+- one raw JSON response per successful location;
+- one combined hourly CSV;
+- one summary JSON containing inputs, timestamps, response metadata and quality metrics.
+
+Local output directory:
+\`data/source-experiments/stage-c/open-meteo-marine/\`
+
+The output directory is excluded by .gitignore. Raw response files should not be committed. The terminal summary and summary.json are sufficient for the first review.
+
+## 8. Results
+
+**Current Stage C local test:** NOT YET RUN  
+**HTTP result:** NOT TESTED  
+**Response parsing:** NOT TESTED  
+**Current data quality:** NOT TESTED  
+**Current Chennai/Kamarajar grid offsets:** NOT TESTED  
+**Current repeatability:** NOT TESTED  
+**Project-specific usage decision:** PENDING final confirmation of the intended non-commercial use and any public demo conditions
+
+Do not fill this section with historical project results. Update it only after the user runs the script and shares the actual output.
+
+## 9. Preliminary assessment
+
+**Recommendation:** retain Open-Meteo Marine in the Stage C core validation portfolio.
+
+Reasons:
+- distinct numeric marine forecast information;
+- historical project evidence of a previous substantial retrieval;
+- no-key bounded test path for eligible non-commercial use;
+- meaningful complementarity with official warnings and aggregate port activity.
+
+Important reasons not to overstate its role:
+- model outputs are forecasts, not observations;
+- current/tide resolution is approximately 8 km;
+- coastal accuracy is limited;
+- returned grid points can differ from requested locations;
+- a grid cell does not represent a port berth, vessel or navigation channel;
+- free service use is non-commercial and has rate limits;
+- model issue/update metadata may not be exposed in every API response.
+
+**Integration approval:** NOT APPROVED. Stage C must inspect actual local output, usage terms and source complementarity before Stage D/E.
+
+## 10. Official references
+
+- Open-Meteo Marine API documentation: https://open-meteo.com/en/docs/marine-weather-api
+- Open-Meteo Terms of Use: https://open-meteo.com/en/terms
+- Open-Meteo data licence: https://open-meteo.com/en/license
+- Open-Meteo pricing and call-count details: https://open-meteo.com/en/pricing
+- Indian Ports Association — Chennai Port details: https://ipa.org.in/port/9
+- Kamarajar Port Limited official location document: https://kamarajarport.in/public/assets/docs/uploads/tender_file/1690355109_8cbda16a6c39565311dd.pdf
+- Stage B2 reassessment: ../stage-b2/candidate-reports/21-open-meteo-marine.md
