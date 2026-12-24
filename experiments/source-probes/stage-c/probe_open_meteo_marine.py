@@ -10,6 +10,7 @@ does not require credentials, and performs at most one GET request per location.
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import math
 import time
@@ -207,6 +208,7 @@ def request_location(location: dict[str, Any]) -> dict[str, Any]:
         "http_status": status_code,
         "content_type": content_type,
         "response_bytes": len(body),
+        "raw_sha256": hashlib.sha256(body).hexdigest(),
         "error": None,
         "error_preview": None,
         "payload": None,
@@ -231,6 +233,7 @@ def request_location(location: dict[str, Any]) -> dict[str, Any]:
         return common
 
     common["payload"] = payload
+    common["raw_body_text"] = body.decode("utf-8")
     return common
 
 
@@ -391,6 +394,7 @@ def summarise_payload(result: dict[str, Any], raw_path: Path) -> dict[str, Any]:
         "retrieved_at_utc": result["retrieved_at_utc"],
         "duration_seconds": result["duration_seconds"],
         "request_url": result["request_url"],
+        "raw_sha256": result.get("raw_sha256"),
         "parse_status": "JSON_AND_HOURLY_OBJECT_PARSED",
         "response_keys": sorted(payload.keys()),
         "requested_coordinate": {
@@ -415,8 +419,8 @@ def summarise_payload(result: dict[str, Any], raw_path: Path) -> dict[str, Any]:
         "hourly_time_count": len(times),
         "valid_iso_time_count": valid_time_count,
         "invalid_time_count": len(times) - valid_time_count,
-        "first_valid_time": times[0] if times else None,
-        "last_valid_time": times[-1] if times else None,
+        "first_forecast_time": times[0] if times else None,
+        "last_forecast_time": times[-1] if times else None,
         "timestamps_chronological": chronological,
         "duplicate_timestamp_count": duplicate_time_count,
         "time_step_minutes_observed": sorted(set(time_steps_minutes)),
@@ -517,9 +521,9 @@ def main() -> int:
         result = request_location(location)
         raw_path = output_dir / f"raw_{location['slug']}.json"
 
-        if result.get("http_status") == 403:
+        if result.get("http_status") in (401, 403):
             result["stop_reason"] = (
-                "HTTP 403 received. Stopping further requests; do not bypass."
+                "HTTP 401/403 received. Stopping further requests; do not bypass access controls."
             )
         elif result.get("http_status") == 429:
             result["stop_reason"] = (
@@ -527,7 +531,7 @@ def main() -> int:
             )
 
         if isinstance(result.get("payload"), dict):
-            write_json(raw_path, result["payload"])
+            raw_path.write_text(result["raw_body_text"], encoding="utf-8")
             summary = summarise_payload(result, raw_path)
             write_hourly_rows(result, hourly_rows)
         else:
@@ -568,7 +572,7 @@ def main() -> int:
             if result.get("error_preview"):
                 print(f"  Response preview: {result['error_preview'][:250]}")
 
-        if result.get("http_status") in (403, 429):
+        if result.get("http_status") in (401, 403, 429):
             print(f"  {result['stop_reason']}")
             break
 
