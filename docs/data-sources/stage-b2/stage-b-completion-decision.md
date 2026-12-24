@@ -83,7 +83,7 @@ The local coverage, response quality, update continuity and permissions of each 
 
 ## 5. Proposed Stage C portfolio for review
 
-The [reconciliation matrix](candidate-reconciliation-matrix.md#4-recommended-stage-c-test-portfolio) proposes **13 validation items plus one conditional comparator**. This is an experiment portfolio, not a commitment to build 14 connectors.
+The [reconciliation matrix](candidate-reconciliation-matrix.md#4-recommended-stage-c-test-portfolio) proposes **14 validation items plus one conditional USGS earthquake comparator**. This is an experiment portfolio, not a commitment to build 14 connectors.
 
 ### Core operational/context candidates
 
