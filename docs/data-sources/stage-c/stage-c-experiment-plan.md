@@ -114,6 +114,8 @@ The historical 2,112-measurement run remains separate historical evidence; it is
 
 **AviationWeather.gov VOMM endpoint/structure screen passed on 2026-12-24.** Both METAR and TAF returned HTTP 200 and one JSON object each. The result is documented in the [AviationWeather.gov Stage C report](reports/aviationweather.md). Rights, repeatability and broader airport coverage remain open.
 
+**GDACS remaining checks are consolidated into one final validation batch.** After pagination, run the offline spatial and temporal/schema audit on the two saved pages, inspect no more than three event-detail/geometry links selected from the closest relevant records, and only perform one later controlled snapshot re-request if a specific update-semantics question remains. Complete the rights review separately. The full checklist and completion criteria are in the [GDACS Stage C report](reports/gdacs.md). Do not repeat the first-page or pagination probes, and do not attempt an exhaustive event harvest.
+
 **GDACS first-page and two-page pagination screens passed on 2026-12-24.** The first page returned 100 features and reached the cap. The bounded pagination comparison then confirmed two distinct pages of 100 event IDs each, with no overlap. Both pages reached the cap, so full-result completeness remains unknown. The next pilot-relevance check is offline analysis of the saved response geometries, not another broad API retrieval. See the [GDACS Stage C report](reports/gdacs.md) and run:
 
 ~~~powershell
