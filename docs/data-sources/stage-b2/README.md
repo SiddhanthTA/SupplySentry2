@@ -2,7 +2,7 @@
 
 **Research date:** 2026-12-24  
 **Branch:** `phase-2/source-feasibility`  
-**Status:** B2.1 documentation coverage screen completed; B2.2 compared three Indian logistics regions but selected no final pilot; B2.3 documentation review completed for core candidates; B2.4 provisional shortlist and multi-region Stage C test plan documented. Local endpoint samples, final data-quality checks and usage-rights confirmation remain pending.
+**Status:** B2.1 documentation coverage screen completed; B2.2 compared five Indian logistics regions but selected no final pilot; B2.3 documentation review completed for core candidates; B2.4 provisional shortlist and five-region Stage C test plan documented. Local endpoint samples, final data-quality checks and usage-rights confirmation remain pending.
 
 ## Purpose
 
@@ -44,13 +44,13 @@ Each transition requires evidence. A failed or inaccessible hosted request is no
 
 ## Current pilot status
 
-**No pilot region has been selected yet.** Chennai–Ennore–Kamarajar and Mumbai–JNPA / Navi Mumbai are co-finalists; Kolkata–Haldia remains a third candidate. The latest FY 2025-26 official figures show the Mumbai/JNPA pair has the largest combined total cargo among these clusters, while Chennai offers a compact two-port cluster with documented road access. These scale figures do not prove API data quality. The focused probe now checks all three candidates, and local PortWatch, IMD, road and aviation-weather evidence must be reviewed before selection.
+**No pilot region has been selected yet.** Five candidates are being compared: Chennai–Ennore–Kamarajar, Mumbai–JNPA / Navi Mumbai, Visakhapatnam, Kolkata–Haldia and Cochin–Kochi. The updated comparison uses FY 2025-26 port cargo figures where available, but throughput is not a source-readiness score. The focused probe checks port records, IMD responses and airport-weather samples across the five regions. Local data quality, road coverage and usage rights must be reviewed before selection.
 
 ## Next work
 
-1. Run the focused, read-only multi-region probe once and review PortWatch, IMD and AviationWeather records for Chennai/Kamarajar, Mumbai/JNPA and Kolkata/Haldia.
+1. Run the focused, read-only five-region probe once and review PortWatch, IMD, Open-Meteo Marine, GDACS and AviationWeather records for all five candidate regions.
 2. Resolve the aviation operational-data gap: public AAI aeronautical reference information is available, but a permitted, practical public machine-readable NOTAM feed has not yet been established.
-3. If road API access can be obtained without starting paid usage, compare TomTom Orbis v2 and HERE Traffic v7 on the same selected corridors in Chennai and Mumbai. Do not share API keys.
+3. If road API access can be obtained without starting paid usage, compare TomTom Orbis v2 and HERE Traffic v7 on equivalent documented port-access corridors across the strongest remaining candidate regions. Do not share API keys.
 4. Decide whether Open-Meteo Marine adds enough information beyond IMD to justify a second weather provider, given the free API's non-commercial restriction.
 5. Select the pilot only after comparing usable local data, not port scale or city preference alone.
 
@@ -60,7 +60,7 @@ Each transition requires evidence. A failed or inaccessible hosted request is no
 - [B2.2 — Pilot-region comparison](pilot-region-comparison.md)
 - [B2.3 — Detailed source evaluation](detailed-source-evaluation.md)
 - [B2.4 — Provisional shortlist and Stage C test plan](source-shortlist-and-stage-c-test-plan.md)
-- [Focused multi-region pilot-candidate PowerShell probe](../../../experiments/source-probes/probe_pilot_region.ps1)
+- [Focused five-region pilot-candidate PowerShell probe](../../../experiments/source-probes/probe_pilot_region.ps1)
 
 ## Scope note
 
