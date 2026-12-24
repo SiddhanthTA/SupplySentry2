@@ -169,7 +169,7 @@ if (-not $script:StopAfterRateLimit) {
     $targetPorts = @(
         foreach ($feature in $allIndiaPorts) {
             $a = Get-FeatureAttributes -Feature $feature
-            if ($null -ne $a -and ([string]$a.portname -match "(?i)Chennai|Kamarajar|Ennore|Mumbai|Jawaharlal Nehru|JNPA|Nhava Sheva|Visakhapatnam|Vishakhapatnam|Vizag|Kolkata|Haldia|Cochin|Kochi")) { $a }
+            if ($null -ne $a -and ([string]$a.portname -match "(?i)Chennai|Madras|Kamarajar|Ennore|Mumbai|Bombay|Jawaharlal Nehru|JNPA|Nhava Sheva|Visakhapatnam|Vishakhapatnam|Vizag|Kolkata|Calcutta|Haldia|Cochin|Kochi")) { $a }
         }
     )
 
@@ -290,7 +290,7 @@ $imdEndpoints = @(
     @{ Name = "IMD Coastal Bulletin v1"; Uri = "https://api.imd.gov.in/api/v1/coastalbulletin" }
 )
 
-$candidateTextPattern = "(?i)Chennai|Tamil.?Nadu|Tamilnadu|Kamarajar|Ennore|Mumbai|Maharashtra|Konkan|Jawaharlal Nehru|JNPA|Nhava Sheva|Visakhapatnam|Vishakhapatnam|Vizag|Andhra Pradesh|Kolkata|Haldia|West Bengal|Cochin|Kochi|Kerala|Bay of Bengal|Arabian Sea"
+$candidateTextPattern = "(?i)Chennai|Madras|Tamil.?Nadu|Tamilnadu|Kamarajar|Ennore|Mumbai|Bombay|Maharashtra|Konkan|Jawaharlal Nehru|JNPA|Nhava Sheva|Visakhapatnam|Vishakhapatnam|Vizag|Andhra Pradesh|Kolkata|Calcutta|Haldia|West Bengal|Cochin|Kochi|Kerala|Bay of Bengal|Arabian Sea"
 
 foreach ($endpoint in $imdEndpoints) {
     if ($script:StopAfterRateLimit) { break }
