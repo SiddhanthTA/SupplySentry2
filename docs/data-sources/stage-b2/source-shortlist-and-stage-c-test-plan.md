@@ -16,14 +16,15 @@ A source is only shortlisted if it fills a distinct role. A second provider that
 |---|---|---|---|---|
 | 1 | IMF PortWatch | Daily port activity signal for candidate ports in Chennai/Kamarajar, Mumbai/JNPA, Visakhapatnam, Kolkata/Haldia and Cochin | Keep | Local port IDs/rows and data-use terms |
 | 2 | IMD marine APIs | Indian port warnings and coastal/sea-area bulletins | Keep | Actual v1 access, local port IDs/layers, payload and reuse rights |
-| 3 | IMD NHAI Highway Nowcast / Highway Warning - 5 Days | Possible official weather-related highway warnings | Access/schema investigation only | API index lists the products, but the reviewed reference does not expose endpoint URLs, fields or access rules |
-| 4 | TomTom Orbis v2 | Road incidents and traffic-flow evidence | First road candidate | API key, same-corridor sample, data density and terms |
-| 5 | HERE Traffic v7 | Road incidents/flow alternative | Comparator only | Account-level usage units, allowance, overage pricing and same-corridor sample |
-| 6 | AviationWeather.gov | Airport weather observations/forecasts and SIGMET warnings | Keep | VOMM, VABB, VOVZ, VECC and VOCI samples and third-party data-reuse review |
-| 7 | GDACS | Global multi-hazard event discovery and geometry | Keep | Local/event sample, parsing, update semantics and terms |
-| 8 | OSM/Geofabrik | Road and infrastructure reference geography | Keep one regional extract | ODbL attribution/derivative handling and extract validation |
-| 9 | Open-Meteo Marine | Coordinate-based marine forecast context | Conditional comparator | Show it adds information beyond IMD; confirm free non-commercial terms fit |
-| 10 | AAI NOTAM/AIS access | Airport/airspace/runway operational restrictions | Access investigation only | No public supported automated feed established |
+| 3 | IMD district warnings / nowcasts | District-level heavy rain, storm, fog and other weather-risk context for roads/airports/ports | High-priority conditional | Current payload, district mapping, update fields and reuse terms |
+| 4 | IMD NHAI Highway Nowcast / Highway Warning - 5 Days | Possible official weather-related highway warnings | Access/schema investigation only | API index lists the products, but the reviewed reference does not expose endpoint URLs, fields or access rules |
+| 5 | TomTom Orbis v2 | Road incidents and traffic-flow evidence | First road candidate | API key, same-corridor sample, data density and terms |
+| 6 | HERE Traffic v7 | Road incidents/flow alternative | Comparator only | Account-level usage units, allowance, overage pricing and same-corridor sample |
+| 7 | AviationWeather.gov | Airport weather observations/forecasts and SIGMET warnings | Keep | VOMM, VABB, VOVZ, VECC and VOCI samples and third-party data-reuse review |
+| 8 | GDACS | Global multi-hazard event discovery and geometry | Keep | Local/event sample, parsing, update semantics and terms |
+| 9 | OSM/Geofabrik | Road and infrastructure reference geography | Keep one regional extract | ODbL attribution/derivative handling and extract validation |
+| 10 | Open-Meteo Marine | Coordinate-based marine forecast context | Conditional comparator | Show it adds information beyond IMD; confirm free non-commercial terms fit |
+| 11 | AAI NOTAM/AIS access | Airport/airspace/runway operational restrictions | Access investigation only | No public supported automated feed established |
 
 ### Separate news/context track
 
