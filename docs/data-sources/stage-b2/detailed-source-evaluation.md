@@ -261,3 +261,87 @@ The highest-priority practical candidates are:
 Supplementary conditional candidates: **CWC AFF** (river/reservoir level forecasts; public portal timestamp is fresh but machine data access is unverified) and **INCOIS wave forecast/ERDDAP** (potential India-focused wave/swell layer; current operational forecast dataset ID still unknown). **Open-Meteo Marine** remains a comparator only if it adds distinct value and its free non-commercial terms fit. **MOSDAC GSMaP_ISRO** remains deferred pending access/freshness clarification. AAI NOTAM access is an unresolved aviation operational gap. Google News RSS is discovery evidence, not a verified event feed.
 
 No source is approved for integration at the end of B2.3.
+
+
+## 3. Documentation update — access, terms and version checks (24 December 2026)
+
+This dated update supersedes any earlier wording that treated a public endpoint or developer page as enough to establish permission.
+
+### IMF PortWatch — keep conditional until written clarification
+
+The IMF's current general Copyright and Usage terms say that systematic downloading of IMF Content requires written permission. The same page contains a separate reuse regime for qualifying published IMF statistical data. The reviewed terms do not clearly establish that the PortWatch ArcGIS layers and every underlying element in them fall within that exception. Some PortWatch indicators are AIS-derived and the rights chain may include third-party data.
+
+**Decision:** retain PortWatch because its daily port-activity indicator is distinct and useful, but do not schedule recurring automated retrieval or assume that persistence, public display, derived use or redistribution is permitted. Obtain written confirmation identifying the exact PortWatch layer/product and intended use. Public layer metadata visibility is not a licence conclusion.
+
+Official policy: [IMF Copyright and Usage](https://www.imf.org/en/About/copyright-and-terms).
+
+### IMD — current portal is visible, access entitlement is not fully specified
+
+The current IMD API reference documents the v1 marine products:
+- /api/v1/portwarning and an optional port ID filter;
+- /api/v1/seabulletin;
+- /api/v1/coastalbulletin.
+
+It also lists district warning, district nowcast, River Basin QPF and two NHAI highway warning products. The API index exposes the current Data Access Portal and a registration/login route. It documents product names, endpoint paths and sample fields, but the public pages reviewed do not clearly state the exact authentication/entitlement process, request quota, automated retrieval conditions or storage/display terms for the current v1 products. An older manual mentioning IP whitelisting covers an earlier API generation; do not transfer that requirement to v1 without confirmation.
+
+The South Tamilnadu coast sample attributed to ACWC Chennai is a historical documentation example. It is **not** proof that a current North Chennai / Kamarajar port layer or warning exists.
+
+**Decision:** keep marine products high priority but conditional. For NHAI highway products, request official endpoint/schema details first; do not construct undocumented URLs. Treat river-basin QPF as forecast rainfall, not river level or flood observation.
+
+Official references: [IMD API reference](https://api.imd.gov.in/public/api_reference.html) and [IMD Data Access Portal](https://api.imd.gov.in/public/).
+
+### TomTom Orbis — version and allowance details
+
+The current TomTom Orbis Traffic API v2 market-coverage page marks India as supported for both Traffic Incidents and Traffic Flow. The current pricing page lists free monthly allowances for relevant products: 2,500 requests for Traffic Incidents API Details and 20,000 for Traffic Flow Segment Data. TomTom's Freemium plan documentation says that once a product's free allowance is exhausted, further requests for that API are blocked until allowance renewal; the Freemium plan does not require a credit card.
+
+A product-page/version distinction must be preserved: the market-coverage result used in this review is explicitly **Service version 2**; older repository notes referenced a version 1 market-coverage URL. Stage C must check the correct Orbis v2 product and its own coverage/parameters. A country-level market tick is not proof of dense incident coverage on a specific Chennai road.
+
+**Decision:** preferred first road test candidate, conditional on a legitimate API key, the exact free quota, account terms and a bounded same-corridor response sample. No key/account was created, and no paid usage began.
+
+Official references: [TomTom Orbis v2 market coverage](https://docs.tomtom.com/traffic-api/documentation/tomtom-orbis-maps/v2/product-information/market-coverage), [TomTom pricing](https://docs.tomtom.com/pricing) and [Freemium plan rules](https://docs.tomtom.com/platform/documentation/my-tomtom/plans-balance-and-top-ups).
+
+### HERE Traffic v7 — alternate, not an additional core source
+
+HERE's current coverage table explicitly lists India - South, India - Central and India - North for incident and flow products. The API describes flow as speed/congestion on covered road segments and incidents as events affecting traffic. The static public pages reviewed did not establish a comparable, exact free monthly allowance and overage price for our intended API usage.
+
+**Decision:** comparator only. Do not include HERE in the source set alongside TomTom unless a same-corridor test shows material complementary coverage or access/pricing makes it clearly preferable.
+
+Official references: [HERE Traffic coverage](https://docs.here.com/traffic-api/docs/traffic-here-traffic-api-v7-coverage-information) and [HERE real-time traffic concepts](https://docs.here.com/traffic-api/docs/real-time-traffic-here-traffic-api-v7-concepts).
+
+### AviationWeather.gov and AAI — distinguish weather from operational restrictions
+
+AviationWeather.gov's current machine API documentation lists worldwide METAR and TAF, worldwide SIGMET, JSON/GeoJSON and other output formats, a 30-day historical query window, a 100-request-per-minute limit and a maximum of 400 results for most endpoints. It documents HTTP 204 as a valid no-data response. Most METARs update roughly hourly. These records are airport/aviation weather observations, forecasts and warnings; they are not cargo-flight identities, delay/cancellation status or confirmed airport closures.
+
+AAI's Central Aeronautical Data Access Portal says users must register and that account activation follows administrator verification/approval. It describes NOTAM and METEO message retrieval for aviation stakeholders. The reviewed page does not establish that a student project is eligible for an account, that a public developer API exists, or that unattended automated retrieval and downstream display/storage are allowed.
+
+**Decision:** AviationWeather is the first aviation-weather candidate; AAI is an access inquiry only. Preserve the air operational-data gap until a permitted NOTAM/flight-status feed is established or synthetic events are used explicitly as synthetic.
+
+Official references: [AviationWeather.gov Data API](https://aviationweather.gov/data/api/) and [AAI Central Aeronautical Data Access Portal](https://amhs.aai.aero/cadas-ats/webportal.html).
+
+### GDACS — shared hazard discovery, not authority confirmation
+
+GDACS documents free API access and GeoJSON search resources. Its terms explain that some earthquake, tsunami and cyclone alerts are generated automatically and are not necessarily reviewed by experts before publication; they may be uncertain or erroneous. GDACS says its products do not substitute for official local/national alerts, may not be complete or timely, and should be independently validated.
+
+**Decision:** keep as a high-priority shared hazard-discovery candidate. Store alert level, event/episode IDs, source timestamps and geometry, and preserve uncertainty/provenance. Require corroboration from competent official sources before treating an alert as a confirmed transport disruption.
+
+Official references: [GDACS API quickstart](https://www.gdacs.org/Documents/2025/GDACS_API_quickstart_v2.pdf) and [GDACS terms of use](https://www.gdacs.org/documents/2025/GDACS_Terms_of_use_Mar_25.pdf).
+
+### INCOIS and CWC — useful specialist candidates, but not yet usable feed approvals
+
+INCOIS describes an operational WAVEWATCH III wave forecast at 8 km horizontal resolution and 3-hour temporal resolution, with significant wave, swell, wind-sea and wave-period variables over a broad Indian Ocean domain. The RSMC download page exposes NetCDF resources, but the current freshness of the downloadable file set was not consistently established in the reviewed page representation; its linked Terms & Conditions page could not be inspected in this pass. The existence of the INCOIS ERDDAP server does not prove that the operational RSMC forecast is exposed there as a current dataset.
+
+CWC's public Advisory Flood Forecast portal displayed a model-run timestamp and update-cycle description during prior documentation review. Its 2024 performance report describes 7-day forecasts over 20 basins with 200 water-level and 138 reservoir-inflow forecast stations. The public portal's timestamp and report do not establish an open, stable machine-readable endpoint for station forecasts.
+
+**Decision:** retain INCOIS and CWC as conditional supplements. Stage C should identify the exact dataset or data-loading interface first. Do not scrape undocumented page internals or guess hidden endpoints. Do not treat a CWC or INCOIS forecast as an observed closure or actual road condition.
+
+Official references: [INCOIS RSMC wave forecast](https://www.incois.gov.in/oceanservices/osf_w_rsmc.jsp), [INCOIS RSMC downloads](https://incois.gov.in/oceanservices/rsmc_download.jsp), [INCOIS ERDDAP](https://erddap.incois.gov.in/erddap/index.html), [CWC AFF portal](https://aff.india-water.gov.in/home.php) and [CWC 2024 performance appraisal report](https://cwc.gov.in/sites/default/files/appraisal-report-2024-publicationcompressed.pdf).
+
+### Open-Meteo, USGS and OSM — licence boundaries
+
+- **Open-Meteo:** Free API terms permit non-commercial use below 10,000 calls/day, 5,000/hour and 600/minute, with data under CC BY 4.0 and attribution. The free API service itself is not licensed for commercial use. Public research at public institutions and educational content are examples in the terms; that does not automatically settle future commercial deployment. Use only if the intended use remains within the free service terms, or obtain a suitable paid plan with explicit user approval. Official: [terms](https://open-meteo.com/en/terms), [licence](https://open-meteo.com/en/license).
+- **USGS:** USGS-authored/produced data are U.S. public domain and USGS requests source credit; third-party photographs, graphics and other material can have separate rights. Official: [USGS copyrights and credits](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits).
+- **OpenStreetMap:** OSM data are ODbL. Credit OSM and contributors; if an adapted/derived database is distributed, share-alike obligations may apply. Distinguish a produced work/map from distribution of a derivative database. Official: [OSM copyright and licence](https://www.openstreetmap.org/copyright).
+
+### B2.3 conclusion
+
+The documentation review identifies a small number of distinct candidates but **does not clear provider permissions**. The access/usage-rights register is the source of truth for each outstanding gate. Stage C should test only permitted access paths, with no paid requests or account creation without the user's approval.
