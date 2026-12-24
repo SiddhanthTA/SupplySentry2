@@ -4,7 +4,7 @@ Run these scripts from the repository root in Windows PowerShell. Stage C probes
 
 ## Current Stage C instruction
 
-Batch 1A Open-Meteo Marine's bounded technical sample has been run and reviewed. Batch 1B AviationWeather.gov's VOMM METAR/TAF endpoint and structure screen has passed. GDACS's first-page and two-page pagination screens have also passed: two pages returned 200 distinct event IDs, but each page hit the 100-record cap. The next local test is an offline proximity analysis of the two saved raw pages:
+Batch 1A Open-Meteo Marine's bounded technical sample has been run and reviewed. Batch 1B AviationWeather.gov's VOMM METAR/TAF endpoint and structure screen has passed. GDACS's first-page and two-page pagination screens have also passed: two pages returned 200 distinct event IDs, but each page hit the 100-record cap. The next local step is the first part of the consolidated GDACS final validation batch: offline proximity analysis of the two saved raw pages:
 
 ```powershell
 py -3.12 .\experiments\source-probes\stage-c\analyze_gdacs_pilot_proximity.py --run-dir .\data\source-experiments\stage-c\gdacs-pagination\run_20261224T125127Z
