@@ -192,7 +192,50 @@ Existing report: [Open-Meteo Weather and Marine APIs](../stage-b/open-meteo-weat
 
 Existing B1 screening: [OSM and Geofabrik entries](../source-screening-stage-b1.md).
 
-## 3. Candidates not promoted at this point
+## 3. Supplementary India-specific hazard candidates discovered after B1
+
+These sources were not part of the original 79-entry B1 inventory. Their screening is recorded separately in the [India hazard-source addendum](india-hazard-source-addendum.md), so the B1 totals remain unchanged.
+
+### 3.1 Central Water Commission (CWC) — Advisory Flood Forecast
+
+**What it adds:** Seven-day forecasts of river water levels and reservoir inflows across major Indian river basins. This can provide a distinct inland-flood forecast signal relevant to road corridors and logistics assets near rivers/reservoirs. It is not a road closure feed.
+
+**Documentation and current portal evidence:**
+- CWC's 2024 appraisal material describes forecasts for 20 major basins, with 200 water-level forecast stations and 138 reservoir-inflow forecast stations.
+- The stated update cycle is every three hours.
+- The live [CWC AFF portal](https://aff.india-water.gov.in/home.php) displayed `Last model run: 2026-12-24 15:45` when inspected on 2026-12-24.
+- The portal is labelled Beta and warns that forecasts are uncertain due to rainfall forecasts, reservoir releases, drainage congestion and other factors.
+
+**Access gap:** The portal HTML and last-run timestamp are publicly viewable, but no stable public machine-readable forecast endpoint, response schema or bulk retrieval procedure has yet been verified. The focused probe captures the last-run timestamp and script references to help identify the portal's data-loading mechanism.
+
+**B2 disposition:** `CONDITIONAL — HIGH VALUE TO INVESTIGATE`. Continue only if the actual station-level forecast data are accessible, fresh, spatially useful and permitted for academic storage/display.
+
+### 3.2 INCOIS — operational wave forecasts and ERDDAP
+
+**What it adds:** Gridded ocean-state forecast variables that may complement IMD marine bulletins and Open-Meteo Marine, especially significant wave height, swell and wind-sea state.
+
+**Documentation evidence:**
+- INCOIS's RSMC wave page documents a WAVEWATCH III operational model at 8 km × 8 km horizontal resolution and three-hourly temporal resolution.
+- Listed variables include significant wave height, swell wave height, wind-sea height and several wave-period measures.
+- Published spatial domain is 20°E–140°E and 80°S–30°N.
+- INCOIS runs an ERDDAP service that supports standardised programmatic gridded and tabular data subsets in common formats.
+
+**Access gap:** The existence of ERDDAP does not prove the operational RSMC wave forecast is exposed as a current dataset. A matching dataset ID, time coverage, regional bounds, variables, update cycle, access format and reuse rights must be verified. The focused probe lists candidate grid datasets; it does not download a forecast grid.
+
+**B2 disposition:** `CONDITIONAL — HIGH VALUE TO INVESTIGATE`. Keep only if a current, accessible wave/ocean dataset can be queried for candidate port locations and adds useful information beyond IMD and Open-Meteo.
+
+### 3.3 MOSDAC / ISRO — GSMaP_ISRO Rain
+
+**What it adds:** Gauge-adjusted satellite rainfall estimates, documented at 0.1° spatial and hourly temporal resolution from March 2000 onward.
+
+**Limitations:**
+- Current product page identifies Version 1.0 as Beta.
+- The page says science products are downloaded through MOSDAC Single Sign-On, while metadata lists Open Access.
+- It says further data will be added intermittently, so hourly grid resolution does not establish near-real-time freshness.
+
+**B2 disposition:** `DEFER — ACCESS/FRESHNESS CLARIFICATION REQUIRED`. Reconsider only if a rainfall observation/history gap remains after IMD, CWC and existing hazard sources are evaluated.
+
+## 4. Candidates not promoted at this point
 
 | Candidate | Why it is not in the first pilot set |
 |---|---|
@@ -205,7 +248,7 @@ Existing B1 screening: [OSM and Geofabrik entries](../source-screening-stage-b1.
 | USGS earthquake feed | Public structured earthquake data may be useful, but GDACS already provides multi-hazard earthquake discovery; include USGS only if testing shows a clear quality/history/field advantage |
 | Copernicus Marine/CEMS/GloFAS/GFM | Potentially useful specialist layers, but product complexity, account/download workflow and incremental value should be assessed only if the first source set leaves a material gap |
 
-## 4. B2.3 conclusion
+## 5. B2.3 conclusion
 
 The highest-priority practical candidates are:
 
