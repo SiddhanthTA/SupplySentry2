@@ -4,7 +4,7 @@
 **Branch:** `phase-2/source-feasibility`  
 **Source:** Global Disaster Awareness and Coordination System (GDACS)  
 **Pilot geography:** Chennai–Ennore–Kamarajar, Tamil Nadu, India  
-**Current status:** **ENDPOINT, GEOJSON PARSING AND TWO-PAGE PAGINATION SCREEN PASSED; PILOT PROXIMITY AND RIGHTS CHECKS PENDING**
+**Current status:** **ENDPOINT, GEOJSON PARSING, TWO-PAGE PAGINATION AND OFFLINE PROXIMITY SCREEN COMPLETED; CONSOLIDATED TEMPORAL/SCHEMA AUDIT AND RIGHTS REVIEW PENDING**
 
 ## 1. Purpose and project role
 
@@ -74,25 +74,46 @@ Run ID `20261224T125127Z`:
 
 ### Consolidated final GDACS validation batch
 
-The remaining GDACS checks should be run together and reviewed together. Do not create a sequence of one-off reruns.
+The final checks are grouped into one bounded offline audit. The user has completed the spatial analysis; the remaining executable audit is now available as:
 
-**F1 — Offline spatial, temporal and schema audit of the 200 saved features**
+`experiments/source-probes/stage-c/validate_gdacs_saved_pages.py`
 
-Use the saved raw pages to report pilot-box coordinate matches, nearest-event distances to both port reference points, and counts within 25/50/100/250 km screening bands. Also audit event-ID presence and uniqueness, event type and alert-level values, timestamp parsing/timezone semantics, requested-window consistency, numeric/geographically valid coordinates, geometry types, missing required properties, and event start/end/modification-time anomalies. Screening bands are prioritisation aids, not GDACS impact radii. A Point/centroid may be a coarse location rather than the hazard footprint.
+**Completed spatial evidence — user-run 2026-12-24**
 
-**F2 — Small event-detail and geometry-link check**
+The existing proximity analysis read the two saved pages and made zero network requests:
 
-If the offline audit identifies events plausibly near the pilot, select at most three representative events (prefer the closest distinct event types where available). Inspect their documented detail and geometry URLs with a small bounded request count. Record HTTP status, content type, response shape, geometry type, coordinate coverage and whether detailed geometry improves on the list-page Point. Do not fetch every event or linked report indiscriminately. Do not treat a geometry boundary as an impact footprint without provider semantics.
+- 200 features analysed; all 200 had coordinate data and all were `Point` geometries.
+- All 200 event IDs were present and unique in the CSV; no missing event IDs, event types, alert levels, `fromdate`, `todate` or `datemodified` values were found in the generated event rows.
+- Event types: 182 EQ, 15 FL and 3 TC. Alert levels: 199 Green and 1 Orange.
+- Zero coordinate vertices fell inside the coarse pilot bounding box.
+- Zero records were within 25, 50, 100 or 250 km of either port.
+- Nearest returned event: an earthquake in Myanmar, 1,692.368 km from Kamarajar Port; nearest to Chennai Port was 1,702.727 km away.
 
-**F3 — Snapshot/update semantics**
+This means the returned two-page sample has no apparent local proximity to the Chennai–Ennore–Kamarajar pilot. It does not prove the entire 14-day query has no relevant events because both pages reached the 100-record cap. The two-page sample was also point-based, not a complete hazard footprint.
 
-Do not run a stress test. Use the saved first-page response as the baseline and, only if a real field-semantic question remains, make one later controlled re-request of the same query. Compare event IDs, datemodified, event dates and alert levels. One later snapshot can show whether the returned page changed; it cannot establish a stable update SLA or prove unchanged records are current.
+**F1 — Consolidated offline temporal and schema audit (prepared; user run pending)**
 
-**F4 — Rights and operational-use decision**
+Run the new audit script against the same saved pagination run. It reads both raw pages and the pagination summary, makes no network requests, and writes a JSON summary plus a per-event CSV. It checks event-ID presence/uniqueness within and across pages; required property presence; event and alert values; timestamp parsing and timezone awareness; event start/end ordering; calendar-date overlap with the requested window; geometry type and coordinate validity; pilot-box matches; and the same port-distance bands.
 
-Review current GDACS terms and attribution requirements for the intended academic prototype. Record separately whether the terms allow automated retrieval, local retention of raw responses, storage of extracted fields, derived analysis, dashboard display and redistribution. If any condition is unclear, classify GDACS as conditional and seek provider clarification before production use. Public endpoint availability is not evidence of reuse permission.
+Naive timestamps are preserved as timezone-naive. The script does not silently assign UTC. The query-window comparison uses calendar dates and does not claim exact instant-level semantics.
 
-**Completion rule:** GDACS can be marked technically screened for the pilot only after F1 and F2 are reviewed. F3 is a limited snapshot check, not a reliability claim. Rights must be separately resolved before production integration. Even after these checks, GDACS alerts are hazard-awareness evidence, not confirmation of asset damage, port closure, route interruption or company exposure.
+~~~powershell
+py -3.12 .\\experiments\\source-probes\\stage-c\\validate_gdacs_saved_pages.py --run-dir .\\data\\source-experiments\\stage-c\\gdacs-pagination\\run_20261224T125127Z
+~~~
+
+**F2 — Event-detail and geometry-link check (not warranted for this returned sample)**
+
+The offline proximity result found no returned event within the 250 km project screening threshold and no coordinate inside the pilot box. Therefore, no event-detail or polygon request is being made for this sample. This is a deliberate scope decision, not a failed endpoint test. The 250 km threshold is only a prioritisation rule, not a provider-defined impact radius. If a later relevant sample produces nearby events, inspect at most three event-detail/geometry resources using the documented API methods.
+
+**F3 — Snapshot/update semantics (deferred)**
+
+No later snapshot request is being made now. The current two-page sample is geographically remote from the pilot, and no specific unresolved update-semantics question requires another request. A one-time comparison can be revisited in Stage D if GDACS remains a candidate after source-portfolio comparison. No update SLA or long-term reliability claim is made.
+
+**F4 — Rights and operational-use review (conditional)**
+
+The API quick-start requests acknowledgement as “Global Disaster Awareness and Coordination System, GDACS” and points users to the March 2025 disclaimer. That disclaimer warns about model uncertainty, the need for validation by authoritative sources, and the lack of a completeness/timeliness guarantee. Those statements are not a full licence determination for all intended uses. The reviewed material does not conclusively settle automated retrieval, raw-response retention, storage of extracted fields, derived analytics, dashboard display or redistribution. Keep GDACS conditional and seek provider clarification before production or public-facing use if these activities are intended.
+
+**Completion rule:** the spatial screen is complete; run and review F1 before closing the technical data-quality audit. F2 is not applicable to this returned sample unless a nearby candidate exists. F3 is deferred, not passed. Rights remain a separate condition. GDACS alerts are hazard-awareness evidence, not confirmation of asset damage, port closure, route interruption or company exposure.
 
 ### Offline pilot-proximity follow-up
 
@@ -130,11 +151,11 @@ The official documents reviewed here do not settle every condition for long-term
 
 ## 6. Preliminary assessment
 
-**Preliminary assessment: retain as a high-priority cross-mode hazard-discovery candidate; endpoint, GeoJSON parsing and bounded two-page pagination screens passed. Pilot proximity, event-detail geometry usefulness and rights checks remain open.**
+**Preliminary assessment: retain as a cross-mode hazard-discovery candidate for comparative evaluation, but the tested Chennai pilot sample showed no nearby events. Endpoint, GeoJSON parsing, bounded pagination and spatial proximity screens are complete. The consolidated temporal/schema audit remains to be run; detail-geometry retrieval is not warranted for this geographically remote sample; rights remain conditional.**
 
-The user-run sample confirms a reachable GeoJSON search interface with usable event identifiers, event types, alert levels, dates, modification times, point geometries and severity fields. The 100-record cap was reached, so completeness remains unverified. The coarse pilot-box count was zero for this page and is not a local-impact determination.
+The user-run sample confirms a reachable GeoJSON search interface. Across the two saved pages, 200 unique event IDs were returned, all with Point geometries and no coordinate vertices inside the pilot box. The nearest point was over 1,690 km from either port. The 100-record cap was reached on both pages, so the full result set remains unknown. The consolidated offline audit is prepared but its temporal/schema findings have not yet been produced.
 
-No full-inventory or local-impact claim is made, and production integration is not approved. The remaining checks are consolidated in the final validation batch above: offline spatial/temporal/schema audit, at most three selected detail/geometry checks if relevant events are found, and one later snapshot re-request only if a specific update-semantics question remains. Rights are reviewed separately.
+No full-inventory or local-impact claim is made, and production integration is not approved. The user's proximity outputs and generated CSV/summary should remain local experiment artifacts and should not be committed. Run F1 with the new offline audit script; no extra F2 or F3 requests are currently justified. Rights review remains open.
 
 ## 7. Official references
 
