@@ -72,6 +72,28 @@ Run ID `20261224T125127Z`:
 
 **Interpretation:** the two-page pagination mechanism passed this bounded screen. Exhaustive collection is not a Stage C requirement; the next useful question for this pilot is whether the 200 returned event geometries are geographically close enough to merit further hazard-specific investigation.
 
+### Consolidated final GDACS validation batch
+
+The remaining GDACS checks should be run together and reviewed together. Do not create a sequence of one-off reruns.
+
+**F1 — Offline spatial, temporal and schema audit of the 200 saved features**
+
+Use the saved raw pages to report pilot-box coordinate matches, nearest-event distances to both port reference points, and counts within 25/50/100/250 km screening bands. Also audit event-ID presence and uniqueness, event type and alert-level values, timestamp parsing/timezone semantics, requested-window consistency, numeric/geographically valid coordinates, geometry types, missing required properties, and event start/end/modification-time anomalies. Screening bands are prioritisation aids, not GDACS impact radii. A Point/centroid may be a coarse location rather than the hazard footprint.
+
+**F2 — Small event-detail and geometry-link check**
+
+If the offline audit identifies events plausibly near the pilot, select at most three representative events (prefer the closest distinct event types where available). Inspect their documented detail and geometry URLs with a small bounded request count. Record HTTP status, content type, response shape, geometry type, coordinate coverage and whether detailed geometry improves on the list-page Point. Do not fetch every event or linked report indiscriminately. Do not treat a geometry boundary as an impact footprint without provider semantics.
+
+**F3 — Snapshot/update semantics**
+
+Do not run a stress test. Use the saved first-page response as the baseline and, only if a real field-semantic question remains, make one later controlled re-request of the same query. Compare event IDs, datemodified, event dates and alert levels. One later snapshot can show whether the returned page changed; it cannot establish a stable update SLA or prove unchanged records are current.
+
+**F4 — Rights and operational-use decision**
+
+Review current GDACS terms and attribution requirements for the intended academic prototype. Record separately whether the terms allow automated retrieval, local retention of raw responses, storage of extracted fields, derived analysis, dashboard display and redistribution. If any condition is unclear, classify GDACS as conditional and seek provider clarification before production use. Public endpoint availability is not evidence of reuse permission.
+
+**Completion rule:** GDACS can be marked technically screened for the pilot only after F1 and F2 are reviewed. F3 is a limited snapshot check, not a reliability claim. Rights must be separately resolved before production integration. Even after these checks, GDACS alerts are hazard-awareness evidence, not confirmation of asset damage, port closure, route interruption or company exposure.
+
 ### Offline pilot-proximity follow-up
 
 Added `experiments/source-probes/stage-c/analyze_gdacs_pilot_proximity.py`. It reads the two saved raw page files from the pagination run, makes no API requests, and reports point/geometry-vertex matches inside the coarse pilot box plus straight-line distance to the Chennai and Kamarajar reference points. It writes a per-event CSV and summary JSON beside the existing local run files. Distances are only proximity screening, not hazard-impact radii. Run:
