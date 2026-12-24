@@ -2,15 +2,27 @@
 
 Run these scripts from the repository root in Windows PowerShell. They perform small, one-time GET requests and print compact response summaries. They do not save complete source responses or repeat calls to test limits.
 
-## Run
+## Current Stage C instruction
 
-Before switching branches, make sure any local changes are committed or safely stashed. From the repository root:
+The active first test is the isolated Open-Meteo Marine probe at `stage-c/probe_open_meteo_marine.py`. Run it from the repository root with:
 
 ```powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_open_meteo_marine.py
+```
+
+The older `probe_pilot_region.ps1` is a Stage B exploratory draft that bundles multiple providers and regions. It is **not** the Stage C first test and must not be run as part of Batch 1A. The general discovery probe is also not the current batch instruction. Follow the [Stage C experiment plan](../../docs/data-sources/stage-c/stage-c-experiment-plan.md) and [progress matrix](../../docs/data-sources/stage-c/stage-c-progress-matrix.md).
+
+## Run
+
+Before switching branches or pulling updates, inspect your local working tree and protect any uncommitted work. From the repository root:
+
+```powershell
+git status --short
+git branch --show-current
 git fetch origin
 git switch phase-2/source-feasibility
-git pull origin phase-2/source-feasibility
-powershell -NoProfile -ExecutionPolicy Bypass -File .\experiments\source-probes\probe_pilot_region.ps1
+git pull --ff-only origin phase-2/source-feasibility
+py -3.12 .\experiments\source-probes\stage-c\probe_open_meteo_marine.py
 ```
 
 For PowerShell 7, `pwsh -NoProfile -File ...` is also fine.
