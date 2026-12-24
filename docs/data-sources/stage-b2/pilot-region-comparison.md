@@ -127,9 +127,9 @@ Weaknesses / unknowns:
 - Traffic API density around port access and NH49/NH17 has not been sampled.
 - The VOCI METAR/TAF sample is pending.
 
-## 5. Why no pilot should be locked yet
+## 5. Why the documentation does not prove a source-coverage winner
 
-The five candidate regions have enough documented maritime, road, airport and national/global context coverage to justify a focused local comparison. Documentation does not prove which candidate returns the most useful local records.
+The five candidate regions have enough documented maritime, road, airport and national/global context coverage to justify a focused local comparison. Documentation does not prove which candidate returns the most useful local records. This remains true after the working pilot recommendation in Section 9: Chennai is selected as the first test boundary for Stage C, not declared the region with the best live source coverage.
 
 Mumbai/JNPA has the highest combined cargo throughput in this candidate set, while Chennai has a compact two-port cluster. Visakhapatnam adds a high-throughput east-coast single-port cluster with a direct NH-16 connector. Cochin adds a southwest-coast port with documented nearby international-airport access. Kolkata–Haldia adds an eastern-coast two-dock comparison but has a wider geography. None of these scale or infrastructure facts proves better API coverage.
 
@@ -169,12 +169,9 @@ The recommendation becomes final only after the following checks:
 
 If PortWatch or IMD cannot provide usable local records for a candidate, do not hide that weakness. Compare the remaining regions using the same criteria. If none offers sufficient evidence across the required modes, document the gap and revise the pilot boundary rather than pretending coverage exists.
 
-## 8. B2.2 decision
+## 8. B2.2 initial decision checkpoint
 
-- **Candidate set:** Chennai–Ennore–Kamarajar; Mumbai–JNPA / Navi Mumbai; Visakhapatnam; Kolkata–Haldia; Cochin–Kochi.
-- **Decision state:** `PILOT_NOT_SELECTED`; select one only after comparative local endpoint samples and source-terms checks.
-
-B2.3 documentation review and B2.4 shortlist/test planning are complete. The next step is Stage C: run the focused five-region probe, review actual records, then compare the same road and airport source families across the strongest remaining candidates.
+At the first B2.2 draft checkpoint, the five-region candidate set was retained without choosing a working pilot because no local endpoint samples had been reviewed. That was an interim research status. Section 9 records the later documentation-only recommendation for the first Stage C test boundary. Local source adequacy and provider permissions remain unverified.
 
 
 ## 9. Stage B documentation decision — working pilot recommendation (24 December 2026)
