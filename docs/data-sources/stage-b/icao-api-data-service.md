@@ -151,7 +151,15 @@ A later evaluation would need to:
 5. make a low-volume sample query and preserve a sanitised schema;
 6. confirm whether academic use, team access, PostgreSQL storage and public dashboard display are allowed under the current terms.
 
-## 12. Provisional assessment
+## Additional NOTAM-specific caveat discovered during Stage B
+
+The ICAO API Data Service sample catalogue includes entries labelled Realtime NOTAMs and Stored NOTAMs. However, an ICAO Asia/Pacific regional working paper (AAITF/21-WP/07, presented 19–22 May 2026) explicitly states that, although the ICAO API Data Service remained operational, its NOTAM database had **not been updated since late 2025**. The paper says the 2026 APAC NOTAM analysis therefore relied on NOTAM checklists issued by States/Administrations rather than that database.
+
+This finding applies specifically to the ICAO NOTAM database and must not be generalised to every ICAO API. It does, however, mean that the existence of a "Realtime NOTAMs" sample entry is not proof of a functioning current feed. Do not select ICAO as a live NOTAM source unless a fresh authenticated query demonstrates current data and the update stream has resumed. The licensing restrictions described above remain a separate blocker.
+
+**Official evidence:** [ICAO AAITF/21-WP/07, 19–22 May 2026](https://www.icao.int/sites/default/files/APAC/Meetings/2026/2026%20AAITF21/03-Working-Papers/WP07%20NOTAM%20Proliferation%20Analysis.pdf) (section 2.2, page 2).
+
+## 13. Provisional assessment
 
 **Provisional fit: useful aviation reference/statistics catalogue, but not yet a proven core operational-disruption source.**
 
