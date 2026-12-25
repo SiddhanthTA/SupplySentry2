@@ -5,7 +5,7 @@
 **Source role:** Aggregate daily port-activity and estimated maritime trade context  
 **Transport mode:** Maritime  
 **Pilot:** Chennai Port and Kamarajar Port, Tamil Nadu, assessed separately  
-**Status:** **PROBE PREPARED; USER-RUN TEST PENDING**
+**Status:** **BOUNDED USER-RUN TECHNICAL SCREEN COMPLETE; CONDITIONAL PASS; RIGHTS REVIEW OPEN**
 
 ## 1. Purpose and project fit
 
@@ -215,4 +215,97 @@ A returned row or HTTP 200 is not enough to approve the source. PortWatch remain
 
 ## 10. User-run results and final disposition
 
-Pending. Do not enter technical results or a source disposition until the user has run the dedicated probe and shared the terminal output and `summary.json`.
+### Run record
+
+- **Run ID:** \`20261225T102714Z\`
+- **Run start:** 2026-12-25 10:27:14 UTC
+- **Requests:** 9 of the 12-request cap; sequential; no retries; no credentials.
+- **HTTP result:** all 9 requests returned HTTP 200 and valid JSON. No errors, access-control responses or rate-limit responses.
+- **Observed outputs:** both service metadata objects, two candidate port records, two daily row counts, two oldest rows and two sets of five latest rows.
+- **Local output:** only the compact \`summary.json\` was written. No bulk data, database or application files were changed.
+
+The terminal displayed a Python \`SyntaxWarning\` because the Windows path in the module docstring contained an unescaped backslash. It was non-fatal: the complete run proceeded and the result file was written. The module docstring has since been made raw-string-safe in the repository. The probe has also been extended with date-part, row-identity and additive reconciliation diagnostics for any future run. The submitted evidence remains the original user-run summary; the corrected script has **not** been rerun, and no rerun is needed for this bounded screen.
+
+### F1 — Service access and metadata: PASS
+
+Both current services were reached:
+
+- Port reference: \`PortWatch_ports_database\`, a point Feature Layer. \`portid\` is a string field. Its data-edit timestamp was 2026-11-21 00:37:17 UTC; schema edit was 2026-01-07 16:56:29 UTC.
+- Daily table: \`Daily_Ports_Data\`. \`date\` is \`esriFieldTypeDateOnly\`; \`portid\` is a string field. The service maximum record count is 1,000 and pagination is supported. Its data/schema edit timestamp was 2026-12-22 14:11:47 UTC.
+- Both metadata objects report a UTC date-field time reference. No key or account was required.
+
+The two schemas contain the fields needed for the intended bounded port-activity test. This establishes endpoint and schema access, not an entitlement for bulk extraction.
+
+### F2 — Port identity and pilot coverage: CONDITIONAL PASS
+
+The India-filtered name query returned exactly two records, with no transfer-limit flag and two distinct Port IDs:
+
+| PortWatch record | Port ID | Published LOCODE field | Published point attributes |
+|---|---|---|---|
+| Chennai (Madras) | \`port235\` | null | 13.10046724, 80.29425074 |
+| Kamarajar Port | \`port534\` | \`IN ENR\` | 13.27933099, 80.33854581 |
+
+Both points fall inside the coarse pilot bounding box. Their attribute coordinates are approximately 20.46 km apart, consistent with separate port reference points. The query requested geometry, but the returned sample summary did not contain an ArcGIS geometry object or spatial reference; the usable coordinates came from the layer's \`lat\` / \`lon\` attributes. They must therefore be treated as source reference coordinates, not verified berth, gate or boundary geometry.
+
+The separate Kamarajar Port name and Port ID are valuable. Do not merge it with Chennai Port.
+
+**Cross-reference caution:** PortWatch supplies no LOCODE for Chennai. The Stage C UN/LOCODE report records \`INMAA\` as a broad Chennai location reference, not a dedicated terminal identifier. PortWatch's Kamarajar row supplies \`IN ENR\`; the UN/LOCODE report identifies \`INENR\` as Ennore, a maritime-function area-level location reference with no coordinates in the investigated release. That report found no location row specifically named Kamarajar. The PortWatch value is therefore a useful Ennore-area cross-reference candidate, but it does not establish that \`INENR\` is a terminal-specific Kamarajar identifier. Keep both PortWatch Port IDs and names as the primary PortWatch identity.
+
+No Ennore-only candidate was returned, so the Kamarajar record was not substituted from a similarly named facility.
+
+### F3 — Daily record availability and date span: PASS FOR INITIAL SCREEN
+
+Both selected Port IDs returned:
+
+| Measure | Chennai (Madras), \`port235\` | Kamarajar Port, \`port534\` |
+|---|---:|---:|
+| Daily row count | 2,909 | 2,909 |
+| Oldest returned record | 2019-01-01 | 2019-01-01 |
+| Latest five-row sample | 2026-12-14 to 2026-12-18 | 2026-12-14 to 2026-12-18 |
+| Duplicate dates in five-row sample | 0 | 0 |
+| Missing calendar days in five-row sample | 0 | 0 |
+
+The inclusive calendar span from 2019-01-01 through 2026-12-18 is also 2,909 days. The reported row count therefore matches one row per calendar day across that endpoint span. This is encouraging evidence of a daily series, but the probe did not enumerate all 2,909 dates or prove historical uniqueness/completeness. Only the oldest row and latest five rows were inspected.
+
+### F4 — Sample schema and value quality: PASS WITH SMALL RECONCILIATION FLAGS
+
+For the ten latest daily rows (five per port):
+
+- All 20 inspected port-call and import/export fields were numeric in all ten rows: 200/200 numeric values, with no null or non-numeric values.
+- No negative values were observed.
+- Zero values were present and were retained as numeric zero. For example, Kamarajar's 2026-12-15 record contains zeros across all sampled activity measures. A zero in this dataset means the published estimate is zero for that day; it must not automatically be interpreted as proof that no physical vessel activity occurred.
+- Dates were consecutive from 2026-12-14 to 2026-12-18 in both samples. The \`year\`, \`month\` and \`day\` fields match the date string in all ten rows. Port ID, name, country and ISO3 matched the selected reference record throughout the returned sample.
+- The cargo / all-vessel port-call totals reconcile exactly for all ten rows: \`portcalls_cargo\` equals the four non-tanker vessel-class port-call fields, and \`portcalls\` equals \`portcalls_cargo + portcalls_tanker\`.
+- The trade-volume totals also reconcile closely, but not always exactly. A few records have a **+1 metric-tonne residual** between a cargo total and the sum of its vessel-class components, or between an overall import total and its cargo-plus-tanker subtotals. No observed residual exceeded one unit; no value was silently altered.
+
+The one-unit residuals may result from independently rounded estimated quantities, but this cause has not been established from the provider's field-level documentation. Preserve the source values and record this as a minor data-quality caveat. Do not force arithmetic reconciliation by overwriting the provider's totals.
+
+### F5 — Freshness and update behaviour: WEEKLY, NOT NEAR-REAL-TIME
+
+- Retrieval time: 2026-12-25 10:27:14 UTC.
+- Newest daily observation in both samples: 2026-12-18, seven calendar days before retrieval.
+- Daily table data-edit timestamp: 2026-12-22 14:11:47 UTC, roughly four days after the newest observation and about three days and twenty hours before retrieval.
+- The official PortWatch Data & Methodology page says the Daily Port Activity and Trade Volume Estimates are updated weekly, on Tuesdays at 9 AM Eastern Time. The table's Tuesday 22 December edit timestamp is consistent with that cadence; the latest observation being from Friday 18 December shows that an update timestamp is not the same thing as the newest observation date.
+
+This is suitable for historical or weekly port-activity context and potentially trend analysis. It is not a same-day operational feed. A seven-day observation lag at retrieval is too large to use PortWatch alone for live disruption detection or to assert current port status.
+
+The five-row sample does not prove the provider's long-run revision behaviour or exact weekly lag pattern. PortWatch's methodology/update page documents that past values may be revised when AIS inputs, tracked-vessel coverage, port boundaries or methods change.
+
+### F6 — Usage rights: OPEN; NOT APPROVED
+
+Public API availability did not resolve the rights gate. The IMF Copyright and Usage page permits free non-systematic downloading for personal, noncommercial use under stated limits, but says systematic copying/downloading requires written permission and separately prohibits bulk automated downloads without explicit permission. Its special statistical-data terms also have defined scope and continue alongside general terms except where expressly overridden.
+
+The PortWatch Data & Methodology page offers data/download API access; that technical access link is not, by itself, written permission for systematic collection. Before scheduled API retrieval, broad historical extraction, persistent product storage, dashboard/public display, redistribution or commercial use, obtain a written determination from the IMF that explicitly covers the PortWatch layers and the intended project use. Do not proceed to bulk or scheduled acquisition under the assumption that the public ArcGIS endpoint settles the question.
+
+### Stage C disposition
+
+**CONDITIONAL TECHNICAL PASS**
+
+**Evidence states achieved:** \`ENDPOINT_TESTED\`, \`RESPONSE_PARSED\` and \`DATA_QUALITY_CHECKED\` for the bounded reference lookup and ten sampled daily rows.
+
+**Retain as:** a candidate for weekly refreshed, aggregate maritime port-activity context and historical trend analysis.
+
+**Do not use as:** vessel-by-vessel tracking, shipment or cargo-manifest evidence, a customs trade dataset, berth/gate geometry, or a near-real-time port-closure/operational-status feed.
+
+**Remaining gates:** written rights clarification for intended systematic use; field-level definition/rounding clarification if exact arithmetic is important; and broader date-by-date completeness/revision validation only if this source is shortlisted for Stage D. No production integration approval is granted.
+
