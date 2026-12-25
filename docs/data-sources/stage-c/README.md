@@ -28,7 +28,7 @@ The authorised validation portfolio is:
 1. IMF PortWatch — aggregate port-activity context.
 2. Open-Meteo Marine — model-based wave, swell and current forecasts.
 3. IMD Marine Products — official Indian marine warnings and bulletins; access-gated.
-4. TomTom Orbis Traffic v2 — road flow and incidents; free-account/key gate.
+4. TomTom Traffic — real-time endpoint deferred after repeatable 401; historical Traffic Stats Batch sample evaluation under investigation.
 5. AviationWeather.gov — aviation weather, especially METAR/TAF; not flight status.
 6. GDACS — multi-hazard event discovery.
 7. Indian Ports Association vessel-position reports — dated aggregate port snapshots, not vessel tracking.
@@ -95,7 +95,7 @@ UN/LOCODE's user-run batch `20261225T064619Z` is complete. The 13.26 MB UNECE pr
 
 NGA World Port Index is deferred, not rejected. The publication CSV endpoint returned HTTP 503 (`20261225T070837Z`); the official ArcGIS Feature Service then failed with `WinError 10054` using `urllib` (`20261225T072038Z`) and a 12-second read timeout using `requests` (`20261225T072742Z`). No WPI records were retrieved, so data quality and pilot coverage remain unassessed. Repeated retries are paused. WPI's potential incremental value is port-specific reference attributes such as depths, vessel limits, facilities, pilotage and VTS beyond UN/LOCODE/OSM, not live operations. Revisit only if a concrete gap remains after evaluating the core sources. See the [NGA WPI Stage C report](reports/nga-world-port-index.md).
 - **Batch 2 — maritime and port sources, one source at a time:** IMF PortWatch's bounded user-run technical screen is complete with a conditional pass for weekly aggregate/historical port context; systematic-use rights remain open. IPA's five-report bounded user-run probe is complete with a conditional technical pass; recurring-use and third-party-content rights remain open. IMD's access preflight is complete: the current v1 Port Warning, Sea Area Bulletin and Coastal Bulletin routes are documented, but authentication/approval, quotas and reuse terms are not. No endpoint request was made. IMD is blocked pending provider clarification; see the [IMD access preflight](reports/imd-marine-products.md).
-- **Batch 3 — road traffic:** TomTom Orbis Traffic v2 only if a user-owned free-tier key is available; no paid billing or plan change.
+- **Batch 3 — road traffic:** TomTom real-time API test is deferred after two HTTP 401 responses. Historical Traffic Stats Batch is the next bounded research task; no paid plan or commitment is permitted.
 - **Batch 4 — benchmarks:** Ministry of Ports v1.1.1 user retest `20261225T115506Z` completed with 3/3 successful GETs and the configured quality gate PASS; an alternative-layout duplicate-label diagnostic remains to interpret and rights review is open. UN Comtrade's bounded probe and nine offline tests are prepared; live automated retrieval is gated pending written permission/provider clarification. USGS MCS 2026 user-run retrieval `20261225T122542Z` completed: catalog/item/CSV requests returned HTTP 200; the 8,886-row CSV parsed and yielded 817 target rows across six mineral groups with no duplicate candidate keys. The original parser flagged 15 blank-unit rows, but inspection of the uploaded full CSV and selected subset confirmed all 817 target rows have all required dimensions; the 15 qualitative unitless price rows are unrelated Gemstones/Stone (Dimension) records. Parser v1.0.1 now scopes the required-dimension gate to target rows and preserves full-export missingness as a diagnostic. Optional XML metadata returned HTTP 502 and was not retried. The updated v1.0.1 offline regression suite passed 13/13 tests. Do not repeat the live four-request probe just for this parser correction.
 - **Batch 5 — conditional USGS / GDACS comparison:** the ComCat probe and 22 offline tests are prepared. It runs two fixed-window (2026-12-10 through 2026-12-24 UTC) 250 km circle queries, one for each pilot port, plus at most two event-detail requests (four GETs maximum). It reads the existing two-page GDACS sample locally; it does not call GDACS again. Both GDACS pages reached the 100-record cap, so any USGS addition is relative only to the retrieved GDACS sample. Retain USGS only if it adds material local coverage or event-detail value; otherwise mark it redundant.
 
@@ -349,13 +349,30 @@ Output is saved under `data/source-experiments/stage-c/ipa-vessel-position/` (or
 
 ## TomTom Traffic Stage C experiment
 
-A bounded probe and 11 offline tests are prepared for the user-created evaluation key. The test makes at most three sequential GETs: one Orbis v2 Incident Details query covering the Chennai–Ennore–Kamarajar pilot bbox, plus two candidate Maps v4 Flow Segment Data point queries. Current Orbis v2 docs describe flow tiles, while structured segment data remains documented under Maps v4; the report keeps these API generations separate. Run from repository root:
+The real-time Orbis v2 Incident Details probe and 11 offline tests were run by the user. The incident request returned HTTP 401 and the probe stopped before the two Maps v4 Flow Segment Data queries. A separate one-request Python requests diagnostic also returned HTTP 401. Do not repeat real-time testing until TomTom clarifies entitlement. The probe and its offline tests remain in the repository for traceability. See [TomTom Traffic Stage C report](reports/tomtom-traffic.md).
+
+## TomTom Traffic Stats Batch inventory preflight
+
+The next historical road-traffic experiment is the separate Traffic Stats Batch product. Current official docs advertise a 60-day evaluation with sample datasets, without an evaluation agreement or manual provisioning. This does not explicitly confirm that every account flow avoids payment details. If MyTomTom asks for payment details, a paid plan, upgrade or purchase commitment, stop and do not proceed.
+
+The first test is metadata-only. It lists at most 5,000 blobs under each of the documented prefixes `segmentsV6/` (Road Network files) and `all/` (hourly Traffic Stats files). It makes at most two sequential GETs, follows no continuation markers, retries nothing, downloads zero files and does not parse Avro. Tile IDs are not interpreted as locations.
+
+Run from the repository root in Windows PowerShell:
 
 ~~~powershell
-$env:TOMTOM_API_KEY = Get-Clipboard
-py -3.12 .\\experiments\\source-probes\\stage-c\\test_tomtom_traffic.py
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_tomtom_traffic.py --show-plan
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_tomtom_traffic.py
+git pull origin phase-2/source-feasibility
+py -3.12 .\\experiments\\source-probes\\stage-c\\test_tomtom_traffic_stats_batch.py
+py -3.12 .\\experiments\\source-probes\\stage-c\\probe_tomtom_traffic_stats_batch.py --show-plan
 ~~~
 
-The clipboard command is only needed if this PowerShell session was restarted. Do not print, paste into chat, or commit the key. Keep the generated `summary.json` and raw JSON outputs local; send only terminal output and `summary.json` for review. See [TomTom Traffic Stage C report](reports/tomtom-traffic.md).
+The offline suite contains 13 tests and uses only the Python standard library. It makes no network calls.
+
+Only after the user starts the Traffic Stats Batch evaluation, selects a sample area and receives the Azure storage account, container and SAS details, and confirms no payment details or paid commitment were requested, run:
+
+~~~powershell
+py -3.12 .\\experiments\\source-probes\\stage-c\\probe_tomtom_traffic_stats_batch.py --inventory
+~~~
+
+The script asks for the sample-area label, account and container, then prompts for the SAS query string with hidden input. Do not paste the SAS token into chat, a command-line argument, a screenshot, .env or GitHub. The SAS credential is a password-like, time-limited read/list token. Outputs are a local `summary.json` and `blob_inventory.csv` under `data/source-experiments/stage-c/tomtom-traffic-stats-batch/`; keep them uncommitted.
+
+Send the complete terminal output and `summary.json` for review. Do not send SAS credentials. Do not download the whole container. After the inventory is reviewed, choose a size-bounded set of files sharing the same map version/tile/date and prepare the Avro parsing and geometry checks. A sample from another city can establish schema and parsing feasibility only; it cannot prove Chennai/Ennore/Kamarajar coverage.
