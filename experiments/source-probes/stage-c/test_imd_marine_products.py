@@ -141,7 +141,7 @@ class ImdMarineProductsTests(unittest.TestCase):
 
     def test_blank_documented_fields_are_not_silently_treated_as_missing(self):
         result = analyse_payload("port_warning", [port_warning_record(Warning=" ")])
-        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["status"], "CONDITIONAL")
         self.assertEqual(result["required_field_missing_counts"]["Warning"], 0)
         self.assertEqual(result["required_field_blank_counts"]["Warning"], 1)
         self.assertTrue(result["warnings"])
