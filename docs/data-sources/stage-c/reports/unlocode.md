@@ -126,8 +126,8 @@ Audit:
 - total parsed records and counts by country;
 - code shape (two-character country + three-character location element);
 - eight-position function string and allowed positional indicators;
-- detect a common release-file defect in which the Function and Status columns are reversed, normalize the interpreted values for analysis, and preserve the original source-column values in matched-row output;
-- separately count short country-name support rows and malformed rows so support data is not mistaken for a location record;
+- detect a possible release-file defect in which the Function and Status columns are reversed, normalize the interpreted values for analysis, and preserve the original source-column values in matched-row output;
+- count country-heading/support rows with no location code separately from actual location rows and malformed rows;
 - known/current and legacy status values;
 - change indicators;
 - \`YYMM\` date shape and month range;
@@ -151,7 +151,7 @@ The keyword search is intentionally a candidate search, not proof that each matc
 
 ### F5 — Approximate coordinate comparison
 
-For India records with parseable coordinates, calculate approximate straight-line distance to the established Chennai Port and Kamarajar Port reference coordinates. These are screening distances only. UN/LOCODE coordinates have one-minute resolution; do not use them to infer a gate, berth, terminal entrance or exact facility boundary.
+For every India record with parseable coordinates, calculate the nearest coded location to the Chennai Port and Kamarajar Port reference coordinates. Also include approximate distances for the selected name-match rows in the CSV. These are screening distances only. UN/LOCODE coordinates have one-minute resolution; do not use them to infer a gate, berth, terminal entrance or exact facility boundary.
 
 ### F6 — Local outputs
 
