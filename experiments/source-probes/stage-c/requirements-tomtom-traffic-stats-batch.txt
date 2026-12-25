@@ -1,0 +1,2 @@
+# Pinned dependency for offline tests and the later local Avro inspection phase.
+fastavro==1.14.0
