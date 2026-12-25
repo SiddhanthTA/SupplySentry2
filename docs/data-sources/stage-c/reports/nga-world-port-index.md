@@ -97,6 +97,8 @@ py -3.12 .\experiments\source-probes\stage-c\probe_nga_world_port_index.py --inp
 Replace the sample path with the actual local file. The new `--input-csv` mode makes no network requests; it records file size and SHA-256 and runs the same CSV analysis. It does not independently verify that the file originated from NGA, so confirm the export source in the browser. In this mode, direct publication-endpoint availability remains unresolved.
 
 
+**Direct-download procedure (only when the publication endpoint is responding):**
+
 1. HEAD the official \`UpdatedPub150.csv\` endpoint once.
 2. Record HTTP status, content type, Content-Length, Content-Disposition, Last-Modified, ETag and final URL where exposed.
 3. Enforce a 50 MB file safety cap.
@@ -107,7 +109,7 @@ No automatic retries are made. HTTP 401/403/429 are stop conditions. If HEAD is 
 
 ### F2 — file integrity and CSV structure
 
-- Download the official CSV once, with a bounded timeout.
+- Load the downloaded or user-supplied Viewer-export CSV. The direct mode downloads once with a bounded timeout; local mode makes no network requests.
 - Record actual bytes, duration and SHA-256.
 - Decode UTF-8 with BOM support, or Windows-1252 if the file requires it.
 - Validate that the CSV has a header row and the required fields: WPI Number, Main Port Name, UN/LOCODE, Country Code, Latitude and Longitude.
@@ -169,7 +171,7 @@ The probe writes under:
 - \`india_wpi_candidates.csv\` — India rows matched by pilot names or the selected UN/LOCODE crosswalk list, with selected reference attributes and distance calculations.
 - \`india_attribute_coverage.csv\` — field population and observed value counts for selected WPI attributes.
 - \`schema_anomalies_sample.csv\` — bounded sample of structural/coordinate anomalies.
-- \`UpdatedPub150.csv\` — the downloaded source file.
+- \`UpdatedPub150.csv\` — the downloaded source file in direct mode. With \`--input-csv\`, the source file stays at the path supplied by the user and is not copied into the run folder.
 
 All outputs remain local and are excluded from Git. Do not commit or upload the CSV.
 
