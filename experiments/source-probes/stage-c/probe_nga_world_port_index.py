@@ -731,7 +731,15 @@ def main() -> int:
         "--output-dir",
         help="Optional output root on a drive with sufficient free space. A UTC run folder is created inside it.",
     )
+    parser.add_argument(
+        "--input-csv",
+        help=(
+            "Parse a CSV already exported from the official NGA WPI Viewer. "
+            "This avoids the publication-download endpoint when it is unavailable."
+        ),
+    )
     args = parser.parse_args()
+    input_path = Path(args.input_csv).expanduser().resolve() if args.input_csv else None
 
     started = utc_now()
     run_id = started.strftime("%Y%m%dT%H%M%SZ")
@@ -751,8 +759,14 @@ def main() -> int:
         "started_at_utc": utc_iso(started),
         "publication_url": PUBLICATION_URL,
         "download_url": DOWNLOAD_URL,
+        "input_mode": "LOCAL_NGA_VIEWER_EXPORT" if input_path else "OFFICIAL_PUBLICATION_CSV_ENDPOINT",
+        "input_csv_path": str(input_path) if input_path else None,
         "intended_scope": "Local, bounded, non-commercial academic feasibility review. No editor access or public redistribution.",
-        "requests_policy": "One CSV HEAD and one CSV GET after explicit user confirmation; no retries.",
+        "requests_policy": (
+            "No network requests; parse the user-supplied local CSV."
+            if input_path
+            else "One CSV HEAD and one CSV GET after explicit user confirmation; no automatic retries."
+        ),
         "limitations": [
             "WPI is a selected list of major ports and shipping facilities, not an exhaustive register of every coastal place or terminal.",
             "The CSV describes reference characteristics, facilities and services; it is not live port activity, vessel tracking, congestion, closure, berth availability or cargo volume.",
@@ -767,47 +781,79 @@ def main() -> int:
         print("SupplySentry2 | NGA World Port Index Stage C validation")
         print(f"Run ID: {run_id}")
         print(f"Output directory: {run_dir}")
-        print("Step 1/4: Checking official WPI CSV metadata...")
-        try:
-            _, head_meta = request_once(DOWNLOAD_URL, "HEAD")
-            summary["download_head"] = head_meta
-        except RuntimeError as exc:
-            if "HTTP 405" not in str(exc) and "HTTP 501" not in str(exc):
-                raise
-            head_meta = {"http_status": None, "head_not_supported": True}
-            summary["download_head"] = head_meta
 
-        length_text = head_meta.get("content_length")
-        expected_length = int(length_text) if length_text and length_text.isdigit() else None
-        if expected_length is not None and expected_length > MAX_CSV_BYTES:
-            raise RuntimeError(
-                f"Live CSV size {expected_length} exceeds the {MAX_CSV_BYTES}-byte safety cap."
-            )
-        required_free = (expected_length + 128 * 1024 * 1024) if expected_length is not None else 256 * 1024 * 1024
-        free_bytes = shutil.disk_usage(run_dir).free
-        summary["disk_preflight"] = {
-            "free_bytes": free_bytes,
-            "required_free_bytes": required_free,
-            "passed": free_bytes >= required_free,
-        }
-        if free_bytes < required_free:
-            raise RuntimeError(f"Insufficient disk space: {free_bytes} free; {required_free} required.")
+        if input_path:
+            print("Step 1/4: Validating user-supplied local WPI Viewer CSV...")
+            if not input_path.is_file():
+                raise FileNotFoundError(f"Input CSV does not exist or is not a file: {input_path}")
+            input_size = input_path.stat().st_size
+            if input_size == 0:
+                raise RuntimeError("The supplied WPI CSV is empty.")
+            if input_size > MAX_CSV_BYTES:
+                raise RuntimeError(
+                    f"Input CSV size {input_size} exceeds the {MAX_CSV_BYTES}-byte safety cap."
+                )
+            input_digest = hashlib.sha256(input_path.read_bytes()).hexdigest()
+            source_file_info = {
+                "input_method": "LOCAL_NGA_VIEWER_EXPORT",
+                "file_path": str(input_path),
+                "file_size_bytes": input_size,
+                "sha256": input_digest,
+                "provenance_note": (
+                    "User-supplied file. Confirm that it was exported from the official NGA "
+                    "World Port Index Viewer; this probe does not independently verify the download origin."
+                ),
+            }
+            summary["input_file"] = source_file_info
+            csv_path = input_path
+        else:
+            print("Step 1/4: Checking official WPI CSV metadata...")
+            try:
+                _, head_meta = request_once(DOWNLOAD_URL, "HEAD")
+                summary["download_head"] = head_meta
+            except RuntimeError as exc:
+                if "HTTP 405" not in str(exc) and "HTTP 501" not in str(exc):
+                    raise
+                head_meta = {"http_status": None, "head_not_supported": True}
+                summary["download_head"] = head_meta
 
-        print("Step 2/4: Explicit confirmation before downloading official UpdatedPub150.csv.")
-        print("The official field guide describes port characteristics, known facilities and available services.")
-        print("WPI data are marked public domain in NGA/ArcGIS metadata; preserve NGA source credit and disclaimers.")
-        print("This is a local reference-data test only; it does not query port operations or navigation conditions.")
-        confirmation = input(f"Type DOWNLOAD to fetch the official WPI CSV to {csv_path}: ").strip()
-        if confirmation != "DOWNLOAD":
-            summary["download"] = {"download_action": "NOT_DOWNLOADED_USER_DECLINED"}
-            summary["outcome"] = "PREFLIGHT_COMPLETE_DOWNLOAD_NOT_CONFIRMED"
-            summary["finished_at_utc"] = utc_iso(utc_now())
-            summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-            print("Download cancelled. Preflight summary:", summary_path)
-            return 0
+            length_text = head_meta.get("content_length")
+            expected_length = int(length_text) if length_text and length_text.isdigit() else None
+            if expected_length is not None and expected_length > MAX_CSV_BYTES:
+                raise RuntimeError(
+                    f"Live CSV size {expected_length} exceeds the {MAX_CSV_BYTES}-byte safety cap."
+                )
+            required_free = (expected_length + 128 * 1024 * 1024) if expected_length is not None else 256 * 1024 * 1024
+            free_bytes = shutil.disk_usage(run_dir).free
+            summary["disk_preflight"] = {
+                "free_bytes": free_bytes,
+                "required_free_bytes": required_free,
+                "passed": free_bytes >= required_free,
+            }
+            if free_bytes < required_free:
+                raise RuntimeError(f"Insufficient disk space: {free_bytes} free; {required_free} required.")
 
-        download = download_csv(csv_path, expected_length)
-        summary["download"] = download
+            print("Step 2/4: Explicit confirmation before downloading official UpdatedPub150.csv.")
+            print("The official field guide describes port characteristics, known facilities and available services.")
+            print("WPI data are marked public domain in NGA/ArcGIS metadata; preserve NGA source credit and disclaimers.")
+            print("This is a local reference-data test only; it does not query port operations or navigation conditions.")
+            confirmation = input(f"Type DOWNLOAD to fetch the official WPI CSV to {csv_path}: ").strip()
+            if confirmation != "DOWNLOAD":
+                summary["download"] = {"download_action": "NOT_DOWNLOADED_USER_DECLINED"}
+                summary["outcome"] = "PREFLIGHT_COMPLETE_DOWNLOAD_NOT_CONFIRMED"
+                summary["finished_at_utc"] = utc_iso(utc_now())
+                summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+                print("Download cancelled. Preflight summary:", summary_path)
+                return 0
+
+            download = download_csv(csv_path, expected_length)
+            summary["download"] = download
+            source_file_info = {
+                "input_method": "OFFICIAL_PUBLICATION_CSV_ENDPOINT",
+                **download,
+                "file_size_bytes": download["file_size_bytes"],
+                "file_path": str(csv_path),
+            }
 
         print("Step 3/4: Parsing full WPI CSV and validating global/India rows...")
         analysis = analyze_csv(csv_path, run_dir)
@@ -817,11 +863,13 @@ def main() -> int:
         finished = utc_now()
         summary["finished_at_utc"] = utc_iso(finished)
         summary["duration_seconds"] = round((finished - started).total_seconds(), 3)
-        summary["outcome"] = "CSV_DOWNLOADED_AND_PARSED"
+        summary["outcome"] = "LOCAL_VIEWER_CSV_PARSED" if input_path else "CSV_DOWNLOADED_AND_PARSED"
         summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-        global_data = analysis["global"]
         india_data = analysis["india"]
-        print(f"CSV: DOWNLOADED | bytes={csv_path.stat().st_size} | sha256={download['sha256']}")
+        print(
+            f"CSV: {source_file_info['input_method']} | bytes={source_file_info['file_size_bytes']} "
+            f"| sha256={source_file_info['sha256']}"
+        )
         print(f"Rows: {analysis['rows_total']} | headers: {analysis['csv_header_count']}")
         print(f"India rows: {india_data['records']}")
         print(f"Candidate rows: {india_data['candidate_records']}")
