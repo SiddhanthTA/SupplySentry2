@@ -43,6 +43,24 @@ WPI may add port-specific reference attributes such as harbor characteristics, d
 **Next source: OurAirports**, tested separately as an aviation reference dataset. Do not combine it with the deferred WPI work.
 
 
+## Prepared source: OurAirports
+
+The dedicated reference-data probe is:
+
+\`experiments/source-probes/stage-c/probe_ourairports.py\`
+
+Run it from the repository root in Windows PowerShell:
+
+\`\`\`powershell
+py -3.12 .\\experiments\\source-probes\\stage-c\\probe_ourairports.py
+\`\`\`
+
+It downloads four official CSV files once each (airports, runways, countries and regions), sequentially. It uses Python's standard library, a 45-second timeout, a 35 MiB per-file cap and no automatic retries. It validates the CSV schemas, global/India airport records, code fields, coordinates, country/region crosswalks, runway foreign keys and selected airport/runway records for Chennai VOMM, Mumbai VABB, Visakhapatnam VOVZ, Kolkata VECC and Cochin VOCI.
+
+No key, account, pip package or database is needed. The CSV snapshots and \`summary.json\` are saved locally under \`data/source-experiments/stage-c/ourairports/\` and must not be committed. Share the terminal output and summary with the research conversation. See the [OurAirports Stage C report](../../docs/data-sources/stage-c/reports/ourairports.md).
+
+
+
 ## Run
 
 Before switching branches or pulling updates, inspect your local working tree and protect any uncommitted work. From the repository root:
