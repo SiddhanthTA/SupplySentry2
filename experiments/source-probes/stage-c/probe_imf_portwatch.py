@@ -11,7 +11,6 @@ candidate port IDs. No API key, login, retry, database or paid service is used.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import math
 import time
@@ -214,6 +213,7 @@ def metadata_summary(metadata: dict | None) -> dict:
         "last_edit_date_utc": epoch_ms_to_utc(editing.get("lastEditDate")),
         "data_last_edit_date_utc": epoch_ms_to_utc(editing.get("dataLastEditDate")),
         "schema_last_edit_date_utc": epoch_ms_to_utc(editing.get("schemaLastEditDate")),
+        "date_fields_time_reference": metadata.get("dateFieldsTimeReference"),
         "field_names": list(fields),
         "fields": [
             {"name": name, "type": item.get("type"), "nullable": item.get("nullable")}
@@ -233,7 +233,7 @@ def classify_candidate(attributes: dict) -> list[str]:
     if "kamarajar" in name:
         labels.append("KAMARAJAR_EXPLICIT_NAME")
     if "ennore" in name:
-        labels.append("ENNNORE_NAME_REQUIRES_IDENTITY_REVIEW")
+        labels.append("ENNORE_NAME_REQUIRES_IDENTITY_REVIEW")
     return labels
 
 
@@ -306,6 +306,29 @@ def numeric_value(value: object) -> float | None:
         return result if math.isfinite(result) else None
     except (TypeError, ValueError):
         return None
+
+
+def port_id_where_clause(port_id: object, field_metadata: dict) -> str:
+    """Build an ArcGIS where clause using the live portid field type."""
+    field_type = str(field_metadata.get("type") or "")
+    if field_type in {
+        "esriFieldTypeSmallInteger", "esriFieldTypeInteger", "esriFieldTypeOID",
+        "esriFieldTypeSingle", "esriFieldTypeDouble",
+    }:
+        numeric_id = numeric_value(port_id)
+        if numeric_id is None:
+            raise ValueError(f"Numeric portid field received a non-numeric ID: {port_id!r}")
+        if field_type in {"esriFieldTypeSmallInteger", "esriFieldTypeInteger", "esriFieldTypeOID"}:
+            if not numeric_id.is_integer():
+                raise ValueError(f"Integer portid field received a fractional ID: {port_id!r}")
+            literal = str(int(numeric_id))
+        else:
+            literal = format(numeric_id, ".15g")
+        return f"portid = {literal}"
+
+    # String, GUID and other non-numeric identifiers are quoted and escaped.
+    safe_id = str(port_id).replace("'", "''")
+    return f"portid = '{safe_id}'"
 
 
 def compact_daily_row(attributes: dict, available_fields: set[str]) -> dict:
@@ -447,6 +470,7 @@ def main() -> int:
             ERRORS.append(f"Port-reference metadata is missing required identity fields: {missing_ref_fields}")
 
     candidates: list[dict] = []
+    ref_query: dict | None = None
     if ref_meta and not STOP_REQUESTS:
         print("\n[2/3] Narrow Indian port-reference name query")
         available_ref_fields = set(field_map(ref_meta))
@@ -489,7 +513,7 @@ def main() -> int:
                         row for row in candidates if "KAMARAJAR_EXPLICIT_NAME" in row["candidate_labels"]
                     ],
                     "ennore_name_candidates_for_identity_review": [
-                        row for row in candidates if "ENNNORE_NAME_REQUIRES_IDENTITY_REVIEW" in row["candidate_labels"]
+                        row for row in candidates if "ENNORE_NAME_REQUIRES_IDENTITY_REVIEW" in row["candidate_labels"]
                     ],
                     "interpretation_rule": "The reference name, portid, LOCODE and point geometry must be reviewed together. An Ennore name match is not proof that the record is Kamarajar Port.",
                 }
@@ -513,10 +537,10 @@ def main() -> int:
         if missing_daily_fields:
             ERRORS.append(f"Daily activity table is missing expected core fields: {missing_daily_fields}")
 
-        if daily_meta and not STOP_REQUESTS:
+        if daily_meta and not STOP_REQUESTS and not missing_daily_fields:
             # Select up to three unique candidate IDs. Chennai and explicit
             # Kamarajar matches rank ahead of Ennore-only candidates.
-            priority = {"CHENNAI_OR_MADRAS": 0, "KAMARAJAR_EXPLICIT_NAME": 1, "ENNNORE_NAME_REQUIRES_IDENTITY_REVIEW": 2}
+            priority = {"CHENNAI_OR_MADRAS": 0, "KAMARAJAR_EXPLICIT_NAME": 1, "ENNORE_NAME_REQUIRES_IDENTITY_REVIEW": 2}
             candidates_sorted = sorted(
                 candidates,
                 key=lambda row: (
@@ -544,8 +568,15 @@ def main() -> int:
             for candidate in selected:
                 if STOP_REQUESTS:
                     break
-                port_id = str(candidate["portid"]).replace("'", "''")
-                where_port = f"portid = '{port_id}'"
+                port_id = candidate["portid"]
+                port_id_field = field_map(daily_meta).get("portid", {})
+                try:
+                    where_port = port_id_where_clause(port_id, port_id_field)
+                except ValueError as exc:
+                    ERRORS.append(
+                        f"Cannot safely query daily table for candidate {candidate.get('portname')}: {exc}"
+                    )
+                    continue
 
                 count_payload = api_get(
                     f"Daily activity count — {candidate.get('portname')} ({candidate['portid']})",
@@ -623,7 +654,7 @@ def main() -> int:
         "requests_made": len(REQUEST_LOG),
         "within_request_cap": len(REQUEST_LOG) <= MAX_REQUESTS,
         "port_reference_metadata_retrieved": bool(ref_meta),
-        "reference_query_returned": bool(candidates),
+        "reference_query_executed": ref_query is not None,
         "reference_candidate_count": len(candidates),
         "daily_table_metadata_retrieved": bool(daily_meta),
         "daily_candidate_results": len(summary["daily_activity_by_candidate"]),
@@ -642,11 +673,25 @@ def main() -> int:
             f"labels={','.join(row.get('candidate_labels', [])) or 'unclassified'}"
         )
     print(f"Daily candidate samples: {len(summary['daily_activity_by_candidate'])}")
+    if ref_query is not None and not candidates:
+        print("No matching Chennai/Kamarajar/Ennore-name candidates were returned; daily table was not queried.")
+    if missing_daily_fields if daily_meta else False:
+        print(f"Daily-table core fields missing: {missing_daily_fields}")
     print(f"Errors recorded: {len(ERRORS)}")
     print(f"Summary: {summary_path}")
     print("No bulk data was downloaded. No database or production project files were changed.")
     print("Do not interpret aggregate activity estimates as vessel-level tracking or confirmed shipment records.")
-    return 0 if not ERRORS and len(REQUEST_LOG) >= 3 else 1
+
+    successful_preflight = bool(ref_meta) and ref_query is not None
+    daily_stage_valid = (
+        not candidates
+        or (
+            bool(daily_meta)
+            and not (summary.get("daily_table_metadata") or {}).get("required_daily_fields_missing")
+            and len(summary["daily_activity_by_candidate"]) > 0
+        )
+    )
+    return 0 if not ERRORS and successful_preflight and daily_stage_valid else 1
 
 
 if __name__ == "__main__":
