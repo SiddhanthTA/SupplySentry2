@@ -245,15 +245,17 @@ def candidate_summary(feature: dict) -> dict:
     lon = attributes.get("lon")
     geom_y = geometry.get("y")
     geom_x = geometry.get("x")
+    spatial_reference = geometry.get("spatialReference") or {}
+    geometry_wkid = spatial_reference.get("latestWkid") or spatial_reference.get("wkid")
     point = None
-    if geom_x is not None and geom_y is not None:
+    if geom_x is not None and geom_y is not None and geometry_wkid in (4326, "4326"):
         try:
-            point = {"latitude": float(geom_y), "longitude": float(geom_x)}
+            point = {"latitude": float(geom_y), "longitude": float(geom_x), "coordinate_source": "geometry_wgs84"}
         except (TypeError, ValueError):
             point = None
     if point is None and lat is not None and lon is not None:
         try:
-            point = {"latitude": float(lat), "longitude": float(lon)}
+            point = {"latitude": float(lat), "longitude": float(lon), "coordinate_source": "latitude_longitude_attributes"}
         except (TypeError, ValueError):
             point = None
     in_pilot_box = None
@@ -269,7 +271,8 @@ def candidate_summary(feature: dict) -> dict:
         "LOCODE": attributes.get("LOCODE"),
         "attribute_lat": lat,
         "attribute_lon": lon,
-        "geometry_4326": point,
+        "geometry_point": point,
+        "geometry_spatial_reference": spatial_reference or None,
         "inside_coarse_pilot_bbox": in_pilot_box,
         "candidate_labels": classify_candidate(attributes),
     }
@@ -483,7 +486,7 @@ def main() -> int:
 
     candidates: list[dict] = []
     ref_query: dict | None = None
-    if ref_meta and not STOP_REQUESTS:
+    if ref_meta and not STOP_REQUESTS and not missing_ref_fields:
         print("\n[2/3] Narrow Indian port-reference name query")
         available_ref_fields = set(field_map(ref_meta))
         out_fields = [field for field in REFERENCE_FIELDS if field in available_ref_fields]
