@@ -104,8 +104,9 @@ The probe does not hard-code a fixed column count. NGA can extend the schema; th
 Report:
 - global records and country-code/country-name distributions;
 - blank WPI IDs and UN/LOCODE values;
+- actual CSV header names and successful mapping from the official field-guide labels to the compact downloaded aliases;
 - repeated WPI numbers and repeated UN/LOCODE values;
-- valid, missing/nonnumeric, out-of-range and zero/zero coordinates;
+- valid, missing, nonnumeric/non-finite, out-of-range and zero/zero coordinates;
 - available attribute columns and field coverage.
 
 Filter India records using the WPI Country Code (GENC) and Country Name fields where present. Report India row count, unique WPI numbers, unique UN/LOCODEs, coordinate completeness, duplicate identifiers, and India distributions for the selected harbor/facility/restriction fields.
@@ -137,7 +138,7 @@ A name match is a candidate only. A shared city name does not make two records t
 - Calculate approximate straight-line distance from each India WPI point to the two pilot port reference coordinates.
 - Identify the nearest India WPI point to Chennai and Kamarajar.
 - For candidate matches, preserve selected harbor type/size/use, channel and anchorage depths, cargo-pier depth, maximum vessel dimensions, container/oil/LNG facilities, entrance restrictions, pilotage and VTS/TSS values where those columns exist.
-- Report attribute completeness and observed value categories. Preserve Unknown, blank and zero distinctly.
+- Report attribute completeness and observed value categories, including tidal range and entrance width. Preserve Unknown, blank and zero distinctly.
 
 The distances are screening measures, not entrance or berth distances. Depths and vessel limits are reference attributes, not a live guarantee of safe draft, tide, channel clearance or current navigability. They must not be treated as operational authorization for a vessel movement.
 
