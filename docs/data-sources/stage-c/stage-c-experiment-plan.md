@@ -2,7 +2,7 @@
 
 **Date prepared:** 2026-12-25  
 **Research branch:** `phase-2/source-feasibility`  
-**Status:** Approved to proceed; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS bounded two-page audit completed; Geofabrik/OSM user-run technical screen complete with conditional static-reference pass; UN/LOCODE user-run bounded technical/data-quality screen complete with conditional location-reference pass; IPA five-report bounded user-run test complete with conditional technical pass; remaining portfolio tests pending  
+**Status:** Approved to proceed; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS bounded two-page audit completed; Geofabrik/OSM user-run technical screen complete with conditional static-reference pass; UN/LOCODE user-run bounded technical/data-quality screen complete with conditional location-reference pass; IPA five-report bounded user-run test complete with conditional technical pass; IMD marine access preflight complete with sample blocked pending provider clarification; remaining portfolio tests pending  
 **Portfolio:** 14 validation items + 1 conditional comparator
 
 ## 1. Objective
