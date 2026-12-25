@@ -405,6 +405,64 @@ def analyse_gdacs_saved_sample(run_dir: Path, usgs_events: list[dict[str, Any]])
     }
 
 
+def build_comparator_assessment(
+    usgs_events: list[dict[str, Any]], gdacs_result: dict[str, Any] | None
+) -> dict[str, Any]:
+    usgs_within = {
+        name: sum(
+            1 for event in usgs_events
+            if _number(event.get("distance_to_" + ("chennai" if name == "Chennai Port" else "kamarajar") + "_km")) is not None
+            and _number(event.get("distance_to_" + ("chennai" if name == "Chennai Port" else "kamarajar") + "_km")) <= RADIUS_KM
+        )
+        for name in PORTS
+    }
+    result = {
+        "usgs_unique_event_count": len(usgs_events),
+        "usgs_within_250km_by_port": usgs_within,
+        "gdacs_comparison_available": bool(gdacs_result and gdacs_result.get("status") != "UNAVAILABLE"),
+        "exact_identifier_match_count": len((gdacs_result or {}).get("exact_identifier_matches", [])),
+        "exact_identifier_matches": (gdacs_result or {}).get("exact_identifier_matches", []),
+    }
+    if not usgs_events:
+        result["assessment"] = "NO_USGS_EARTHQUAKE_RECORDS_IN_THE_TESTED_PORT_RADII_AND_WINDOW"
+        result["interpretation"] = (
+            "This fixed sample provides no local records to add to the saved GDACS sample; "
+            "it does not establish that earthquakes are irrelevant in other periods."
+        )
+    elif not result["gdacs_comparison_available"]:
+        result["assessment"] = "USGS_LOCAL_RECORDS_FOUND_GDACS_BASELINE_UNAVAILABLE"
+        result["interpretation"] = (
+            "USGS returned local candidate records, but incremental value cannot be assessed "
+            "without the existing saved GDACS pages."
+        )
+    else:
+        gdacs_within = (gdacs_result or {}).get("within_250km_by_port", {})
+        if all(gdacs_within.get(name, 0) == 0 for name in PORTS) and any(usgs_within.values()):
+            result["assessment"] = "USGS_LOCAL_RECORDS_ADDED_RELATIVE_TO_RETRIEVED_GDACS_SAMPLE"
+            result["interpretation"] = (
+                "USGS returned one or more epicentres within the pilot screening radii while "
+                "the retrieved GDACS pages contained none. This is incremental evidence only "
+                "relative to those two saved pages, not proof of uniqueness versus the full GDACS result set."
+            )
+        elif result["exact_identifier_match_count"]:
+            result["assessment"] = "CROSS_SOURCE_IDENTIFIER_OVERLAP_FOUND"
+            result["interpretation"] = (
+                "At least one exact USGS/GDACS identifier token matched. Compare fields and products "
+                "before deciding whether USGS adds material information."
+            )
+        else:
+            result["assessment"] = "NO_EXACT_ID_OVERLAP_INCREMENTAL_VALUE_UNRESOLVED"
+            result["interpretation"] = (
+                "The bounded samples have no exact shared identifier token; different source IDs "
+                "or incomplete GDACS pages prevent treating this as proof of distinct physical events."
+            )
+    result["decision_rule"] = (
+        "Retain USGS only if it adds useful local event coverage, reliable identifiers, "
+        "material event-detail products or other evidence beyond GDACS; otherwise mark it redundant."
+    )
+    return result
+
+
 def select_detail_events(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Choose at most two unique events with an official detail URL."""
     unique: dict[str, dict[str, Any]] = {}
@@ -693,6 +751,9 @@ def main() -> int:
             summary["warnings"].extend(summary["gdacs_comparison"].get("issues", []))
         elif summary["gdacs_comparison"].get("status") == "UNAVAILABLE":
             summary["warnings"].append("Saved GDACS sample comparison unavailable; USGS query results remain recorded.")
+    summary["comparator_assessment"] = build_comparator_assessment(
+        summary["events"], summary.get("gdacs_comparison")
+    )
 
     if summary["events"]:
         csv_path = run_dir / "usgs_earthquake_events.csv"
@@ -732,6 +793,9 @@ def main() -> int:
         gd = summary["gdacs_comparison"]
         print(f"Saved GDACS comparison: {gd.get('status')} | records={gd.get('feature_count')} | EQ={gd.get('earthquake_feature_count')} | exact ID matches={len(gd.get('exact_identifier_matches', []))}")
         print(f"GDACS within 250 km: {gd.get('within_250km_by_port', {})}")
+    if summary.get("comparator_assessment"):
+        print(f"Comparator assessment: {summary['comparator_assessment'].get('assessment')}")
+        print(summary["comparator_assessment"].get("interpretation", ""))
     print(f"Overall technical status: {summary['overall_technical_status']}")
     for warning in summary["warnings"]:
         print(f"Warning: {warning}")
