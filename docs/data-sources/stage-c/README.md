@@ -2,7 +2,7 @@
 
 **Research date:** 2026-12-25  
 **Branch:** `phase-2/source-feasibility`  
-**Status:** **APPROVED TO PROCEED — IN PROGRESS; IPA FIVE-REPORT BOUNDED TEST COMPLETE WITH CONDITIONAL TECHNICAL PASS**
+**Status:** **APPROVED TO PROCEED — IN PROGRESS; IPA CONDITIONAL TECHNICAL PASS; IMD SAMPLE BLOCKED PENDING ACCESS CLARIFICATION**
 **Portfolio:** 14 validation items + 1 conditional comparator  
 **Working pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu  
 **Fallback:** Mumbai–JNPA / Navi Mumbai
