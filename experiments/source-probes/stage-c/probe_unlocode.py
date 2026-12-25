@@ -342,6 +342,7 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
     invalid_status_count = 0
     invalid_change_count = 0
     invalid_date_count = 0
+    function_status_swaps = 0
     records_with_extra_fields = 0
     coordinate_nonempty = 0
     coordinate_valid = 0
@@ -430,11 +431,34 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
 
                 country = country.upper()
                 location = location.upper()
+                source_function_field = function
+                source_status_field = status.upper()
                 status = status.upper()
                 change = change.strip()
                 part_data_rows += 1
                 all_records += 1
                 country_counts[country] += 1
+
+                # Some distributed releases have placed Function and Status in
+                # opposite columns. Detect the unambiguous 2-char/8-char case,
+                # normalize for analysis, and preserve the source values.
+                if (
+                    len(function) == 2
+                    and function in KNOWN_STATUSES
+                    and len(status) == 8
+                    and function_is_valid(status)
+                ):
+                    function, status = status, function
+                    function_status_swaps += 1
+                    if len(anomaly_rows) < max_anomaly_rows:
+                        anomaly_rows.append({
+                            "source_file": member_name,
+                            "line_number": line_number,
+                            "issue": "FUNCTION_STATUS_COLUMNS_SWAPPED",
+                            "field_count": len(row),
+                            "sample": "|".join(fields)[:300],
+                        })
+
                 status_counts[status or "(blank)"] += 1
                 change_counts[change or "(blank)"] += 1
 
@@ -517,6 +541,8 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
                     "function": function,
                     "function_flags": ";".join(function_flags(function)),
                     "status": status,
+                    "source_function_column": source_function_field,
+                    "source_status_column": source_status_field,
                     "date_yymm": date,
                     "iata": iata,
                     "coordinates_raw": coordinates,
@@ -556,7 +582,8 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
     match_fields = [
         "source_file", "change", "country", "location", "unlocode", "name",
         "name_without_diacritics", "subdivision", "function", "function_flags",
-        "status", "date_yymm", "iata", "coordinates_raw", "latitude_decimal",
+        "status", "source_function_column", "source_status_column",
+        "date_yymm", "iata", "coordinates_raw", "latitude_decimal",
         "longitude_decimal", "coordinate_parse_error",
         "approx_km_to_chennai_reference", "approx_km_to_kamarajar_reference",
         "matched_target_groups", "remarks",
@@ -602,6 +629,7 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
             "records_with_unknown_status": invalid_status_count,
             "records_with_unknown_change_indicator": invalid_change_count,
             "records_with_invalid_yymm_date": invalid_date_count,
+            "records_with_function_status_columns_swapped": function_status_swaps,
             "records_with_extra_fields_beyond_12": records_with_extra_fields,
             "records_with_coordinates": coordinate_nonempty,
             "coordinates_parsed": coordinate_valid,
