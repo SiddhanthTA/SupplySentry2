@@ -153,7 +153,7 @@ def parse_page_metadata(page_bytes: bytes) -> dict:
     if match:
         prerelease_date = match.group(1)
     production_edition = None
-    match = re.search(r"UN/LOCODE Publication\s*-\s*(20\d{2}-[12])", page_text, re.IGNORECASE)
+    match = re.search(r"UN/?LOCODE Publication\s*-\s*(20\d{2}-[12])", page_text, re.IGNORECASE)
     if match:
         production_edition = match.group(1)
     return {
