@@ -254,6 +254,53 @@ class UsgsEarthquakeProbeTests(unittest.TestCase):
             self.assertEqual(result["status"], "UNAVAILABLE")
             self.assertEqual(len(result["missing_files"]), 2)
 
+    def test_comparator_reports_no_local_usgs_records_without_overclaiming(self):
+        from probe_usgs_earthquake_feeds import build_comparator_assessment
+        result = build_comparator_assessment([], {"status": "PASS", "within_250km_by_port": {}})
+        self.assertEqual(
+            result["assessment"],
+            "NO_USGS_EARTHQUAKE_RECORDS_IN_THE_TESTED_PORT_RADII_AND_WINDOW",
+        )
+        self.assertIn("other periods", result["interpretation"])
+
+    def test_comparator_calls_usgs_records_incremental_only_relative_to_saved_gdacs_pages(self):
+        from probe_usgs_earthquake_feeds import build_comparator_assessment
+        usgs = [{
+            "id": "us7000abcd",
+            "distance_to_chennai_km": 30.0,
+            "distance_to_kamarajar_km": 40.0,
+        }]
+        gdacs = {
+            "status": "PASS",
+            "within_250km_by_port": {"Chennai Port": 0, "Kamarajar Port": 0},
+            "exact_identifier_matches": [],
+        }
+        result = build_comparator_assessment(usgs, gdacs)
+        self.assertEqual(
+            result["assessment"],
+            "USGS_LOCAL_RECORDS_ADDED_RELATIVE_TO_RETRIEVED_GDACS_SAMPLE",
+        )
+        self.assertIn("not proof of uniqueness", result["interpretation"])
+
+    def test_comparator_does_not_call_different_ids_proof_of_distinct_events(self):
+        from probe_usgs_earthquake_feeds import build_comparator_assessment
+        usgs = [{
+            "id": "us7000abcd",
+            "distance_to_chennai_km": 30.0,
+            "distance_to_kamarajar_km": 40.0,
+        }]
+        gdacs = {
+            "status": "PASS",
+            "within_250km_by_port": {"Chennai Port": 5, "Kamarajar Port": 4},
+            "exact_identifier_matches": [],
+        }
+        result = build_comparator_assessment(usgs, gdacs)
+        self.assertEqual(
+            result["assessment"],
+            "NO_EXACT_ID_OVERLAP_INCREMENTAL_VALUE_UNRESOLVED",
+        )
+        self.assertIn("proof of distinct physical events", result["interpretation"])
+
     def test_plan_has_four_request_cap_and_no_network_in_plan_mode(self):
         plan = build_plan()
         self.assertEqual(plan["maximum_requests"], 4)
