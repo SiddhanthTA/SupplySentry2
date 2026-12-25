@@ -166,6 +166,6 @@ The run folder contains the downloaded source CSV, the selected-material subset 
 
 ## 8. Current decision
 
-**Current state:** `CSV_RETRIEVED_AND_PARSED; TARGET_ROWS_HAVE_COMPLETE_REQUIRED_DIMENSIONS; OPTIONAL_XML_METADATA_HTTP_502; V1.0.1_OFFLINE_TESTS_PENDING`.
+**Current state:** `ENDPOINT_TESTED; CSV_RETRIEVED_AND_PARSED; TARGET_ROWS_HAVE_COMPLETE_REQUIRED_DIMENSIONS; TARGET_GROUP_COVERAGE_REVIEWED; OPTIONAL_XML_METADATA_HTTP_502; V1.0.1_OFFLINE_TESTS_PENDING`.
 
-Do not mark the source as technically passed until the user-run summary confirms the actual item, file, data structure and quality checks. The source should remain a candidate for annual mineral production/reserves context, subject to comparison with the other benchmark sources and the final source-combination evaluation.
+**Stage C interpretation:** the core CSV retrieval, parsing and selected-target-row quality screen pass on the supplied user-run sample and direct file inspection. The overall run remains conditional because the optional XML metadata request returned HTTP 502 and the updated v1.0.1 regression suite has not yet been run. Retain USGS MCS 2026 as a useful annual mineral benchmark candidate, with the aggregated rare-earth coverage limitation recorded. Compare its incremental value against the other benchmark sources before final source selection. This is not production integration approval.
