@@ -96,6 +96,8 @@ class UsgsMcs2026ProbeTests(unittest.TestCase):
         lithium = result["selected_materials"]["Lithium"]
         self.assertIn("metric tons", lithium["units_as_published"])
         self.assertEqual(lithium["year_2025_rows"], 4)
+        self.assertEqual(lithium["sections"]["World Mine Production and Reserves"], 3)
+        self.assertEqual(lithium["sections"]["Salient Statistics—United States"], 1)
         self.assertEqual(lithium["year_2025_rows_with_estimate_marker_in_notes"], 2)
         self.assertIn("published_marker", lithium["value_kinds_as_published"])
         self.assertIn("thousand metric tons", result["selected_materials"]["Copper"]["units_as_published"])
