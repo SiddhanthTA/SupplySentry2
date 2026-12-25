@@ -217,6 +217,8 @@ The source is only a dated aggregate port snapshot. It is not vessel-level track
 8. [IPA daily vessel position PDF — as on 18 December 2026](https://ipa.org.in/upload/page-pdf-file20261222113639393763661797919600.pdf)
 9. [pypdf 7.4.2 on PyPI](https://pypi.org/project/pypdf/7.4.2/)
 10. [Stage B2 IPA candidate report](../../stage-b2/candidate-reports/44-indian-ports-association.md)
+9. [pypdf 7.4.2 on PyPI](https://pypi.org/project/pypdf/7.4.2/)
+10. [Stage B2 IPA candidate report](../../stage-b2/candidate-reports/44-indian-ports-association.md)
 
 ## 10. User-run results and final disposition
 
