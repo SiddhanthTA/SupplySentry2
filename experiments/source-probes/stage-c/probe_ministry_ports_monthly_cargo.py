@@ -776,6 +776,8 @@ def parser_self_test() -> dict:
         "Other Commodities 11 12 13 14 15 16 17 18\n"
         "Container\nTonnes 21 22 23 24 25 26 27 28\n"
         "TEUs 31 32 33 34 35 36 37 38\n"
+        "Foodgrains\nFood Grains excluding\nPulses 41 42 43 44 45 46 47 48\n"
+        "Pulses 51 52 53 54 55 56 57 58\n"
         "Total 32 34 36 38 40 42 44 46\n"
     )
     parsed_ports = parse_port_table(port_sample)
@@ -794,7 +796,9 @@ def parser_self_test() -> dict:
         and collision_check
         and commodity_lookup.get("Container Tonnes", {}).get("same_month_prior_year_tonnes") == 21
         and commodity_lookup.get("Container TEUs", {}).get("same_month_prior_year_tonnes") == 31
-        and len(commodity_lookup) == 5
+        and commodity_lookup.get("Food Grains excluding Pulses", {}).get("same_month_prior_year_tonnes") == 41
+        and commodity_lookup.get("Pulses", {}).get("same_month_prior_year_tonnes") == 51
+        and len(commodity_lookup) == 7
         and parsed_commodities["duplicate_label_count"] == 0
     )
     return {
