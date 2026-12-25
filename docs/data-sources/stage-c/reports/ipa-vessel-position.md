@@ -1,7 +1,7 @@
 # Stage C — Indian Ports Association Daily Vessel-Position Reports
 
 **Research date:** 2026-12-25  
-**Branch:** \`phase-2/source-feasibility\`  
+**Branch:** `phase-2/source-feasibility`  
 **Source role:** Dated operational port snapshot / vessel queue context  
 **Transport mode:** Maritime  
 **Pilot:** Chennai Port and Kamarajar Port, assessed separately  
@@ -42,14 +42,14 @@ The reports page appears to expose direct PDF links; no documented machine-reada
 
 ### Official URL
 
-- Reports index: \`https://ipa.org.in/reports-statistics\`
+- Reports index: `https://ipa.org.in/reports-statistics`
 - Report files are linked from the index's Download action. The probe discovers these links from the official page rather than constructing file URLs or guessing page IDs.
 
 ### File characteristics
 
-The desk-reviewed sample files were one-page PDFs with table structure and extractable text. Some search/catalogue representations append an unexpected \`.xls\` label to a PDF result, so the probe checks both the HTTP headers and the actual \`%PDF-\` file signature. It does not trust the filename extension alone.
+The desk-reviewed sample files were one-page PDFs with table structure and extractable text. Some search/catalogue representations append an unexpected `.xls` label to a PDF result, so the probe checks both the HTTP headers and the actual `%PDF-` file signature. It does not trust the filename extension alone.
 
-The probe uses Python 3.12 and the pure-Python \`pypdf\` library to read the PDF text layer and metadata. PyPI's current \`pypdf 7.4.2\` release requires Python 3.10 or newer and publishes a platform-independent wheel. The dependency is pinned in \`experiments/source-probes/stage-c/requirements-ipa.txt\`. No OCR is performed. If the PDF has no usable text layer or the table layout cannot be parsed reliably, the result is reported for manual review rather than silently accepted.
+The probe uses Python 3.12 and the pure-Python `pypdf` library to read the PDF text layer and metadata. PyPI's current `pypdf 7.4.2` release requires Python 3.10 or newer and publishes a platform-independent wheel. The dependency is pinned in `experiments/source-probes/stage-c/requirements-ipa.txt`. No OCR is performed. If the PDF has no usable text layer or the table layout cannot be parsed reliably, the result is reported for manual review rather than silently accepted.
 
 ## 4. Usage terms and reliability
 
@@ -69,7 +69,7 @@ For the project, retain the original report date, listing date, source URL and f
 
 The dedicated probe is:
 
-\`experiments/source-probes/stage-c/probe_ipa_vessel_position.py\`
+`experiments/source-probes/stage-c/probe_ipa_vessel_position.py`
 
 It performs at most six sequential GET requests: one reports-index request plus up to five selected PDF downloads. It reads only the latest five unique "as on" dates discoverable from the first official report listing page. It does not paginate, construct guessed URLs, retry, download the archive, or alter the project database.
 
@@ -92,7 +92,7 @@ Deduplicate by "as on" date and select the latest five unique snapshots. No pagi
 For each selected report, make one GET request and record:
 
 - final URL, HTTP status, Content-Type, Content-Length and downloaded bytes;
-- actual \`%PDF-\` signature;
+- actual `%PDF-` signature;
 - file SHA-256;
 - PDF metadata and page count.
 
@@ -153,30 +153,30 @@ Assess the actual report against IPA's copyright policy, terms and disclaimer. C
 
 From the repository root in Windows PowerShell, first protect any uncommitted work and update the research branch:
 
-\`\`\`powershell
+```powershell
 git status --short
 git fetch origin
 git switch phase-2/source-feasibility
 git pull --ff-only origin phase-2/source-feasibility
-\`\`\`
+```
 
 Install the one pinned PDF text-extraction dependency for the Python 3.12 interpreter:
 
-\`\`\`powershell
-py -3.12 -m pip install -r .\\experiments\\source-probes\\stage-c\\requirements-ipa.txt
-\`\`\`
+```powershell
+py -3.12 -m pip install -r .\experiments\source-probes\stage-c\requirements-ipa.txt
+```
 
 Run the single-source probe:
 
-\`\`\`powershell
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_ipa_vessel_position.py
-\`\`\`
+```powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_ipa_vessel_position.py
+```
 
 An optional output base folder can be supplied:
 
-\`\`\`powershell
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_ipa_vessel_position.py --output-dir "E:\\SupplySentry2-StageC\\ipa-vessel-position"
-\`\`\`
+```powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_ipa_vessel_position.py --output-dir "E:\SupplySentry2-StageC\ipa-vessel-position"
+```
 
 Replace the example path with the actual external destination. The script creates a timestamped run folder inside it.
 
@@ -184,16 +184,16 @@ Replace the example path with the actual external destination. The script create
 
 Default output:
 
-\`data/source-experiments/stage-c/ipa-vessel-position/run_<UTC timestamp>/\`
+`data/source-experiments/stage-c/ipa-vessel-position/run_<UTC timestamp>/`
 
 It contains:
 
-- \`summary.json\`: request logs, listing entries, report metadata, parsed port rows, table-quality checks, total reconciliations, report-date gaps and warnings.
-- \`pdfs/\`: the up to five downloaded original PDF samples, saved locally for audit.
+- `summary.json`: request logs, listing entries, report metadata, parsed port rows, table-quality checks, total reconciliations, report-date gaps and warnings.
+- `pdfs/`: the up to five downloaded original PDF samples, saved locally for audit.
 
 The data directory is excluded from Git. Do not commit the PDFs or summary.
 
-Please share the complete terminal output and \`summary.json\`. If the script reports that PDF text extraction or table parsing is incomplete, also share the specific PDF file(s) named in the warning so the layout can be checked manually.
+Please share the complete terminal output and `summary.json`. If the script reports that PDF text extraction or table parsing is incomplete, also share the specific PDF file(s) named in the warning so the layout can be checked manually.
 
 ## 8. Screening and disposition criteria
 
@@ -220,4 +220,4 @@ The source is only a dated aggregate port snapshot. It is not vessel-level track
 
 ## 10. User-run results and final disposition
 
-Pending. Do not record endpoint, download, extraction or data-quality results until the user has run the dedicated probe and shared the terminal output and \`summary.json\`.
+Pending. Do not record endpoint, download, extraction or data-quality results until the user has run the dedicated probe and shared the terminal output and `summary.json`.
