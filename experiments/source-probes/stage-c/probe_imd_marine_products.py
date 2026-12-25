@@ -251,10 +251,10 @@ def analyse_payload(name: str, payload: Any, http_status: int = 200) -> dict[str
     if records is not None and len(records) == 0:
         status = "NO_RECORDS"
         warnings.append("Endpoint returned a valid empty array; this is not proof that the product is unavailable.")
-    elif issues:
-        status = "CONDITIONAL" if object_records else "FAIL"
     elif records is None:
         status = "SCHEMA_REVIEW_REQUIRED"
+    elif issues or warnings:
+        status = "CONDITIONAL" if object_records else "FAIL"
     else:
         status = "PASS"
 
