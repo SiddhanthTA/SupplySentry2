@@ -141,5 +141,5 @@ class TomTomBatchInventoryTests(unittest.TestCase):
         self.assertEqual(build_pair_candidates(blobs), [])
 
 
-if __[REDACTED]__ == "__main__":
+if __name__ == "__main__":
     unittest.main(verbosity=2)
