@@ -18,25 +18,15 @@ The GDACS bounded two-page audit is complete for the saved 200 records; see the 
 
 The user-run Geofabrik/OSM batch `20261224T132706Z` is complete. The 536.27 MiB Southern Zone PBF passed MD5 verification and full parsing. The pilot contained 288,514 highway ways, with all 2,388,052 road-way node references resolved. Retain OSM as a static road-network/reference candidate only: vehicle restrictions and HGV attributes are sparse, and the asset CSV does not contain assembled port way/relation geometries. ODbL intended-use review remains open. Do not repeat the large PBF scan for this initial screen. See the [Geofabrik/OSM report](../../docs/data-sources/stage-c/reports/geofabrik-osm.md).
 
-## Next source: UN/LOCODE (one complete batch)
+## Completed source: UN/LOCODE
 
-The complete one-batch probe and report are prepared. **The local test has not been run.**
+The user-run UN/LOCODE batch `20261225T064619Z` completed. The 13.26 MB official UNECE pre-release ZIP passed CRC validation and its three code-list CSV parts parsed into 116,476 global location rows. India coverage was 1,341 rows / 1,339 unique country/location codes; 44 candidate rows matched the selected transport-place name groups and 911 India coordinates parsed successfully. Retain UN/LOCODE as a conditional multimodal location-reference source, not a precise port/terminal geocoder. The report covers missing coordinates, repeated/change entries, status history, malformed values and a dataset-specific rights question. See the [UN/LOCODE validation report](../../docs/data-sources/stage-c/reports/unlocode.md).
 
-No installation is needed. Use Python 3.12 from the repository root:
+The probe was refined after result review to parse the publication edition text correctly, distinguish historical `QQ`/`RR` status values from unknown statuses, treat `---` as an IATA placeholder, and emit all India duplicate keys. The original run remains the evidence record; these refinements do not imply it was re-run. No second ZIP download is required for this initial screen.
 
-```powershell
-py -3.12 .\experiments\source-probes\stage-c\probe_unlocode.py
-```
+## Next source: NGA World Port Index
 
-The probe reads the official UNECE publications page, checks the current pre-release ZIP size and disk space, and asks you to type `DOWNLOAD` before fetching it. It makes no automatic retries and uses no API key or third-party Python package.
-
-The single batch verifies ZIP CRC/SHA-256, inventories the archive, parses the published code-list CSV parts, audits the global schema, checks India records and function/status/subdivision coverage, searches candidate place names for Chennai/Madras, Ennore/Kamarajar, Kattupalli and selected Indian transport hubs, parses the published coordinates and reports duplicate/change indicators.
-
-The official production edition shown on the publication page is 2025-1; the pre-release shown updated 2026-11-05 is more current but may change before formal release. The website's general terms and CC BY 4.0 footer need dataset-specific clarification. Keep the archive and outputs local; do not commit or redistribute them. No integration approval is implied. See the [UN/LOCODE Stage C report](../../docs/data-sources/stage-c/reports/unlocode.md).
-
-Expected local files are `summary.json`, `india_location_matches.csv`, `india_status_counts.csv`, `india_change_counts.csv`, `india_subdivision_counts.csv`, `india_function_position_counts.csv` and `schema_anomalies_sample.csv`, plus the downloaded ZIP. All are under `data/source-experiments/stage-c/unlocode/run_<UTC>/` and excluded from Git. Share the terminal summary and the JSON/CSV outputs for review, not the ZIP.
-
-The older `probe_pilot_region.ps1` is a Stage B exploratory draft that bundles multiple providers and regions. It is **not** the Stage C current instruction. The general discovery probe is also not the current batch instruction. Follow the [Stage C experiment plan](../../docs/data-sources/stage-c/stage-c-experiment-plan.md) and [progress matrix](../../docs/data-sources/stage-c/stage-c-progress-matrix.md).
+UN/LOCODE is complete. Prepare the World Port Index as a separate source batch. Do not run it until its own one-source probe and rights review are ready. Compare its port-specific attributes and coordinates against UN/LOCODE/OSM; do not retain it merely to add another dataset.
 
 ## Run
 
