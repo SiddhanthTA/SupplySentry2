@@ -356,6 +356,12 @@ def main() -> int:
     countries = parsed.get("countries", [])
     regions = parsed.get("regions", [])
 
+    airport_ids = {row.get("id") for row in airports if row.get("id")}
+    airport_id_to_ident = {row.get("id"): row.get("ident") for row in airports if row.get("id")}
+    airport_idents = {row.get("ident") for row in airports if row.get("ident")}
+    india_ids = {row.get("id") for row in airports if row.get("iso_country") == "IN" and row.get("id")}
+    india_idents = {row.get("ident") for row in airports if row.get("iso_country") == "IN" and row.get("ident")}
+
     if airports:
         india = [row for row in airports if row.get("iso_country") == "IN"]
         airport_ids = {row.get("id") for row in airports if row.get("id")}
@@ -382,6 +388,17 @@ def main() -> int:
         airport_schema = summary["dataset_audit"]["airports"]
         airport_schema["quality"] = {
             "global_type_counts": dict(sorted(global_types.items())),
+            "unexpected_airport_type_values": sorted({
+                row.get("type", "") for row in airports
+                if row.get("type", "") and row.get("type", "") not in {
+                    "balloonport", "closed_airport", "heliport", "large_airport",
+                    "medium_airport", "seaplane_base", "small_airport"
+                }
+            }),
+            "unexpected_scheduled_service_values": sorted({
+                row.get("scheduled_service", "") for row in airports
+                if row.get("scheduled_service", "") and row.get("scheduled_service", "") not in {"yes", "no"}
+            }),
             "india": {
                 "row_count": len(india),
                 "type_counts": dict(sorted(india_types.items())),
@@ -443,6 +460,18 @@ def main() -> int:
                         "length_ft_populated": sum(1 for r in runway_rows if r.get("length_ft")),
                         "width_ft_populated": sum(1 for r in runway_rows if r.get("width_ft")),
                     },
+                    "runways_or_landing_surfaces": [
+                        {
+                            field: runway.get(field) or None
+                            for field in (
+                                "id", "airport_ident", "length_ft", "width_ft", "surface",
+                                "closed", "lighted", "le_ident", "he_ident",
+                                "le_latitude_deg", "le_longitude_deg",
+                                "he_latitude_deg", "he_longitude_deg"
+                            )
+                        }
+                        for runway in runway_rows
+                    ],
                 })
         airport_schema["quality"]["selected_airport_crosswalk"] = target_output
         airport_schema["quality"]["vomm_crosscheck"] = {
