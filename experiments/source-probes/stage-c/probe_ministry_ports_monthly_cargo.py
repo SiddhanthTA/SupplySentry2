@@ -42,7 +42,7 @@ MAX_REPORTS = 2
 MAX_REQUESTS = 1 + MAX_REPORTS
 REQUEST_PAUSE_SECONDS = 0.6
 OUTPUT_ROOT = Path("data/source-experiments/stage-c/ministry-ports-monthly-cargo")
-SCRIPT_VERSION = "1.1.0"
+SCRIPT_VERSION = "1.1.1"
 
 MONTHS = {
     "jan": 1, "january": 1, "feb": 2, "february": 2,
@@ -119,6 +119,11 @@ TONNE_FIELDS = (
 FIELD_NAMES = (
     "same_month_prior_year_tonnes", "current_month_tonnes", "current_month_share_pct",
     "current_month_vs_prior_year_change_pct", "ytd_prior_year_tonnes", "ytd_current_tonnes",
+    "ytd_current_share_pct", "ytd_vs_prior_year_change_pct",
+)
+TEU_FIELD_NAMES = (
+    "same_month_prior_year_teus", "current_month_teus", "current_month_share_pct",
+    "current_month_vs_prior_year_change_pct", "ytd_prior_year_teus", "ytd_current_teus",
     "ytd_current_share_pct", "ytd_vs_prior_year_change_pct",
 )
 
@@ -385,8 +390,8 @@ def extract_eight_values(tail: str) -> list[int | float] | None:
         return None
 
 
-def values_dict(values: list[int | float]) -> dict:
-    return dict(zip(FIELD_NAMES, values))
+def values_dict(values: list[int | float], field_names: tuple[str, ...] = FIELD_NAMES) -> dict:
+    return dict(zip(field_names, values))
 
 
 
@@ -651,9 +656,15 @@ def parse_commodity_table(text: str) -> dict:
                         if anchors:
                             duplicate_labels.append(label)
                         anchors.add(anchor)
+                        numeric_fields = TEU_FIELD_NAMES if label == "Container TEUs" else FIELD_NAMES
                         rows.setdefault(
                             label,
-                            {**values_dict(parsed), "commodity": label, "raw_text": candidate},
+                            {
+                                **values_dict(parsed, numeric_fields),
+                                "commodity": label,
+                                "unit": "TEUs" if label == "Container TEUs" else "tonnes",
+                                "raw_text": candidate,
+                            },
                         )
                         found = True
                         break
@@ -1057,7 +1068,7 @@ def parser_self_test() -> dict:
         and set(parsed_ports["total_rows"]) == set(CATEGORIES)
         and port_lookup.get(("Kamarajar", "Total"), {}).get("current_month_tonnes") == 3200
         and "Container Tonnes" in commodity_lookup
-        and commodity_lookup.get("Container TEUs", {}).get("same_month_prior_year_tonnes") == 51
+        and commodity_lookup.get("Container TEUs", {}).get("same_month_prior_year_teus") == 51
         and commodity_lookup.get("Food Grains excluding Pulses", {}).get("same_month_prior_year_tonnes") == 1
         and commodity_lookup.get("Pulses", {}).get("same_month_prior_year_tonnes") == 31
         and commodity_lookup.get("Other Commodities", {}).get("same_month_prior_year_tonnes") == 21
