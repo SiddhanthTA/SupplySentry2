@@ -157,7 +157,7 @@ The default output is under:
 
 It contains the four original CSV snapshots and `summary.json`. All experiment outputs must remain local and must not be committed to Git. The existing Stage C `.gitignore` rule covers the default output directory.
 
-Please share the complete terminal output and the generated `summary.json\) with the research conversation. The CSVs do not need to be uploaded unless a specific anomaly needs inspection. Do not share credentials; this probe does not require any.
+Please share the complete terminal output and the generated `summary.json` with the research conversation. The CSVs do not need to be uploaded unless a specific anomaly needs inspection. Do not share credentials; this probe does not require any.
 
 ## 7. Review and disposition criteria
 
