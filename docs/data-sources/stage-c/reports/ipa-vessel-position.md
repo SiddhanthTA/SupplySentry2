@@ -109,7 +109,7 @@ Use the PDF text layer to check:
 - page count and extracted text length;
 - whether the expected Indian major-port rows can be identified.
 
-No OCR is attempted. Layout-mode and plain text extraction are compared, and the script selects the extraction yielding the stronger set of identifiable port rows. If neither produces enough rows or required headers, the parse is explicitly flagged for manual review.
+No OCR is attempted. Layout-mode and plain text extraction are compared. The selection score prioritizes whether Chennai and Kamarajar both have their two counts, then header completeness, other complete port rows and total row count. If neither mode produces enough rows or required headers, the parse is explicitly flagged for manual review.
 
 ### F4 — Chennai and Kamarajar coverage
 
@@ -214,9 +214,9 @@ The source is only a dated aggregate port snapshot. It is not vessel-level track
 4. [IPA Disclaimer](https://ipa.org.in/disclaimer)
 5. [IPA daily vessel position PDF — as on 24 December 2026](https://ipa.org.in/upload/page-pdf-file20261224174730603163411798114651.pdf)
 6. [IPA daily vessel position PDF — as on 23 December 2026](https://ipa.org.in/upload/page-pdf-file20261224174702170285801798114622.pdf)
-7. [IPA daily vessel position PDF — as on 22 December 2026](https://ipa.org.in/upload/page-pdf-file20261224174647342353171798114607.pdf)
-8. [pypdf 7.4.2 on PyPI](https://pypi.org/project/pypdf/7.4.2/)
-9. [Stage B2 IPA candidate report](../../stage-b2/candidate-reports/44-indian-ports-association.md)
+8. [IPA daily vessel position PDF — as on 18 December 2026](https://ipa.org.in/upload/page-pdf-file20261222113639393763661797919600.pdf)
+9. [pypdf 7.4.2 on PyPI](https://pypi.org/project/pypdf/7.4.2/)
+10. [Stage B2 IPA candidate report](../../stage-b2/candidate-reports/44-indian-ports-association.md)
 
 ## 10. User-run results and final disposition
 
