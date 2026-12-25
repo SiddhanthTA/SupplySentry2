@@ -169,7 +169,7 @@ Then run the bounded live probe:
 py -3.12 .\experiments\source-probes\stage-c\probe_ministry_ports_monthly_cargo.py
 ~~~
 
-Expected: the offline suite reports four passing tests; the bounded probe prints `Data quality gate: PASS` and exits with code 0. If the live gate fails, preserve the complete output and `summary.json` for review; do not treat a retrieval-only success as a data-quality pass.
+Expected: the offline suite reports five passing tests; the bounded probe prints `Data quality gate: PASS` and exits with code 0. If the live gate fails, preserve the complete output and `summary.json` for review; do not treat a retrieval-only success as a data-quality pass.
 
 The probe still makes at most three sequential GETs (one official index plus up to two latest distinct Major Ports PDFs). It does not paginate, retry, use OCR, retrieve Non-Major Ports reports or modify the database. Keep the PDFs, extracted text and summaries local and do not commit them. Rights for recurring retrieval, persistent storage, derived analysis and dashboard display remain a separate review gate. Table 2 remains aggregate across all Major Ports and cannot allocate commodity tonnes to Chennai/Kamarajar.
 
