@@ -31,7 +31,7 @@ The complete single-source probe and report are prepared. **The local test has n
 No installation is required. Run from the repository root in Windows PowerShell:
 
 ```powershell
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_nga_world_port_index.py
+py -3.12 .\experiments\source-probes\stage-c\probe_nga_world_port_index.py
 ```
 
 The probe checks the official NGA UpdatedPub150.csv endpoint with one HEAD request, a 50 MB size cap and a disk-space preflight. It asks you to type `DOWNLOAD` before one CSV GET. It makes no automatic retries and uses no API key or account.
