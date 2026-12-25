@@ -11,6 +11,7 @@ candidate port IDs. No API key, login, retry, database or paid service is used.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import time
@@ -406,9 +407,20 @@ def summarize_daily_rows(
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Run a bounded, read-only IMF PortWatch Stage C feasibility sample."
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=OUTPUT_ROOT,
+        help="Base output directory; a timestamped run folder is created inside it.",
+    )
+    args = parser.parse_args()
+
     started = datetime.now(timezone.utc)
     run_id = started.strftime("%Y%m%dT%H%M%SZ")
-    output_dir = make_output_dir(OUTPUT_ROOT, run_id)
+    output_dir = make_output_dir(args.output_dir, run_id)
 
     summary = {
         "source": "IMF PortWatch",
@@ -563,6 +575,8 @@ def main() -> int:
                 row for row in candidates_sorted
                 if row.get("portid") not in (None, "") and str(row.get("portid")) not in seen_ids
             ]
+            if not selected:
+                ERRORS.append("Reference candidates were returned, but none had a usable PortWatch portid.")
 
             daily_rows_by_candidate = []
             for candidate in selected:
@@ -675,8 +689,9 @@ def main() -> int:
     print(f"Daily candidate samples: {len(summary['daily_activity_by_candidate'])}")
     if ref_query is not None and not candidates:
         print("No matching Chennai/Kamarajar/Ennore-name candidates were returned; daily table was not queried.")
-    if missing_daily_fields if daily_meta else False:
-        print(f"Daily-table core fields missing: {missing_daily_fields}")
+    missing_daily_summary = (summary.get("daily_table_metadata") or {}).get("required_daily_fields_missing") or []
+    if missing_daily_summary:
+        print(f"Daily-table core fields missing: {missing_daily_summary}")
     print(f"Errors recorded: {len(ERRORS)}")
     print(f"Summary: {summary_path}")
     print("No bulk data was downloaded. No database or production project files were changed.")
