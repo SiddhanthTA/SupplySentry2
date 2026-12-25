@@ -88,7 +88,7 @@ It does not require an API key, free account, paid subscription or editor role. 
 
 ### F1 — official download access and metadata
 
-The first direct-endpoint attempt returned HTTP 503 during the HEAD preflight. Do not repeatedly retry it. When the publication endpoint is unavailable, use the official [NGA WPI Viewer](https://fgmod.nga.mil/apps/WPI-Viewer/) to export/download the **complete dataset as CSV**, without applying a map or attribute filter. Then run:
+The first direct-endpoint attempt returned HTTP 503 during the HEAD preflight. Do not repeatedly retry it. When the publication endpoint is unavailable, use the official [NGA WPI Viewer](https://fgmod.nga.mil/apps/WPI-Viewer/). In the Viewer, open the **WPI Data Download** tool, set **File Format** to **CSV**, leave the filter and area-of-interest options unused so the full dataset is exported, and start the download. The Viewer is a public, view-only application with download functions; CSV is one of its supported output formats. Then run:
 
 ~~~powershell
 py -3.12 .\experiments\source-probes\stage-c\probe_nga_world_port_index.py --input-csv "$HOME\Downloads\UpdatedPub150.csv"
@@ -96,6 +96,8 @@ py -3.12 .\experiments\source-probes\stage-c\probe_nga_world_port_index.py --inp
 
 Replace the sample path with the actual local file. The new `--input-csv` mode makes no network requests; it records file size and SHA-256 and runs the same CSV analysis. It does not independently verify that the file originated from NGA, so confirm the export source in the browser. In this mode, direct publication-endpoint availability remains unresolved.
 
+
+**Direct-download procedure (only when the publication endpoint is responding):**
 
 **Direct-download procedure (only when the publication endpoint is responding):**
 
