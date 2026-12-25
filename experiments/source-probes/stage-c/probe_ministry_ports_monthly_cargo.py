@@ -736,19 +736,43 @@ def inspect_pdf(body: bytes, entry: dict, pdf_path: Path, text_dir: Path) -> dic
 
 
 def parser_self_test() -> dict:
-    sample = (
-        "4 Kamarajar Overseas 2271180 2343724 3.70 3.19 19604058 19372601 4.00 -1.18\n"
-        "4 Kamarajar Coastal 1743314 1784817 8.71 2.38 12354553 15446664 9.30 25.03\n"
-        "4 Kamarajar Total 4014494 4128541 4.93 2.84 31958611 34819265 5.36 8.95\n"
-        "5 Chennai Overseas 3719720 4700857 7.43 26.38 35015993 34606909 7.15 -1.17\n"
+    port_sample = (
+        "4 Kamarajar Overseas 2271180 2343724 3.70 3.19 19604058 19372601 4.00 -1.18\\n"
+        "4 Kamarajar Coastal 1743314 1784817 8.71 2.38 12354553 15446664 9.30 25.03\\n"
+        "4 Kamarajar Total 4014494 4128541 4.93 2.84 31958611 34819265 5.36 8.95\\n"
+        "5 Chennai Overseas 3719720 4700857 7.43 26.38 35015993 34606909 7.15 -1.17\\n"
     )
-    parsed = parse_port_table(sample)
+    commodity_sample = (
+        "Other\\nCommodities\\nEdible Oil 1 2 3 4 5 6 7 8\\n"
+        "Other Commodities 11 12 13 14 15 16 17 18\\n"
+        "Container\\nTonnes 21 22 23 24 25 26 27 28\\n"
+        "TEUs 31 32 33 34 35 36 37 38\\n"
+        "Total 32 34 36 38 40 42 44 46\\n"
+    )
+    parsed_ports = parse_port_table(port_sample)
+    parsed_commodities = parse_commodity_table(commodity_sample)
+    commodity_lookup = {row["commodity"]: row for row in parsed_commodities["rows"]}
+    collision_check = (
+        commodity_lookup.get("Edible Oil", {}).get("prior_month_tonnes") == 1
+        and commodity_lookup.get("Other Commodities", {}).get("prior_month_tonnes") == 11
+    )
     passed = (
-        len(parsed["rows"]) == 4
-        and ("Kamarajar", "Overseas") in {(r["port_name"], r["cargo_category"]) for r in parsed["rows"]}
-        and parsed["total_rows"].get("Total") is None
+        len(parsed_ports["rows"]) == 4
+        and ("Kamarajar", "Overseas") in {
+            (r["port_name"], r["cargo_category"]) for r in parsed_ports["rows"]
+        }
+        and parsed_ports["total_rows"].get("Total") is None
+        and collision_check
+        and commodity_lookup.get("Container Tonnes", {}).get("prior_month_tonnes") == 21
+        and commodity_lookup.get("Container TEUs", {}).get("prior_month_tonnes") == 31
+        and len(commodity_lookup) == 5
     )
-    return {"status": "PASS" if passed else "FAIL", "port_rows_parsed": len(parsed["rows"])}
+    return {
+        "status": "PASS" if passed else "FAIL",
+        "port_rows_parsed": len(parsed_ports["rows"]),
+        "commodity_rows_parsed": len(parsed_commodities["rows"]),
+        "commodity_parent_label_collision_check": "PASS" if collision_check else "FAIL",
+    }
 
 
 def main() -> int:
