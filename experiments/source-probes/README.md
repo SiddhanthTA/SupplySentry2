@@ -83,6 +83,28 @@ This is deliberately not a full time-series extract. The IMF terms restrict bulk
 
 **Do not run the older `probe_pilot_region.ps1` or `probe_public_sources.ps1` for this source test.** Those are broad multi-source / generic probes, not the dedicated single-source Stage C validation.
 
+## Prepared source: IPA daily vessel-position reports
+
+The dedicated Stage C probe is:
+
+`experiments/source-probes/stage-c/probe_ipa_vessel_position.py`
+
+Install the pinned parser dependency:
+
+~~~powershell
+py -3.12 -m pip install -r .\experiments\source-probes\stage-c\requirements-ipa.txt
+~~~
+
+Run from the repository root in Windows PowerShell:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_ipa_vessel_position.py
+~~~
+
+It makes one request to the official IPA Reports & Statistics index and up to five requests for the latest five distinct dated vessel-position PDFs (six GET requests maximum). It records index listing dates separately from PDF `as on` dates, saves PDFs locally, validates file signatures/hashes/page counts, extracts text with `pypdf` and checks all port rows, Chennai/Kamarajar counts, remarks, totals and gaps. No API key, login, retries, pagination, OCR, full archive download or database change is used.
+
+The local output is under `data/source-experiments/stage-c/ipa-vessel-position/`, containing `summary.json` and downloaded PDFs. Do not commit the output. Share terminal output and summary for review. See the [IPA Stage C report](../../docs/data-sources/stage-c/reports/ipa-vessel-position.md).
+
 ## Run
 
 Before switching branches or pulling updates, inspect your local working tree and protect any uncommitted work. From the repository root:
