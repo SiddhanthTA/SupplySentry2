@@ -6,7 +6,7 @@
 **Transport mode:** Air  
 **Pilot:** Chennai airport VOMM; Chennai–Ennore–Kamarajar remains the project pilot area  
 **Fallback / comparators:** Mumbai VABB, Visakhapatnam VOVZ, Kolkata VECC and Cochin VOCI  
-**Status:** **PROBE PREPARED; USER-RUN TEST PENDING**
+**Status:** **USER-RUN BOUNDED TECHNICAL / DATA-QUALITY SCREEN COMPLETE; CONDITIONAL PASS FOR STATIC AIRPORT REFERENCE**
 
 ## 1. Purpose and project fit
 
@@ -196,4 +196,78 @@ These are separate data sources or later research tasks. Do not expand this prob
 
 ## 10. User-run results and final disposition
 
-Pending. Do not fill this section until the user has run the probe and shared the terminal output and `summary.json`.
+**User-run batch:** \`20261225T100403Z\` (started 2026-12-25 10:04:03 UTC).
+
+### F1/F2 — Access, snapshot integrity and CSV parsing: PASS
+
+All four official CSV downloads returned HTTP 200, contained non-empty CSV data and parsed without errors. They were fetched sequentially with no retries. Independent SHA-256 recomputation against the four uploaded CSV files matched every hash stored in \`summary.json\`.
+
+| Dataset | Rows | Columns | Bytes | Last-Modified (UTC) | SHA-256 verification |
+|---|---:|---:|---:|---|---|
+| \`airports.csv\` | 86,601 | 19 | 12,793,195 | 2026-12-25 02:54:05 | Match |
+| \`runways.csv\` | 49,959 | 20 | 4,093,481 | 2026-12-25 02:54:03 | Match |
+| \`countries.csv\` | 249 | 6 | 24,583 | 2026-12-25 02:54:05 | Match |
+| \`regions.csv\` | 3,989 | 8 | 485,515 | 2026-12-25 02:54:05 | Match |
+
+The provider's open-data page says the global files are updated nightly, releases them to the public domain and gives no accuracy or fitness guarantee. The recorded Last-Modified values describe the downloaded file snapshots; they do not establish when each individual airport or runway record was verified. Preserve the retrieval time and hashes if the files are retained.
+
+### F3 — Global and India airport reference quality: PASS WITH COVERAGE LIMITATIONS
+
+- The global airport CSV contains 86,601 records. All 86,601 have numeric latitude/longitude pairs within legal coordinate ranges; no missing, one-sided, out-of-range or (0,0) pairs were found.
+- India has 661 airport/facility records. All 661 have valid coordinate pairs and non-empty internal ID, \`ident\`, name, type, country code, region code and scheduled-service value.
+- The India type distribution is 43 large airports, 98 medium airports, 178 small airports, 310 heliports, 1 seaplane base and 31 records typed \`closed\`. The dataset therefore includes many non-commercial facilities and closed locations; 661 must not be described as 661 commercial airports.
+- Scheduled-service values: 120 \`yes\`, 541 \`no\`.
+- India code-field completeness: ICAO 183/661 (27.69%), GPS 264/661 (39.94%), IATA 165/661 (24.96%) and local code 57/661 (8.62%). These figures cover the entire mix of facilities, not just major commercial airports. The five selected major-airport records resolved their relevant codes.
+- No duplicate global airport IDs or \`ident\` values were found. No duplicate India code values were found in the five checked code fields.
+- The India country code \`IN\` resolves through \`countries.csv\`; all 661 India \`iso_region\` values resolve through \`regions.csv\` (37 India region records are present in the lookup).
+
+#### Documented airport-type mismatch
+
+The live CSV uses the type value \`closed\`, whereas the published data dictionary lists \`closed_airport\`. The 13,790 global \`closed\` rows (31 in India) are therefore not treated as malformed records. This is a known provider-side discrepancy also documented in the OurAirports data repository issue tracker. The probe has been corrected to accept the value found in the actual CSV and report the dictionary mismatch separately rather than flagging every \`closed\` record as unexpected.
+
+### F4 — Selected airport crosswalk and pilot/fallback coverage: PASS
+
+- **Chennai:** one India row, internal ID \`26618\`, \`ident=VOMM\`, ICAO/GPS \`VOMM\`, IATA \`MAA\`, scheduled service \`yes\`, municipality Chennai, region \`IN-TN\`. Coordinates: 12.990005, 80.169296. This is an exact identifier-level cross-check with the earlier AviationWeather.gov VOMM sample.
+- **Mumbai:** one row, ID \`26434\`, \`ident=VABB\`, IATA \`BOM\`, scheduled service \`yes\`; two linked runway records.
+- **Kolkata:** one row, ID \`26496\`, \`ident=VECC\`, IATA \`CCU\`, scheduled service \`yes\`; two linked runway records.
+- **Cochin:** one row, ID \`26609\`, \`ident=VOCI\`, IATA \`COK\`, scheduled service \`yes\`; one linked runway record.
+
+#### Visakhapatnam is a genuine two-airport code transition, not a duplicate
+
+The original probe grouped \`VOVZ\` and \`VTZ\` together as one regional comparator and returned two rows. That grouping needed correction:
+
+1. **Existing Visakhapatnam Airport / INS Dega:** OurAirports record ID \`26523\`, URL identifier \`VEVZ\`, ICAO/GPS \`VOVZ\`, no IATA code, scheduled service \`no\`, two linked landing-surface records.
+2. **Bhogapuram / Alluri Sitarama Raju International Airport:** OurAirports record ID \`610317\`, identifier and ICAO/GPS \`VOVI\`, IATA \`VTZ\`, scheduled service \`yes\`, one linked landing-surface record.
+
+This distinction is supported by the Ministry of Civil Aviation Gazette notification S.O. 4173(E), dated 28 July 2026: scheduled commercial operations at the INS Dega civil enclave were to close for 30 years after Bhogapuram commenced operations, the IATA code \`VTZ\` was transferred to Bhogapuram effective 00:01 on 17 August 2026, and non-scheduled commercial operations could continue at INS Dega. AAI's 11 June 2026 AIP amendment separately lists VOVZ for Visakhapatnam Airport (Indian Navy) and VOVI for Bhogapuram. These are two distinct airport records and must never be merged as duplicate codes or duplicate facilities.
+
+The prepared probe has been updated to test INS Dega (\`VOVZ\`) and Bhogapuram (\`VOVI/VTZ\`) as separate target groups. The already completed run does not need repeating; the source CSV rows and authoritative transition evidence were sufficient to resolve the initial two-row result.
+
+### F5 — Runway / landing-surface linkage and field quality: PASS WITH LIMITATIONS
+
+The provider's data dictionary defines each \`runways.csv\` row as one airport landing surface, which may be a runway, helipad or waterway. Accordingly, the 49,959 global rows and 300 India rows are landing-surface records, not necessarily conventional runways alone.
+
+- No duplicate landing-surface IDs were found.
+- All 49,959 \`airport_ref\` values resolve to an airport ID; all 49,959 \`airport_ident\` values resolve to an airport \`ident\`; no row had an ID/identifier mismatch.
+- India field completeness across 300 landing-surface rows: length 296/300 (98.67%), width 278/300 (92.67%), surface 286/300 (95.33%), low-end identifier 300/300, high-end identifier 299/300, low-end coordinates approximately 83%, high-end coordinates approximately 83%.
+- The India records include 11 surfaces with \`closed=1\` and 289 with \`closed=0\` in this snapshot. Do not treat this as a live closure service.
+- Surface labels vary in spelling and abbreviation (for example, \`ASP\`, \`ASPH\`, \`ASPHALT\`, \`CON\`, \`Concrete\`, \`Bitumen\`). The provider says the surface field is not a controlled vocabulary. A later normalization layer would need explicit mapping and preservation of the original value.
+- Selected linked landing-surface rows: Chennai 2; Mumbai 2; INS Dega 2; Bhogapuram 1; Kolkata 2; Cochin 1. For Chennai, both rows have populated lengths and widths and are marked \`closed=0\` in this snapshot.
+
+A populated runway/landing-surface record, length or \`closed=0\` value does not prove current operational availability, regulatory compliance, or the condition of a runway. Those questions require current authoritative aviation information.
+
+### F6 — Update cadence, rights and project usefulness
+
+OurAirports states that the CSV downloads are updated nightly and released to the public domain; credit is appreciated but not required. The source is suitable for storing a dated, hashed reference snapshot for local academic analysis, subject to preserving provenance and not treating community-maintained values as authoritative operational truth. A nightly file publication is not a guarantee that each record was freshly surveyed or changed.
+
+Its useful project role is a static airport identity, coordinate and landing-surface reference layer. It complements the earlier AviationWeather.gov VOMM sample by linking the weather station identifier to an airport record. It does not add flight status, delay, cancellation, NOTAM, live runway status, airport closure confirmation or cargo-flow information.
+
+### Final Stage C disposition
+
+**CONDITIONAL TECHNICAL PASS — retain as a static airport and landing-surface reference candidate.**
+
+The four official files were retrieved, hashed and parsed; India coverage and reference joins are strong; the pilot/fallback airports resolve; and all runway/landing-surface foreign keys are consistent. Public-domain terms are favourable for the intended local academic reference role.
+
+Conditions and limitations: code fields are absent for many of the 661 India facilities, community data are not guaranteed accurate, runway-surface labels are not standardized, and the snapshot is not live operational information. The old INS Dega / new Bhogapuram code transition must be explicitly represented. No production integration is approved; retain the raw snapshot locally only if needed and compare it later with authoritative aviation sources for any operationally important facts.
+
+No second CSV download or repeat run is required for this initial Stage C screen. The updated probe is ready for any future controlled snapshot, with the SyntaxWarning and target-airport grouping corrected.
