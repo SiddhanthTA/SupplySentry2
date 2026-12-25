@@ -2,7 +2,7 @@
 
 **Date prepared:** 2026-12-25  
 **Research branch:** `phase-2/source-feasibility`  
-**Status:** Approved to proceed; Ministry monthly cargo user retest reports configured quality gate PASS (one alternative-layout duplicate-label diagnostic still needs interpretation); UN Comtrade live API use remains rights-gated; USGS MCS 2026 probe and offline tests prepared with user-run pending; Open-Meteo, AviationWeather.gov, GDACS, reference data, IMF PortWatch and IPA bounded screens reviewed; IMD remains blocked pending provider clarification; other portfolio tests remain pending
+**Status:** Approved to proceed; Ministry monthly cargo user retest reports configured quality gate PASS (one alternative-layout duplicate-label diagnostic still needs interpretation); UN Comtrade live API use remains rights-gated; USGS MCS 2026 probe and offline tests prepared with user-run pending; Open-Meteo, AviationWeather.gov, GDACS, reference data, IMF PortWatch and IPA bounded screens reviewed; IMD remains blocked pending provider clarification; other portfolio tests remain pending; TomTom real-time 401 confirmed and historical Batch inventory prepared
 **Portfolio:** 14 validation items + 1 conditional comparator
 
 ## 1. Objective
