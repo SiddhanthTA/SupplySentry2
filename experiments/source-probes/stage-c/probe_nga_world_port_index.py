@@ -388,6 +388,7 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
     country_code_counts = Counter()
     country_name_counts = Counter()
     india_country_codes = Counter()
+    india_detection_basis = Counter()
     global_port_ids = Counter()
     india_port_ids = Counter()
     global_unlocodes = Counter()
@@ -486,9 +487,17 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
             country_code in {"IN", "IND"}
             or normalize_text(country_code) == "india"
             or normalize_text(country_name) == "india"
+            or re.fullmatch(r"IN[A-Z0-9]{3}", unlocode) is not None
         )
         if not is_india:
             continue
+
+        if country_code in {"IN", "IND"} or normalize_text(country_code) == "india":
+            india_detection_basis["country_code"] += 1
+        elif normalize_text(country_name) == "india":
+            india_detection_basis["country_name"] += 1
+        else:
+            india_detection_basis["unlocode_country_prefix"] += 1
 
         india_count += 1
         if country_code:
@@ -690,6 +699,7 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
             "unique_wpi_numbers": len(india_port_ids),
             "unique_unlocodes": len(india_unlocodes),
             "country_codes_observed": dict(sorted(india_country_codes.items())),
+            "india_filter_basis_counts": dict(sorted(india_detection_basis.items())),
             "records_with_valid_coordinates": india_valid_coordinates,
             "records_with_missing_coordinates": india_missing_coordinates,
             "records_with_nonnumeric_or_nonfinite_coordinates": india_nonnumeric_coordinates,
