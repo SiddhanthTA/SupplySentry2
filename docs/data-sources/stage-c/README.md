@@ -65,6 +65,7 @@ Google News RSS remains on hold pending a rights/automated-use clarification. UK
 - [OurAirports Stage C validation plan](reports/ourairports.md)
 - [IMF PortWatch Stage C validation plan](reports/imf-portwatch.md)
 - [IPA vessel-position Stage C validation plan](reports/ipa-vessel-position.md)
+- [Ministry monthly Major Ports cargo Stage C report and test plan](reports/ministry-ports-monthly-cargo.md)
 - [IMD Marine Products access preflight](reports/imd-marine-products.md)
 - [Stage B2 candidate reconciliation matrix](../stage-b2/candidate-reconciliation-matrix.md)
 - [Stage B2 access and usage-rights register](../stage-b2/access-and-usage-rights-register.md)
@@ -95,10 +96,10 @@ UN/LOCODE's user-run batch `20261225T064619Z` is complete. The 13.26 MB UNECE pr
 NGA World Port Index is deferred, not rejected. The publication CSV endpoint returned HTTP 503 (`20261225T070837Z`); the official ArcGIS Feature Service then failed with `WinError 10054` using `urllib` (`20261225T072038Z`) and a 12-second read timeout using `requests` (`20261225T072742Z`). No WPI records were retrieved, so data quality and pilot coverage remain unassessed. Repeated retries are paused. WPI's potential incremental value is port-specific reference attributes such as depths, vessel limits, facilities, pilotage and VTS beyond UN/LOCODE/OSM, not live operations. Revisit only if a concrete gap remains after evaluating the core sources. See the [NGA WPI Stage C report](reports/nga-world-port-index.md).
 - **Batch 2 — maritime and port sources, one source at a time:** IMF PortWatch's bounded user-run technical screen is complete with a conditional pass for weekly aggregate/historical port context; systematic-use rights remain open. IPA's five-report bounded user-run probe is complete with a conditional technical pass; recurring-use and third-party-content rights remain open. IMD's access preflight is complete: the current v1 Port Warning, Sea Area Bulletin and Coastal Bulletin routes are documented, but authentication/approval, quotas and reuse terms are not. No endpoint request was made. IMD is blocked pending provider clarification; see the [IMD access preflight](reports/imd-marine-products.md).
 - **Batch 3 — road traffic:** TomTom Orbis Traffic v2 only if a user-owned free-tier key is available; no paid billing or plan change.
-- **Batch 4 — benchmarks:** Ministry of Ports statistics, UN Comtrade and USGS Mineral Commodity Summaries 2026.
+- **Batch 4 — benchmarks:** the Ministry of Ports monthly Major Ports cargo probe is prepared as the next runnable source; it selects the latest two distinct Major Ports PDFs and awaits the user's terminal output and summary. UN Comtrade and USGS Mineral Commodity Summaries 2026 remain separately not started.
 - **Batch 5 — conditional comparison:** USGS earthquake feed against GDACS over a matched time window.
 
-The batches are intentionally incremental. Within a batch containing several sources, test one source at a time: design all relevant checks for that source up front, run its bounded batch once, review the complete outputs, record the disposition, and only then prepare the next source. Do not combine unrelated datasets into one script or rerun checks that have already passed.
+Batch preparation may cover up to 2–3 independent sources at a time when useful. Each source keeps its own probe script, report and output folder. User execution remains sequential: run one source probe at a time, then review that source's complete terminal output and summary before running the next. Do not combine unrelated datasets into one mega-script, and do not rerun checks that have already passed. Keep access-gated sources out of a runnable batch until their prerequisites are satisfied.
 
 
 ## Open-Meteo forecast-horizon documentation note
@@ -124,6 +125,30 @@ The script saves raw responses, a combined hourly CSV and a compact summary (inc
 `data/source-experiments/stage-c/open-meteo-marine/`
 
 That output directory is excluded by .gitignore. Do not commit raw experiment outputs. Share the terminal summary and the generated summary.json with the research conversation; do not paste credentials.
+
+
+## Ministry of Ports monthly Major Ports cargo experiment
+
+The bounded probe is:
+
+`experiments/source-probes/stage-c/probe_ministry_ports_monthly_cargo.py`
+
+Install the pinned PDF text-extraction dependency for Python 3.12:
+
+~~~powershell
+py -3.12 -m pip install -r .\experiments\source-probes\stage-c\requirements-ministry-ports.txt
+~~~
+
+Run from the repository root in Windows PowerShell:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_ministry_ports_monthly_cargo.py
+~~~
+
+The probe makes at most three sequential GET requests: one official TRW publication-index request and downloads of the two latest distinct monthly Major Ports PDFs. It selects reports dynamically from the index; it does not download Non-Major Ports reports, paginate, scrape the archive, retry, use OCR or modify the database. It records PDF hashes and metadata, extracts numbered Table 1 and Table 2 in layout/plain modes, checks the report period, separately parses Chennai and Kamarajar, reconciles the SMP Kolkata/KDS/HDC hierarchy and 12-authority total, and checks the aggregate commodity table while keeping TEUs separate from tonnes. The commodity table is across all Major Ports, not a port-by-commodity cross-tab.
+
+Output is saved under `data/source-experiments/stage-c/ministry-ports-monthly-cargo/` (or a folder supplied using `--output-dir`). It contains `summary.json`, the two downloaded PDFs and extracted text. Keep all outputs local and do not commit them. Share the complete terminal output and `summary.json` for review; attach the affected PDF only if text extraction or table parsing is flagged. See the [Ministry monthly cargo Stage C report](reports/ministry-ports-monthly-cargo.md).
+
 
 ## Interpretation rules
 
