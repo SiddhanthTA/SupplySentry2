@@ -76,7 +76,7 @@ A source does not pass simply because it returns HTTP 200. A technical pass does
 
 | Source | Objective and bounded test | Required evidence / initial success criteria | Dependencies and blockers |
 |---|---|---|---|
-| **12. Ministry of Ports monthly cargo statistics** | Obtain one recent report and one older comparison period; extract Chennai and Kamarajar separately. | Confirm period, publication date, port names, cargo categories, units, revisions and parsing accuracy. Determine whether commodity detail is sufficient for the project question. | Public reports may be PDFs rather than a stable API. Automated reuse and storage terms should be checked. Monthly aggregates are not real-time shipment records. |
+| **12. Ministry of Ports monthly Major Ports cargo statistics** | Retrieve the latest two distinct monthly Major Ports PDFs from the official TRW listing (one index GET + up to two PDF GETs). Parse Table 1 port-level Overseas/Coastal/Total rows and Table 2 all-major-port commodity rows in both layout and plain modes. | Check period/title match, PDF integrity, units, expected port/category/commodity labels, separate Chennai and Kamarajar values, estimate statuses, missingness, duplicates, Kolkata hierarchy (SMP Kolkata = KDS + HDC), 12-authority totals, commodity tonne totals and separate TEUs. Preserve monthly same-period year-over-year comparisons separately from cumulative April-to-month YTD values. | Probe prepared at `experiments/source-probes/stage-c/probe_ministry_ports_monthly_cargo.py`; Python 3.12 + pinned pypdf. Three sequential GETs maximum, no pagination/OCR/retries/non-major reports. Copyright allows accurate reproduction with attribution except third-party content; recurring access/storage/display terms remain to clarify. Commodity table is aggregate across Major Ports and cannot provide Chennai/Kamarajar commodity allocation. See `reports/ministry-ports-monthly-cargo.md`. |
 | **13. UN Comtrade** | Test a small, documented query for India, selected partner countries and selected battery/critical-mineral commodity codes within the free allowance. | Confirm reporter/partner codes, HS classification/version, period, commodity code, quantity/value measures, units, record limits and latest available period. Record any code ambiguity. | Use public/free access only. Do not buy Premium. Do not assume a material name maps one-to-one to an HS code. |
 | **14. USGS Mineral Commodity Summaries 2026** | Download the official 2026 summary/relevant tables and inspect only the selected material chapters or tables. | Confirm edition, publication date, material coverage, country granularity, years, units, production/reserves/resources definitions and source notes. | Annual benchmark, not live monitoring. Respect the cited source/attribution and any embedded third-party material terms. |
 
@@ -119,9 +119,9 @@ The historical 2,112-measurement run remains separate historical evidence; it is
 **GDACS first-page and two-page pagination screens passed on 2026-12-24.** The two requests returned 200 distinct event IDs across two pages, with both pages at the 100-record cap; full-result completeness remains unknown. The user then completed offline proximity analysis of all 200 saved features: all were Point geometries, none fell inside the pilot box or within 250 km of either port, and the nearest was 1,692.368 km from Kamarajar. This is a pilot proximity screen, not an impact calculation. The remaining local step is the consolidated temporal/schema audit in `experiments/source-probes/stage-c/validate_gdacs_saved_pages.py`; the command is in the [GDACS Stage C report](reports/gdacs.md).
 Do not treat GDACS alerts or impact estimates as confirmed transport disruption. Do not infer flight status from METAR or TAF.
 
-### Batch 1C — Reference data, one source at a time
+### Batch 1C — Reference data (individual source probes)
 
-Do not download or test the whole reference-data group in one batch. Finish and review one source before preparing the next:
+Prepare up to 2–3 independent source packages together where useful, while retaining one script, report and output folder per source. User-run execution remains sequential: run one probe at a time and review its terminal output and summary before moving to another. Do not combine unrelated datasets into a mega-script:
 
 1. **OSM / Geofabrik:** user-run batch `20261224T132706Z` passed download integrity, full PBF parsing, pilot coverage and way-node location resolution. Retain as a static road-network/reference candidate. Attribute sparsity prevents standalone HGV suitability decisions; port way/relation geometries were not assembled in the asset CSV; ODbL intended-use review remains open. No additional PBF scan is needed for this initial screen. See [the Geofabrik/OSM report](reports/geofabrik-osm.md).
 2. **UN/LOCODE:** user-run batch `20261225T064619Z` is complete. The 13.26 MB UNECE pre-release ZIP passed CRC validation and its three CSV parts parsed into 116,476 global location rows. India coverage was 1,341 rows / 1,339 unique codes with 44 candidate name matches and 911 valid coordinates. Retain as a conditional multimodal location-reference candidate; it cannot provide exact terminal coordinates, and the data-specific reuse terms remain unresolved. The probe's metadata/status/IATA/duplicate reporting has been refined after reviewing the output; no second download is required for this initial screen. See [the UN/LOCODE report](reports/unlocode.md).
@@ -144,7 +144,35 @@ TomTom is tested only if a free user-owned key can be obtained without payment o
 
 ### Batch 4 — Benchmarks
 
-Test one sample period and selected materials. Keep reference statistics separate from real-time event feeds.
+Keep reference statistics separate from real-time event feeds. Prepare and run one source-specific experiment at a time; the reports and probes must not be merged into one script.
+
+#### 4.1 — Ministry of Ports monthly Major Ports cargo statistics (next runnable source)
+
+**Probe and report prepared; user-run test pending.**
+
+- The current official TRW listing inspected on 2026-12-25 showed November 2026 and October 2026 as the latest two distinct Major Ports report periods.
+- The bounded probe retrieves the listing once and at most two PDFs (three sequential GETs total). It dynamically follows direct PDF links, excludes Non-Major Ports, does not paginate or inspect the archive, and saves all output locally.
+- It extracts Table 1 port-level cargo and Table 2 all-major-port commodity totals in layout and plain modes. It checks Chennai and Kamarajar separately; the SMP Kolkata = KDS + HDC hierarchy; the 12-major-port total; commodity totals; and TEUs separately from tonnes.
+- Table 1's current month is compared with the same month of the prior year; YTD values are cumulative April-to-current-month figures. Preserve Advance Estimates / Provisional status.
+- Table 2 has no port dimension. It cannot attribute aggregate commodity tonnes to Chennai or Kamarajar or identify a named battery metal by port.
+- Rights for accurate attributed reproduction are covered by the Ministry's copyright policy, except identified third-party material. Recurring automated access, storage and product display still require separate review. No integration approval is implied.
+
+Run from the repository root in Windows PowerShell after pulling the research branch:
+
+```powershell
+py -3.12 -m pip install -r .\\experiments\\source-probes\\stage-c\\requirements-ministry-ports.txt
+py -3.12 .\\experiments\\source-probes\\stage-c\\probe_ministry_ports_monthly_cargo.py
+```
+
+Share the complete terminal output and `summary.json`. Attach a PDF only if the probe flags extraction or table-parsing problems. Full instructions are in the [Ministry monthly cargo Stage C report](reports/ministry-ports-monthly-cargo.md).
+
+#### 4.2 — UN Comtrade (not yet prepared)
+
+A separate bounded free-tier query will be designed after the Ministry result is reviewed. Do not assume commodity names map one-to-one to HS codes; record reporter/partner, HS edition, period, quantity/value units, record limits and latest available period. Do not use Premium.
+
+#### 4.3 — USGS Mineral Commodity Summaries 2026 (not yet prepared)
+
+A separate official annual benchmark review will inspect only selected material chapters/tables, preserving country coverage, reporting years, units and the distinctions among production, reserves and resources. This is not a live monitoring source.
 
 ### Batch 5 — Earthquake comparison
 
