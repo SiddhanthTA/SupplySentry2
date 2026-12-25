@@ -1081,7 +1081,7 @@ def parser_self_test() -> dict:
         "commodity_rows_parsed": len(parsed_commodities["rows"]),
         "container_teus_separate_check": (
             "PASS"
-            if commodity_lookup.get("Container TEUs", {}).get("same_month_prior_year_tonnes") == 51
+            if commodity_lookup.get("Container TEUs", {}).get("same_month_prior_year_teus") == 51
             else "FAIL"
         ),
     }
