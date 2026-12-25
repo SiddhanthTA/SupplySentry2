@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Offline tests for the USGS Earthquake / GDACS Stage C probe. No network."""
+import csv
 import json
 import tempfile
 import unittest
@@ -23,6 +24,7 @@ from probe_usgs_earthquake_feeds import (
     haversine_km,
     merge_port_events,
     select_detail_events,
+    write_events_csv,
 )
 
 
@@ -300,6 +302,19 @@ class UsgsEarthquakeProbeTests(unittest.TestCase):
             "NO_EXACT_ID_OVERLAP_INCREMENTAL_VALUE_UNRESOLVED",
         )
         self.assertIn("proof of distinct physical events", result["interpretation"])
+
+    def test_event_csv_preserves_both_port_query_memberships(self):
+        event = make_feature()
+        parsed = analyse_geojson(make_collection([event]), "Chennai Port")["events"][0]
+        merged = {}
+        merge_port_events(merged, [parsed], "Chennai Port")
+        merge_port_events(merged, [parsed.copy()], "Kamarajar Port")
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "events.csv"
+            write_events_csv(output, list(merged.values()))
+            with output.open(encoding="utf-8-sig", newline="") as handle:
+                row = next(csv.DictReader(handle))
+        self.assertEqual(row["matched_query_ports"], "Chennai Port;Kamarajar Port")
 
     def test_plan_has_four_request_cap_and_no_network_in_plan_mode(self):
         plan = build_plan()
