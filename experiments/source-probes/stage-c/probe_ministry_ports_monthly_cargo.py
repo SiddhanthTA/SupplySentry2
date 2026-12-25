@@ -449,12 +449,17 @@ def parse_commodity_table(text: str) -> dict:
     return {"rows": list(rows.values())}
 
 
-def find_table_page(page_texts: list[str], marker: str) -> int | None:
-    marker_folded = re.sub(r"\s+", " ", normalize_text(marker)).casefold()
+def find_table_page(page_texts: list[str], table_number: int) -> int | None:
     for index, text in enumerate(page_texts):
         folded = re.sub(r"\s+", " ", normalize_text(text)).casefold()
-        if marker_folded in folded:
-            return index
+        if table_number == 1:
+            # The source prints "Port -wise" with variable spaces around the hyphen.
+            if "major port" in folded and "monthly cargo" in folded and "overseas" in folded:
+                return index
+        elif table_number == 2:
+            # Likewise accept "Commodity -Wise" and "Commodity-Wise".
+            if "commodity" in folded and "cargo" in folded and "tonnes" in folded:
+                return index
     return None
 
 
@@ -564,8 +569,8 @@ def inspect_pdf(body: bytes, entry: dict, pdf_path: Path, text_dir: Path) -> dic
         full_text = "\n\n".join(page_texts)
         text_path = text_dir / f"{entry['month_year']}-{mode}.txt"
         text_path.write_text(full_text, encoding="utf-8")
-        table1_page = find_table_page(page_texts, "Major Port-wise Monthly Cargo handled")
-        table2_page = find_table_page(page_texts, "Commodity-Wise Cargo handled by Major Ports")
+        table1_page = find_table_page(page_texts, 1)
+        table2_page = find_table_page(page_texts, 2)
         if table1_page is None and page_count >= 9:
             table1_page = 8
         if table2_page is None and page_count >= 10:
@@ -579,11 +584,17 @@ def inspect_pdf(body: bytes, entry: dict, pdf_path: Path, text_dir: Path) -> dic
             "extraction_errors": extraction_errors,
             "table1_page_index_zero_based": table1_page,
             "table2_page_index_zero_based": table2_page,
-            "table1_headers_found": all(
-                token in normalize_text(table1_text).casefold()
-                for token in ("major port-wise monthly cargo", "overseas", "coastal")
+            "table1_headers_found": (
+                "major port" in normalize_text(table1_text).casefold()
+                and "monthly cargo" in normalize_text(table1_text).casefold()
+                and "overseas" in normalize_text(table1_text).casefold()
+                and "coastal" in normalize_text(table1_text).casefold()
             ),
-            "table2_headers_found": "commodity-wise cargo" in normalize_text(table2_text).casefold(),
+            "table2_headers_found": (
+                "commodity" in normalize_text(table2_text).casefold()
+                and "cargo" in normalize_text(table2_text).casefold()
+                and "tonnes" in normalize_text(table2_text).casefold()
+            ),
             "port_rows_parsed": len(port_result["rows"]),
             "port_total_rows_parsed": len(port_result["total_rows"]),
             "commodity_rows_parsed": len(commodity_result["rows"]),
