@@ -487,26 +487,36 @@ def main() -> int:
         print("\n[2/3] Narrow Indian port-reference name query")
         available_ref_fields = set(field_map(ref_meta))
         out_fields = [field for field in REFERENCE_FIELDS if field in available_ref_fields]
-        name_filter = (
-            "(portname LIKE '%Chennai%' OR portname LIKE '%Madras%' "
-            "OR portname LIKE '%Kamarajar%' OR portname LIKE '%Ennore%' "
-            "OR fullname LIKE '%Chennai%' OR fullname LIKE '%Madras%' "
-            "OR fullname LIKE '%Kamarajar%' OR fullname LIKE '%Ennore%')"
-        )
-        where = f"ISO3 = 'IND' AND {name_filter}"
-        ref_query = api_get(
-            "PortWatch India reference candidates: Chennai / Kamarajar / Ennore names",
-            f"{PORT_REFERENCE}/query",
-            {
-                "where": where,
-                "outFields": ",".join(out_fields),
-                "returnGeometry": "true",
-                "outSR": "4326",
-                "orderByFields": "portname ASC",
-                "resultRecordCount": MAX_REFERENCE_ROWS,
-                "f": "json",
-            },
-        )
+        name_terms = ("Chennai", "Madras", "Kamarajar", "Ennore")
+        searchable_name_fields = [
+            field for field in ("portname", "fullname")
+            if field in available_ref_fields
+        ]
+        if not searchable_name_fields:
+            ERRORS.append("Port-reference metadata has no portname/fullname field for the bounded candidate search.")
+            name_filter = None
+        else:
+            name_conditions = [
+                f"{field} LIKE '%{term}%'"
+                for field in searchable_name_fields
+                for term in name_terms
+            ]
+            name_filter = "(" + " OR ".join(name_conditions) + ")"
+        where = f"ISO3 = 'IND' AND {name_filter}" if name_filter else None
+        if where:
+            ref_query = api_get(
+                "PortWatch India reference candidates: Chennai / Kamarajar / Ennore names",
+                f"{PORT_REFERENCE}/query",
+                {
+                    "where": where,
+                    "outFields": ",".join(out_fields),
+                    "returnGeometry": "true",
+                    "outSR": "4326",
+                    "orderByFields": "portname ASC",
+                    "resultRecordCount": MAX_REFERENCE_ROWS,
+                    "f": "json",
+                },
+            )
         if ref_query:
             features = ref_query.get("features")
             if not isinstance(features, list):
