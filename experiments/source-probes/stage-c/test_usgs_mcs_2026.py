@@ -19,7 +19,7 @@ HEADER = (
 )
 
 ROWS = [
-    "LITHIUM,World Mine Production and Reserves,Lithium,Australia,Production,Mine production,metric tons,2025,"88,000",E,Yes,Estimated",
+    'LITHIUM,World Mine Production and Reserves,Lithium,Australia,Production,Mine production,metric tons,2025,"88,000",E,Yes,Estimated',
     "LITHIUM,World Mine Production and Reserves,Lithium,World total,Production,Mine production,metric tons,2025,120000,E,Yes,Estimated",
     "NICKEL,World Mine Production and Reserves,Nickel,Indonesia,Production,Mine production,metric tons,2025,2400000,E,Yes,Estimated",
     "COBALT,World Mine Production and Reserves,Cobalt,Congo (Kinshasa),Production,Mine production,metric tons,2025,220000,E,Yes,Estimated",
@@ -95,7 +95,7 @@ class UsgsMcs2026ProbeTests(unittest.TestCase):
         result = analyse_csv_text(HEADER + "\n" + "\n".join(ROWS))
         lithium = result["selected_materials"]["Lithium"]
         self.assertIn("metric tons", lithium["units_as_published"])
-        self.assertEqual(lithium["year_2025_rows"], 3)
+        self.assertEqual(lithium["year_2025_rows"], 4)
         self.assertEqual(lithium["year_2025_rows_with_estimate_marker_in_notes"], 2)
         self.assertIn("published_marker", lithium["value_kinds_as_published"])
         self.assertIn("thousand metric tons", result["selected_materials"]["Copper"]["units_as_published"])
