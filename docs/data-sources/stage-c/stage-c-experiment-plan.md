@@ -121,10 +121,11 @@ Do not treat GDACS alerts or impact estimates as confirmed transport disruption.
 
 ### Batch 1C — Reference data, one source at a time
 
-Do not download or test the whole reference-data group in one batch. Finish and review one source before preparing the next. OSM via Geofabrik has completed its single bounded batch; move to UN/LOCODE:
+Do not download or test the whole reference-data group in one batch. Finish and review one source before preparing the next:
 
 1. **OSM / Geofabrik:** user-run batch `20261224T132706Z` passed download integrity, full PBF parsing, pilot coverage and way-node location resolution. Retain as a static road-network/reference candidate. Attribute sparsity prevents standalone HGV suitability decisions; port way/relation geometries were not assembled in the asset CSV; ODbL intended-use review remains open. No additional PBF scan is needed for this initial screen. See [the Geofabrik/OSM report](reports/geofabrik-osm.md).
-2. **UN/LOCODE:** prepare its own edition-pinned download, schema, duplicates, pilot-code/alias/coordinate and rights batch next.
+2. **UN/LOCODE:** the one-batch probe is prepared in `experiments/source-probes/stage-c/probe_unlocode.py`; run it once after pulling the research branch. It uses Python 3.12 standard library only, downloads the latest pre-release ZIP after explicit `DOWNLOAD` confirmation, verifies CRC/SHA-256, parses code-list CSV parts and audits India/pilot place-name coverage. Keep all data and outputs local. The dataset-specific rights interpretation remains open; see [the UN/LOCODE report](reports/unlocode.md).
+3. **NGA World Port Index:** prepare its own download, schema, port-coordinate/attribute and overlap/crosswalk batch after UN/LOCODE is reviewed.
 3. **NGA World Port Index:** prepare its own download, schema, port-coordinate/attribute and overlap/crosswalk batch after UN/LOCODE is reviewed.
 4. **OurAirports:** prepare its own CSV, VOMM/MAA identity, runway-reference, completeness, update and licence batch after NGA WPI is reviewed.
 
