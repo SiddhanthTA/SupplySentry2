@@ -132,8 +132,8 @@ Check file size, release date and terms before each download. Avoid full-world d
 
 ### Batch 2 — Maritime and port sources, one source at a time
 
-1. **IMF PortWatch — next:** the dedicated bounded probe is prepared at `experiments/source-probes/stage-c/probe_imf_portwatch.py`. Run only this source-specific probe, review Chennai/Kamarajar/Ennore identity and the small daily samples, then update the individual report and matrix. See [the IMF PortWatch Stage C report](reports/imf-portwatch.md).
-2. **IPA vessel-position reports:** prepare and run only after PortWatch's results are reviewed. Test availability, dated-report continuity and Chennai/Kamarajar rows separately.
+1. **IMF PortWatch:** user-run bounded screen `20261225T102714Z` is complete. Nine sequential requests returned HTTP 200 JSON; the reference query identified Chennai `port235` and Kamarajar `port534`; daily counts were 2,909 rows per port, with oldest row 2019-01-01 and latest sampled date 2026-12-18. The five latest rows per port were structurally usable, with small one-unit trade-volume reconciliation residuals. Retain as a conditional candidate for weekly aggregate/historical context only. Systematic-use rights, full-history completeness and exact Kamarajar/Ennore LOCODE scope remain open. See [the IMF PortWatch Stage C report](reports/imf-portwatch.md).
+2. **IPA vessel-position reports — next:** prepare and run only after PortWatch's result is recorded. Test availability, dated-report continuity and Chennai/Kamarajar rows separately.
 3. **IMD Marine Products:** resolve the public/approved access path before any sample request. A gated result is documented rather than bypassed.
 
 Do not run the older multi-source `probe_pilot_region.ps1` or generic `probe_public_sources.ps1` for this PortWatch run; the new probe replaces their broad PortWatch requests with a targeted single-source sample.
