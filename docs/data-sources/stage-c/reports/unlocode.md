@@ -126,6 +126,8 @@ Audit:
 - total parsed records and counts by country;
 - code shape (two-character country + three-character location element);
 - eight-position function string and allowed positional indicators;
+- detect a common release-file defect in which the Function and Status columns are reversed, normalize the interpreted values for analysis, and preserve the original source-column values in matched-row output;
+- separately count short country-name support rows and malformed rows so support data is not mistaken for a location record;
 - known/current and legacy status values;
 - change indicators;
 - \`YYMM\` date shape and month range;
