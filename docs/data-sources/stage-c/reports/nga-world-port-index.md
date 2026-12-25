@@ -98,6 +98,22 @@ The diagnostic writes only `summary.json` under `data/source-experiments/stage-c
 
 A separate attempt from the assistant's execution environment also could not resolve `vcps.nga.mil` through DNS. That environment's network restriction is not evidence that the user's Windows connection or NGA's public service is down. The web retrieval interface could read indexed service metadata but could not fetch the live REST response.
 
+## Stage C decision: defer
+
+**Decision: DEFERRED, NOT REJECTED.** Three user-run access attempts failed before any WPI record was retrieved:
+
+| Attempt | Result |
+|---|---|
+| Official publication CSV endpoint, HEAD preflight (\`20261225T070837Z\`) | HTTP 503 |
+| Official ArcGIS Feature Service, Python \`urllib\` (\`20261225T072038Z\`) | Windows \`WinError 10054\`, remote connection forcibly closed |
+| Same Feature Service, Python \`requests\` (\`20261225T072742Z\`) | Read timeout after 12 seconds |
+
+These outcomes establish that the selected access paths were not usable from the user's environment during these tests. They do **not** establish that the WPI dataset is poor, that the service is permanently unavailable, or that WPI has no useful India/pilot records. No WPI data, coverage, completeness or field-quality assessment was obtained.
+
+Further retries are paused to avoid spending disproportionate Stage C effort on one static reference source. Keep the probes and documented endpoints for possible later reuse. Revisit WPI only if evaluation of the core sources identifies a concrete need for its port-specific attributes (for example, channel/cargo-pier depth, vessel limits, harbor characteristics, pilotage or VTS) that cannot be met adequately elsewhere.
+
+Proceed to **OurAirports** as the next independent source validation. This decision is a Stage C access-based deferral, not a reversal of the earlier candidate-screening decision and not a source-quality rejection.
+
 ## Direct ArcGIS Feature Service test
 
 The official WPI Viewer exposes a separate ArcGIS Feature Service endpoint:
