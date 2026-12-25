@@ -61,7 +61,7 @@ User-run batch `20261225T100403Z` completed: four HTTP 200 downloads, all four C
 
 
 
-## Prepared source: IMF PortWatch
+## Completed initial screen: IMF PortWatch
 
 The dedicated Stage C probe is:
 
