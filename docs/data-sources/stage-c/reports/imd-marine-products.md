@@ -68,3 +68,51 @@ Do not create a recurring downloader, source connector, database table or produc
 3. [IMD API Registration](https://api.imd.gov.in/public/register.php)
 4. [IMD API Contact / Support](https://api.imd.gov.in/public/contact.php)
 5. [Legacy IMD API Documentation, 31 March 2023](https://mausam.imd.gov.in/imd_latest/contents/api.pdf) — legacy PHP routes only; its public-IP whitelisting instruction must not be generalized to current v1 routes.
+
+## 7. Stage C probe package update — 2026-12-25
+
+The official current API reference exposes three documented v1 marine routes:
+
+| Product | Current v1 route | Documented fields assessed by the probe |
+|---|---|---|
+| Port Warning | `https://api.imd.gov.in/api/v1/portwarning` | Port Id, Port Name, Issued By, Date of Issue, Warning |
+| Sea Area Bulletin | `https://api.imd.gov.in/api/v1/seabulletin` | Id, observation date, layer, issuing office, valid-from time, validity, warning, wind, synoptic situation, weather, visibility, sea condition and update time |
+| Coastal Bulletin | `https://api.imd.gov.in/api/v1/coastalbulletin` | Id, observation date, coastal layer, issuing office, valid-from time, validity, warning, wind, weather, visibility, sea condition, port signal and update time |
+
+The current reference's Coastal Bulletin example names South Tamil Nadu coast and ACWC Chennai. This is documentation evidence only; the current endpoint's pilot-region records and freshness have not yet been tested.
+
+### Access and permitted-use clarification
+
+The current [IMD API Management Platform](https://api.imd.gov.in/public/) has Register, Login and Explore APIs navigation. The current reference documents the v1 routes and sample fields, but it does not clearly state the authentication/entitlement mechanism, request quota, or permissions for automated retrieval, temporary analysis, local retention and display.
+
+The legacy API manual dated 31 March 2023 describes separate PHP endpoints and says public-IP whitelisting is required for those routes. This instruction is not assumed to apply to the newer `api.imd.gov.in/api/v1/` routes. An IMD RTI response dated 11 September 2025 says IMD APIs are provided without charges for non-commercial use; that does not settle the v1 access method or all downstream reuse permissions.
+
+No live requests were made while preparing this package.
+
+### Prepared package
+
+- Probe: `experiments/source-probes/stage-c/probe_imd_marine_products.py`
+- Offline tests: `experiments/source-probes/stage-c/test_imd_marine_products.py`
+- Local offline validation: **26/26 tests passed**; Python compilation passed.
+- Plan mode makes zero network requests. Running without the explicit authorization flag writes a blocked summary with zero requests.
+- If and only if IMD confirms the current v1 access path and authorizes this bounded academic test, the probe makes one sequential GET to each of the three documented endpoints (maximum three requests). It stops immediately on HTTP 401, 403 or 429, performs no retries or pagination, and follows no redirects.
+- The probe allow-lists only HTTPS `api.imd.gov.in`, caps each response at 2 MiB, uses a 30-second timeout, records response status/size/hash/timing and structural summaries, and does not save raw response bodies or credential values. Provider-specified header credentials, if needed, are read only from the local `IMD_API_HEADERS_JSON` environment variable; header values are not logged.
+- Checks cover JSON shape, record count, required-field presence and blanks, duplicate identifiers, timestamp parseability/timezone awareness, and text candidates for Chennai, Ennore, Kamarajar and Tamil Nadu coastal layers. Port IDs are never guessed. Chennai Port and Kamarajar Port remain distinct.
+
+### Commands
+
+Run from the repository root after pulling this branch:
+
+```powershell
+py -3.12 .\experiments\source-probes\stage-c\test_imd_marine_products.py
+py -3.12 .\experiments\source-probes\stage-c\probe_imd_marine_products.py --show-plan
+py -3.12 .\experiments\source-probes\stage-c\probe_imd_marine_products.py
+```
+
+The third command is intentionally fail-closed unless the explicit `--confirm-provider-authorized` flag is supplied. Do not supply that flag based only on the public reference or this research report. First obtain provider confirmation that the current v1 endpoints may be called for this academic feasibility test and that temporary response inspection plus a local derived summary are permitted. If IMD specifies a request header, configure it locally through `IMD_API_HEADERS_JSON`; never paste credentials into chat or commit them.
+
+Required provider clarifications: the v1 authentication/allow-list procedure; eligibility for an individual student or non-government academic project; whether all three products share the same access entitlement; permitted one-time API testing and local derived analysis; quotas/polling guidance; storage/display/redistribution terms; official port/area identifiers; and timestamp timezone conventions.
+
+### Current disposition
+
+**`DOCUMENTATION_VERIFIED; PROBE_AND_26_OFFLINE_TESTS_PREPARED; LIVE_ACCESS_AND_TEST-USE_GATE_OPEN`.** This is a prepared test package, not an endpoint test or technical pass. If the provider cannot confirm a practical no-cost academic access path and permitted test use, record IMD as access-blocked and do not spend time retrying or probing alternate/legacy URLs.
