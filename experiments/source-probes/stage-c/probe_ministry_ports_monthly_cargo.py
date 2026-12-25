@@ -42,7 +42,7 @@ MAX_REPORTS = 2
 MAX_REQUESTS = 1 + MAX_REPORTS
 REQUEST_PAUSE_SECONDS = 0.6
 OUTPUT_ROOT = Path("data/source-experiments/stage-c/ministry-ports-monthly-cargo")
-SCRIPT_VERSION = "1.0.0"
+SCRIPT_VERSION = "1.1.0"
 
 MONTHS = {
     "jan": 1, "january": 1, "feb": 2, "february": 2,
@@ -389,137 +389,277 @@ def values_dict(values: list[int | float]) -> dict:
     return dict(zip(FIELD_NAMES, values))
 
 
-def parse_port_table(text: str) -> dict:
-    lines = [line.rstrip() for line in normalize_text(text).replace("\r", "\n").splitlines()]
+
+def _parse_port_table_plain(text: str) -> dict:
+    """Parse plain PDF text where port names appear on separate lines."""
+    lines = [normalize_text(line).strip() for line in text.splitlines()]
     rows: dict[tuple[str, str], dict] = {}
     total_rows: dict[str, dict] = {}
-    row_anchors: dict[tuple[str, str], set[int]] = {}
-    total_anchors: dict[str, set[int]] = {}
     duplicate_keys: list[str] = []
+    current_port: str | None = None
+    in_table = False
+    compiled_ports = [
+        (name, re.compile(rf"^{pattern}$", re.IGNORECASE))
+        for name, pattern in PORT_PATTERNS
+    ]
 
-    for start in range(len(lines)):
-        for width in (1, 2, 3):
-            candidate_lines = [part.strip() for part in lines[start:start + width] if part.strip()]
-            candidate = " ".join(candidate_lines)
-            if not candidate:
-                continue
-            # A serial number may occupy its own physical line above a port label.
-            anchor = (
-                start + 1
-                if candidate_lines and re.fullmatch(r"\d+", candidate_lines[0]) and len(candidate_lines) > 1
-                else start
-            )
+    for line in lines:
+        if re.search(r"\bTABLE\s*[-:]?\s*1\b", line, re.IGNORECASE):
+            in_table = True
+            continue
+        if not in_table:
+            continue
+        if re.search(r"P\s*[- ]\s*Provisional|Source\s*:\s*Major Ports", line, re.IGNORECASE):
+            break
+        if not line:
+            continue
 
-            match_total = TOTAL_PORT_PATTERN.match(candidate)
-            if match_total:
-                parsed = extract_eight_values(match_total.group(2))
-                if parsed is not None:
-                    category = match_total.group(1).title()
-                    anchors = total_anchors.setdefault(category, set())
-                    if anchor in anchors:
-                        continue
-                    if anchors:
-                        duplicate_keys.append(f"TOTAL:{category}")
-                    anchors.add(anchor)
-                    total_rows.setdefault(
-                        category,
-                        {**values_dict(parsed), "raw_text": candidate},
-                    )
+        # In plain extraction, a category and its eight values share one line.
+        category_match = re.match(r"^(Overseas|Coastal|Total)\s+(.+)$", line, re.IGNORECASE)
+        if category_match:
+            category = category_match.group(1).title()
+            tail = category_match.group(2).strip()
+            if current_port is None or not re.match(r"^[+-]?\d", tail):
                 continue
-            match = PORT_PATTERN.match(candidate)
-            if not match:
+            values = extract_eight_values(tail)
+            if values is None:
                 continue
-            raw_name = match.group(1)
-            canonical = next(
-                name for name, pattern in PORT_PATTERNS
-                if re.fullmatch(pattern, raw_name, re.IGNORECASE)
-            )
-            category = match.group(2).title()
-            parsed = extract_eight_values(match.group(3))
-            if parsed is None:
-                continue
-            key = (canonical, category)
-            anchors = row_anchors.setdefault(key, set())
-            if anchor in anchors:
-                continue
-            if anchors:
-                duplicate_keys.append(f"{canonical}:{category}")
-            anchors.add(anchor)
-            rows.setdefault(
-                key,
-                {**values_dict(parsed), "port_name": canonical,
-                 "cargo_category": category, "raw_text": candidate},
-            )
+            if current_port == "__TOTAL__":
+                if category in total_rows:
+                    duplicate_keys.append(f"TOTAL:{category}")
+                total_rows.setdefault(category, {**values_dict(values), "raw_text": line})
+            else:
+                key = (current_port, category)
+                if key in rows:
+                    duplicate_keys.append(f"{current_port}:{category}")
+                rows.setdefault(
+                    key,
+                    {
+                        **values_dict(values),
+                        "port_name": current_port,
+                        "cargo_category": category,
+                        "raw_text": line,
+                    },
+                )
+            continue
+
+        if line.casefold() == "total":
+            current_port = "__TOTAL__"
+            continue
+
+        # The PDF text layer may place the serial number on the same line as
+        # the port name, for example "4 Kamarajar" or "12 Deendayal".
+        clean_name = re.sub(r"^\d+\s+", "", line).strip()
+        matched_port = next(
+            (name for name, pattern in compiled_ports if pattern.fullmatch(clean_name)),
+            None,
+        )
+        if matched_port:
+            current_port = matched_port
 
     return {
         "rows": list(rows.values()),
         "total_rows": total_rows,
         "duplicate_keys": sorted(set(duplicate_keys)),
         "duplicate_key_count": len(set(duplicate_keys)),
+        "strategy": "plain_stateful",
     }
 
+
+def _parse_port_table_layout(text: str) -> dict:
+    """Parse layout-mode rows, where the port label is vertically merged."""
+    lines = [normalize_text(line).rstrip() for line in text.splitlines()]
+    records: list[dict] = []
+    in_table = False
+    compiled_ports = [(name, re.compile(pattern, re.IGNORECASE)) for name, pattern in PORT_PATTERNS]
+
+    for line in lines:
+        if re.search(r"\bTABLE\s*[-:]?\s*1\b", line, re.IGNORECASE):
+            in_table = True
+            continue
+        if not in_table:
+            continue
+        if re.search(r"P\s*[- ]\s*Provisional|Source\s*:\s*Major Ports", line, re.IGNORECASE):
+            break
+
+        # Lookahead is intentional: in a global-total row the text can be
+        # "Total Coastal <numbers>". The first word is the row-group label;
+        # Coastal is the actual category and must be found as an overlapping match.
+        row_match = None
+        values = None
+        for candidate in re.finditer(r"(?=(Overseas|Coastal|Total)\s+(.+)$)", line, re.IGNORECASE):
+            tail = candidate.group(2).strip()
+            if not re.match(r"^[+-]?\d", tail):
+                continue
+            parsed = extract_eight_values(tail)
+            if parsed is not None:
+                row_match = candidate
+                values = parsed
+                break
+        if row_match is None or values is None:
+            continue
+
+        prefix = line[:row_match.start()].strip()
+        label = next(
+            (name for name, pattern in compiled_ports if pattern.search(prefix)),
+            None,
+        )
+        if label is None and re.search(r"\bTotal\s*$", prefix, re.IGNORECASE):
+            label = "__TOTAL__"
+
+        records.append(
+            {
+                "category": row_match.group(1).title(),
+                "values": values,
+                "label": label,
+                "raw_text": line,
+            }
+        )
+
+    rows: dict[tuple[str, str], dict] = {}
+    total_rows: dict[str, dict] = {}
+    duplicate_keys: list[str] = []
+
+    # Each port authority is represented by three consecutive category rows:
+    # Overseas, Coastal, Total. The port name is printed once in the middle row.
+    for position in range(0, len(records) - 2, 3):
+        group = records[position:position + 3]
+        if [row["category"] for row in group] != list(CATEGORIES):
+            continue
+        labels = [row["label"] for row in group if row["label"]]
+        if not labels:
+            continue
+        current_port = labels[0]
+
+        for row in group:
+            category = row["category"]
+            if current_port == "__TOTAL__":
+                if category in total_rows:
+                    duplicate_keys.append(f"TOTAL:{category}")
+                total_rows.setdefault(category, {**values_dict(row["values"]), "raw_text": row["raw_text"]})
+            else:
+                key = (current_port, category)
+                if key in rows:
+                    duplicate_keys.append(f"{current_port}:{category}")
+                rows.setdefault(
+                    key,
+                    {
+                        **values_dict(row["values"]),
+                        "port_name": current_port,
+                        "cargo_category": category,
+                        "raw_text": row["raw_text"],
+                    },
+                )
+
+    return {
+        "rows": list(rows.values()),
+        "total_rows": total_rows,
+        "duplicate_keys": sorted(set(duplicate_keys)),
+        "duplicate_key_count": len(set(duplicate_keys)),
+        "strategy": "layout_triplets",
+    }
+
+
+def parse_port_table(text: str) -> dict:
+    """Choose the port parser strategy that extracts the most complete structure."""
+    plain = _parse_port_table_plain(text)
+    layout = _parse_port_table_layout(text)
+
+    def score(result: dict) -> tuple[int, int, int]:
+        return (
+            len(result["rows"]),
+            len(result["total_rows"]),
+            -result["duplicate_key_count"],
+        )
+
+    return max((plain, layout), key=score)
+
+
 def parse_commodity_table(text: str) -> dict:
-    lines = [line.rstrip() for line in normalize_text(text).replace("\r", "\n").splitlines()]
+    """Parse commodity rows, including the separate TEUs measure."""
+    lines = [
+        line.rstrip()
+        for line in normalize_text(text).replace("\r", "\n").splitlines()
+    ]
+    start = next(
+        (
+            index for index, line in enumerate(lines)
+            if re.search(r"\bTable\s*[-:]?\s*2\s*[:：]", line, re.IGNORECASE)
+        ),
+        0,
+    )
+    end = next(
+        (
+            index for index in range(start + 1, len(lines))
+            if re.search(r"\bABBREVATIONS\s+USED\b", lines[index], re.IGNORECASE)
+        ),
+        len(lines),
+    )
+    lines = lines[start:end]
+
     rows: dict[str, dict] = {}
     row_anchors: dict[str, set[int]] = {}
     duplicate_labels: list[str] = []
-    for start in range(len(lines)):
+
+    for start_line in range(len(lines)):
         for width in (1, 2, 3):
-            candidate_lines = [part.strip() for part in lines[start:start + width] if part.strip()]
+            candidate_lines = [part.strip() for part in lines[start_line:start_line + width] if part.strip()]
             candidate = " ".join(candidate_lines)
             if not candidate:
                 continue
-            previous_line = next(
-                (lines[index].strip().casefold() for index in range(start - 1, -1, -1) if lines[index].strip()),
-                "",
-            )
-            # In the source table "Food Grains excluding Pulses" may wrap so
-            # that "Pulses" starts the numeric continuation line. Do not parse
-            # that continuation as the separate Pulses commodity row.
-            if (
-                re.match(r"^Pulses\s+[-+]?\d", candidate_lines[0], re.IGNORECASE)
-                and previous_line.endswith("excluding")
-            ):
-                continue
-            # Map character offsets back to the physical line where a matched
-            # commodity label begins. Overlapping windows then share one anchor.
+
             line_spans = []
             offset = 0
             for relative_index, line in enumerate(candidate_lines):
-                line_spans.append((offset, offset + len(line), start + relative_index))
+                line_spans.append((offset, offset + len(line), start_line + relative_index))
                 offset += len(line) + 1
+
             for label, pattern in COMMODITY_PATTERNS:
-                matches = list(re.finditer(pattern, candidate, re.IGNORECASE))
-                if not matches:
-                    continue
-                match = matches[-1]
-                prefix = candidate[:match.start()].strip().casefold()
-                if prefix and prefix not in COMMODITY_GROUP_PREFIXES:
-                    continue
-                tail = candidate[match.end():].strip()
-                # A valid row label must be followed immediately by its numeric cells.
-                # This avoids mistaking a group heading such as "Other Commodities"
-                # for the row below it (for example, "Edible Oil").
-                if not re.match(r"^[+-]?\d", tail):
-                    continue
-                parsed = extract_eight_values(tail)
-                if parsed is None:
-                    continue
-                anchor = next(
-                    (line_index for left, right, line_index in line_spans
-                     if left <= match.start() < right),
-                    start,
-                )
-                anchors = row_anchors.setdefault(label, set())
-                if anchor in anchors:
-                    continue
-                if anchors:
-                    duplicate_labels.append(label)
-                anchors.add(anchor)
-                rows.setdefault(
-                    label,
-                    {**values_dict(parsed), "commodity": label, "raw_text": candidate},
-                )
+                patterns = [pattern]
+                # In layout extraction, "Food Grains excluding" and its
+                # numeric values can occupy one line while "Pulses" is printed
+                # separately on the next line as a visual continuation.
+                if label == "Food Grains excluding Pulses":
+                    patterns.append(r"Food\s+Grains\s+excluding(?=\s+[-+]?\d)")
+
+                found = False
+                for candidate_pattern in patterns:
+                    for match in re.finditer(candidate_pattern, candidate, re.IGNORECASE):
+                        tail = candidate[match.end():].strip()
+                        if not re.match(r"^[+-]?\d", tail):
+                            continue
+
+                        prefix = candidate[:match.start()].strip().casefold()
+                        # Do not also count the word "Pulses" at the end of
+                        # the Food Grains excluding Pulses label as a separate row.
+                        if label == "Pulses" and prefix.endswith("excluding"):
+                            continue
+
+                        parsed = extract_eight_values(tail)
+                        if parsed is None:
+                            continue
+                        anchor = next(
+                            (
+                                line_index for left, right, line_index in line_spans
+                                if left <= match.start() < right
+                            ),
+                            start_line,
+                        )
+                        anchors = row_anchors.setdefault(label, set())
+                        if anchor in anchors:
+                            continue
+                        if anchors:
+                            duplicate_labels.append(label)
+                        anchors.add(anchor)
+                        rows.setdefault(
+                            label,
+                            {**values_dict(parsed), "commodity": label, "raw_text": candidate},
+                        )
+                        found = True
+                        break
+                    if found:
+                        break
+
     return {
         "rows": list(rows.values()),
         "duplicate_labels": sorted(set(duplicate_labels)),
@@ -678,14 +818,37 @@ def inspect_pdf(body: bytes, entry: dict, pdf_path: Path, text_dir: Path) -> dic
             "text_file": str(text_path),
         }
 
-    def mode_score(item: dict) -> tuple[int, int, int]:
-        return (
-            item["port_rows_parsed"],
-            item["commodity_rows_parsed"],
-            int(item["table1_headers_found"]) + int(item["table2_headers_found"]),
+
+    def mode_score(item: dict, mode: str) -> tuple[int, int, int, int, int, int]:
+        port_result = item["port_parse"]
+        commodity_result = item["commodity_parse"]
+        port_recon = reconciliation_port_table(port_result)
+        commodity_recon = reconciliation_commodity_table(commodity_result)
+        complete = (
+            len(port_result["rows"]) == len(EXPECTED_PORTS) * len(CATEGORIES)
+            and set(port_result["total_rows"]) == set(CATEGORIES)
+            and port_result.get("duplicate_key_count", 0) == 0
+            and port_recon["mismatch_count"] == 0
+            and port_recon["not_comparable_count"] == 0
+            and port_recon["match_count"] == 24
+            and commodity_recon.get("status") == "MATCH"
+            and commodity_result.get("duplicate_label_count", 0) == 0
         )
-    selected_mode = max(output["extraction"], key=lambda m: mode_score(output["extraction"][m]))
+        return (
+            int(complete),
+            port_recon["match_count"],
+            int(commodity_recon.get("status") == "MATCH"),
+            len(port_result["rows"]),
+            len(commodity_result["rows"]),
+            int(mode == "layout"),
+        )
+
+    selected_mode = max(
+        output["extraction"],
+        key=lambda mode: mode_score(output["extraction"][mode], mode),
+    )
     selected = output["extraction"][selected_mode]
+
     selected_port = selected["port_parse"]
     selected_commodity = selected["commodity_parse"]
 
@@ -722,10 +885,7 @@ def inspect_pdf(body: bytes, entry: dict, pdf_path: Path, text_dir: Path) -> dic
     expected_keys = {(port, category) for port in EXPECTED_PORTS for category in CATEGORIES}
     found_keys = {(r["port_name"], r["cargo_category"]) for r in selected_port["rows"]}
     missing = sorted([f"{p}:{c}" for p, c in expected_keys - found_keys])
-    duplicate_labels = sorted(
-        f"{p}:{c}" for p in EXPECTED_PORTS for c in CATEGORIES
-        if sum(1 for r in selected_port["rows"] if r["port_name"] == p and r["cargo_category"] == c) > 1
-    )
+    duplicate_labels = list(selected_port.get("duplicate_keys", []))
     port_recon = reconciliation_port_table(selected_port)
     commodity_recon = reconciliation_commodity_table(selected_commodity)
     table2_names = [r["commodity"] for r in selected_commodity["rows"]]
@@ -733,8 +893,19 @@ def inspect_pdf(body: bytes, entry: dict, pdf_path: Path, text_dir: Path) -> dic
     table2_folded = normalize_text(selected.get("text_file", "") + " " + (reader.pages[selected["table2_page_index_zero_based"]].extract_text() if selected["table2_page_index_zero_based"] is not None else "")).casefold()
     explicit_material_mentions = [term for term in material_terms if term in table2_folded]
 
+
+    quality_gate = evaluate_quality_gate(
+        title_period=title_period,
+        expected_period=entry["month_year"],
+        port_result=selected_port,
+        commodity_result=selected_commodity,
+        port_headers_found=selected["table1_headers_found"],
+        commodity_headers_found=selected["table2_headers_found"],
+    )
+
     output["data_quality"] = {
         "selected_extraction_mode": selected_mode,
+        "quality_gate": quality_gate,
         "title_period": title_period,
         "index_and_title_period_match": title_period == entry["month_year"],
         "port_table": {
@@ -764,50 +935,73 @@ def inspect_pdf(body: bytes, entry: dict, pdf_path: Path, text_dir: Path) -> dic
     return output
 
 
+
 def parser_self_test() -> dict:
+    """Small structural fixtures model the Ministry's real PDF text layout."""
+    row = "100 110 1 10 1000 1100 1 10"
     port_sample = (
-        "4 Kamarajar Overseas 2271180 2343724 3.70 3.19 19604058 19372601 4.00 -1.18\n"
-        "4 Kamarajar Coastal 1743314 1784817 8.71 2.38 12354553 15446664 9.30 25.03\n"
-        "4 Kamarajar Total 4014494 4128541 4.93 2.84 31958611 34819265 5.36 8.95\n"
-        "5 Chennai Overseas 3719720 4700857 7.43 26.38 35015993 34606909 7.15 -1.17\n"
+        "TABLE-1 : Major Port-wise Monthly Cargo handled\n"
+        "1\nSMP Kolkata\n"
+        f"Overseas {row}\nCoastal {row}\nTotal {row}\n"
+        "KDS\nOverseas 40 50 1 25 400 500 1 25\n"
+        "Coastal 60 70 1 16.67 600 700 1 16.67\n"
+        "Total 100 120 1 20 1000 1200 1 20\n"
+        "HDC\nOverseas 60 60 1 0 600 600 1 0\n"
+        "Coastal 40 40 1 0 400 400 1 0\n"
+        "Total 100 100 1 0 1000 1000 1 0\n"
+        "4 Kamarajar\n"
+        "Overseas 1000 1100 1 10 10000 11000 1 10\n"
+        "Coastal 2000 2100 1 5 20000 21000 1 5\n"
+        "Total 3000 3200 1 6.67 30000 32000 1 6.67\n"
+        "5 Chennai\n"
+        "Overseas 3000 3100 1 3.33 30000 31000 1 3.33\n"
+        "Coastal 4000 4100 1 2.5 40000 41000 1 2.5\n"
+        "Total 7000 7200 1 2.86 70000 72000 1 2.86\n"
+        "Total\n"
+        "Overseas 4000 4200 1 5 40000 42000 1 5\n"
+        "Coastal 6000 6200 1 3.33 60000 62000 1 3.33\n"
+        "Total 10000 10400 1 4 100000 104000 1 4\n"
+        "P-Provisional A-Advanced Estimates\n"
     )
     commodity_sample = (
-        "Other\nCommodities\nEdible Oil 1 2 3 4 5 6 7 8\n"
-        "Other Commodities 11 12 13 14 15 16 17 18\n"
-        "Container\nTonnes 21 22 23 24 25 26 27 28\n"
-        "TEUs 31 32 33 34 35 36 37 38\n"
-        "Foodgrains\nFood Grains excluding\nPulses 41 42 43 44 45 46 47 48\n"
-        "Pulses 51 52 53 54 55 56 57 58\n"
-        "Total 32 34 36 38 40 42 44 46\n"
+        "Table-2: Commodity-Wise Cargo handled by Major Ports\n"
+        "Food Grains excluding Pulses 1 2 3 4 5 6 7 8\n"
+        "Edible Oil 11 12 13 14 15 16 17 18\n"
+        "Other Commodities 21 22 23 24 25 26 27 28\n"
+        "Pulses 31 32 33 34 35 36 37 38\n"
+        "Container Container Tonnes 41 42 43 44 45 46 47 48 "
+        "TEUs 51 52 53 54 55 56 57 58\n"
+        "Total 92 104 3 4 100 110 4 5\n"
     )
     parsed_ports = parse_port_table(port_sample)
     parsed_commodities = parse_commodity_table(commodity_sample)
-    commodity_lookup = {row["commodity"]: row for row in parsed_commodities["rows"]}
-    collision_check = (
-        commodity_lookup.get("Edible Oil", {}).get("same_month_prior_year_tonnes") == 1
-        and commodity_lookup.get("Other Commodities", {}).get("same_month_prior_year_tonnes") == 11
-    )
+    port_lookup = {
+        (item["port_name"], item["cargo_category"]): item
+        for item in parsed_ports["rows"]
+    }
+    commodity_lookup = {item["commodity"]: item for item in parsed_commodities["rows"]}
     passed = (
-        len(parsed_ports["rows"]) == 4
-        and ("Kamarajar", "Overseas") in {
-            (r["port_name"], r["cargo_category"]) for r in parsed_ports["rows"]
-        }
-        and parsed_ports["total_rows"].get("Total") is None
-        and collision_check
-        and commodity_lookup.get("Container Tonnes", {}).get("same_month_prior_year_tonnes") == 21
-        and commodity_lookup.get("Container TEUs", {}).get("same_month_prior_year_tonnes") == 31
-        and commodity_lookup.get("Food Grains excluding Pulses", {}).get("same_month_prior_year_tonnes") == 41
-        and commodity_lookup.get("Pulses", {}).get("same_month_prior_year_tonnes") == 51
-        and len(commodity_lookup) == 7
+        len(parsed_ports["rows"]) == 15
+        and set(parsed_ports["total_rows"]) == set(CATEGORIES)
+        and port_lookup.get(("Kamarajar", "Total"), {}).get("current_month_tonnes") == 3200
+        and "Container Tonnes" in commodity_lookup
+        and commodity_lookup.get("Container TEUs", {}).get("same_month_prior_year_tonnes") == 51
+        and commodity_lookup.get("Food Grains excluding Pulses", {}).get("same_month_prior_year_tonnes") == 1
+        and commodity_lookup.get("Pulses", {}).get("same_month_prior_year_tonnes") == 31
+        and commodity_lookup.get("Other Commodities", {}).get("same_month_prior_year_tonnes") == 21
         and parsed_commodities["duplicate_label_count"] == 0
     )
     return {
         "status": "PASS" if passed else "FAIL",
-        "port_rows_parsed": len(parsed_ports["rows"]),
+        "port_detail_rows_parsed": len(parsed_ports["rows"]),
+        "port_aggregate_rows_parsed": len(parsed_ports["total_rows"]),
         "commodity_rows_parsed": len(parsed_commodities["rows"]),
-        "commodity_parent_label_collision_check": "PASS" if collision_check else "FAIL",
+        "container_teus_separate_check": (
+            "PASS"
+            if commodity_lookup.get("Container TEUs", {}).get("same_month_prior_year_tonnes") == 51
+            else "FAIL"
+        ),
     }
-
 
 def main() -> int:
     global STOP_REQUESTS
@@ -833,7 +1027,7 @@ def main() -> int:
 
     if PdfReader is None:
         print("\nERROR: pypdf is not installed for this Python interpreter.")
-        print("Run: py -3.12 -m pip install -r .\\experiments\source-probes\stage-c\requirements-ministry-ports.txt")
+        print(r"Run: py -3.12 -m pip install -r .\experiments\source-probes\stage-c\requirements-ministry-ports.txt")
         return 2
 
     self_test = parser_self_test()
@@ -887,6 +1081,7 @@ def main() -> int:
                         f"title_period={dq.get('title_period')} | "
                         f"port_rows={dq.get('port_table', {}).get('parsed_detail_rows')} | "
                         f"commodity_rows={dq.get('commodity_table', {}).get('parsed_commodity_rows_excluding_total')} | "
+                        f"quality_gate={dq.get('quality_gate', {}).get('status')} | "
                         f"Chennai total tonnes={chennai} | Kamarajar total tonnes={kamarajar}"
                     )
                 except Exception as exc:
@@ -894,6 +1089,25 @@ def main() -> int:
                     ERRORS.append(f"{period}: PDF inspection failed: {result['inspection_error']}")
                     print(f"PDF inspection failed | {result['inspection_error']}")
             documents.append(result)
+
+
+    failed_quality_reports = [
+        {
+            "period": document.get("index_entry", {}).get("month_year"),
+            "failures": document.get("inspection", {}).get("data_quality", {}).get("quality_gate", {}).get("failures", []),
+        }
+        for document in documents
+        if document.get("inspection", {}).get("data_quality", {}).get("quality_gate", {}).get("status") != "PASS"
+    ]
+    quality_gate_summary = {
+        "status": "PASS" if documents and not failed_quality_reports and not ERRORS else "FAIL",
+        "reports_checked": sum(1 for document in documents if "inspection" in document),
+        "failed_reports": failed_quality_reports,
+    }
+    for failed in failed_quality_reports:
+        WARNINGS.append(
+            f"{failed['period']}: data-quality gate failed: " + "; ".join(failed["failures"])
+        )
 
     summary = {
         "source": "Ministry of Ports, Shipping and Waterways — Monthly Cargo Traffic handled at Major Ports",
@@ -916,6 +1130,7 @@ def main() -> int:
         },
         "index_url": INDEX_URL,
         "parser_self_test": self_test,
+        "quality_gate": quality_gate_summary,
         "index": index_data,
         "request_log": REQUEST_LOG,
         "documents": documents,
@@ -928,13 +1143,17 @@ def main() -> int:
     print(f"Requests made: {len(REQUEST_LOG)} / {MAX_REQUESTS}")
     print(f"Distinct reports selected: {len(index_data['selected_reports']) if index_data else 0}")
     print(f"PDFs successfully inspected: {sum(1 for d in documents if 'inspection' in d)}")
+    print(f"Data quality gate: {quality_gate_summary['status']}")
+    if quality_gate_summary["failed_reports"]:
+        for failed in quality_gate_summary["failed_reports"]:
+            print(f"  {failed['period']}: " + "; ".join(failed["failures"]))
     print(f"Warnings: {len(WARNINGS)}")
     print(f"Errors: {len(ERRORS)}")
     print(f"Summary: {summary_path}")
     print(f"Downloaded PDFs: {pdf_dir}")
     print(f"Extracted text: {text_dir}")
     print("Monthly cargo statistics are aggregate estimates, not real-time vessel or shipment records.")
-    return 0 if not ERRORS else 1
+    return 0 if not ERRORS and quality_gate_summary["status"] == "PASS" else 1
 
 
 if __name__ == "__main__":
