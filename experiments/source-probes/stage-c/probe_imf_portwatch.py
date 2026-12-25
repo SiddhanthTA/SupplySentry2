@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded IMF PortWatch Stage C feasibility probe.
+r"""Bounded IMF PortWatch Stage C feasibility probe.
 
 Run from the repository root:
     py -3.12 .\experiments\source-probes\stage-c\probe_imf_portwatch.py
@@ -386,6 +386,58 @@ def summarize_daily_rows(
     lag_days = (datetime.now(timezone.utc).date() - latest_date).days if latest_date else None
 
     component_fields = [field for field in CALL_FIELDS + VOLUME_FIELDS if field in available_fields]
+
+    date_parts_mismatches = []
+    identity_mismatches = []
+    reconciliation = []
+    relationships = [
+        ("portcalls_cargo", ["portcalls_container", "portcalls_dry_bulk", "portcalls_general_cargo", "portcalls_roro"]),
+        ("portcalls", ["portcalls_cargo", "portcalls_tanker"]),
+        ("import_cargo", ["import_container", "import_dry_bulk", "import_general_cargo", "import_roro"]),
+        ("import", ["import_cargo", "import_tanker"]),
+        ("export_cargo", ["export_container", "export_dry_bulk", "export_general_cargo", "export_roro"]),
+        ("export", ["export_cargo", "export_tanker"]),
+    ]
+    for parsed_date, row in dated_rows:
+        if parsed_date is not None:
+            expected_parts = (parsed_date.year, parsed_date.month, parsed_date.day)
+            actual_parts = (row.get("year"), row.get("month"), row.get("day"))
+            try:
+                actual_parts = tuple(int(value) for value in actual_parts)
+            except (TypeError, ValueError):
+                actual_parts = None
+            if actual_parts != expected_parts:
+                date_parts_mismatches.append({
+                    "date": parsed_date.isoformat(),
+                    "actual_year_month_day": actual_parts,
+                    "expected_year_month_day": expected_parts,
+                })
+        mismatched_identity_fields = [
+            field for field in ("portid", "portname", "country", "ISO3")
+            if row.get(field) != candidate.get(field)
+        ]
+        if mismatched_identity_fields:
+            identity_mismatches.append({
+                "date": parsed_date.isoformat() if parsed_date else None,
+                "fields": mismatched_identity_fields,
+            })
+        for total_field, component_names in relationships:
+            values = [numeric_value(row.get(field)) for field in component_names]
+            total = numeric_value(row.get(total_field))
+            if total is None or any(value is None for value in values):
+                continue
+            component_sum = sum(value for value in values if value is not None)
+            residual = total - component_sum
+            if residual != 0:
+                reconciliation.append({
+                    "date": parsed_date.isoformat() if parsed_date else None,
+                    "total_field": total_field,
+                    "component_fields": component_names,
+                    "total_value": total,
+                    "component_sum": component_sum,
+                    "residual": residual,
+                })
+
     output = {
         "port_candidate": candidate,
         "total_daily_rows_for_port": count_value,
@@ -393,6 +445,13 @@ def summarize_daily_rows(
         "sample_rows_returned": len(rows),
         "sample_dates_parsed": sum(1 for value in dates),
         "sample_duplicate_dates": date_duplicates,
+        "date_parts_mismatches": date_parts_mismatches,
+        "row_identity_mismatches": identity_mismatches,
+        "additive_reconciliation_residuals": reconciliation,
+        "additive_reconciliation_nonzero_count": len(reconciliation),
+        "additive_reconciliation_over_one_unit_count": sum(
+            1 for item in reconciliation if abs(item["residual"]) > 1
+        ),
         "sample_dates": [value.isoformat() for value in sorted_dates],
         "sample_gaps": gaps,
         "sample_earliest_date": earliest_date.isoformat() if earliest_date else None,
