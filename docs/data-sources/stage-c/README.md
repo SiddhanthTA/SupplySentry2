@@ -187,7 +187,7 @@ The standalone OurAirports probe is:
 Run from the repository root in Windows PowerShell:
 
 ~~~powershell
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_ourairports.py
+py -3.12 .\experiments\source-probes\stage-c\probe_ourairports.py
 ~~~
 
 The probe downloads four official UTF-8 CSV snapshots once each (airports, runways, countries and regions), records HTTP/file metadata and SHA-256 hashes, then checks schema, India coverage, airport identifiers, coordinates, code collisions, country/region crosswalks and runway foreign-key/data completeness. It includes Chennai VOMM, Mumbai VABB, Visakhapatnam VOVZ, Kolkata VECC and Cochin VOCI as bounded reference checks. Requests are sequential, with a 45-second timeout, a per-file size cap and no automatic retries. No key, account, pip installation or database is required.
