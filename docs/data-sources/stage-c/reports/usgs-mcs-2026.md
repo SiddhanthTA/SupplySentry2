@@ -103,7 +103,7 @@ The original v1.0.0 parser selected 817 rows across the six target groups and fo
 - The 15 blank-`Unit` rows are outside the six target groups: five qualitative Gemstones price rows and ten Stone (Dimension) price rows. Their published values say that prices are variable by size/type/quality; these are not missing units in the selected mineral records.
 - No selected target row has a blank required dimension.
 
-The v1.0.1 correction now evaluates the required-dimension quality gate on selected target-material rows while retaining a separate `all_rows_missing_dimension_counts` diagnostic for the complete USGS export. Two regression tests cover both cases: an unrelated qualitative price row must not fail the target gate, while a target-material row missing a required unit must remain CONDITIONAL. The user's 11/11 test run was against v1.0.0; the updated 13-test suite still needs to be run. **Do not repeat the four-request live probe just to validate this parser-only correction.**
+The v1.0.1 correction now evaluates the required-dimension quality gate on selected target-material rows while retaining a separate `all_rows_missing_dimension_counts` diagnostic for the complete USGS export. Two regression tests cover both cases: an unrelated qualitative price row must not fail the target gate, while a target-material row missing a required unit must remain CONDITIONAL. The user subsequently ran the updated v1.0.1 offline suite: **13/13 tests passed**. **Do not repeat the four-request live probe just to validate this parser-only correction.**
 
 ### Observed target coverage
 
@@ -120,7 +120,7 @@ The rare-earth figure needs careful interpretation. The country-level world prod
 
 2025 appears as the latest reference year in the selected records, but it is the publication's estimated year where identified. Preserve the estimate flags/notes and distinguish the reporting year from retrieval date.
 
-**Interpretation of the run:** the CSV download and target-material structure/coverage are a useful technical result for annual benchmark context. The overall run remains CONDITIONAL because the optional XML metadata attachment returned HTTP 502 and the original v1.0.0 global missing-unit gate was overly broad. The XML result was not retried. The v1.0.1 regression suite is pending; no production integration is approved.
+**Interpretation of the run:** the CSV download and target-material structure/coverage are a useful technical result for annual benchmark context. The overall run remains CONDITIONAL because the optional XML metadata attachment returned HTTP 502 and the original v1.0.0 global missing-unit gate was overly broad. The XML result was not retried. The v1.0.1 regression suite passed **13/13**; no production integration is approved.
 
 
 ## 6. Rights and attribution
@@ -166,6 +166,6 @@ The run folder contains the downloaded source CSV, the selected-material subset 
 
 ## 8. Current decision
 
-**Current state:** `ENDPOINT_TESTED; CSV_RETRIEVED_AND_PARSED; TARGET_ROWS_HAVE_COMPLETE_REQUIRED_DIMENSIONS; TARGET_GROUP_COVERAGE_REVIEWED; OPTIONAL_XML_METADATA_HTTP_502; V1.0.1_OFFLINE_TESTS_PENDING`.
+**Current state:** `ENDPOINT_TESTED; CSV_RETRIEVED_AND_PARSED; TARGET_ROWS_HAVE_COMPLETE_REQUIRED_DIMENSIONS; TARGET_GROUP_COVERAGE_REVIEWED; OPTIONAL_XML_METADATA_HTTP_502; V1.0.1_OFFLINE_TESTS_13_OF_13_PASS`.
 
-**Stage C interpretation:** the core CSV retrieval, parsing and selected-target-row quality screen pass on the supplied user-run sample and direct file inspection. The overall run remains conditional because the optional XML metadata request returned HTTP 502 and the updated v1.0.1 regression suite has not yet been run. Retain USGS MCS 2026 as a useful annual mineral benchmark candidate, with the aggregated rare-earth coverage limitation recorded. Compare its incremental value against the other benchmark sources before final source selection. This is not production integration approval.
+**Stage C interpretation:** the core CSV retrieval, parsing and selected-target-row quality screen pass on the supplied user-run sample and direct file inspection. The overall run remains conditional because the optional XML metadata request returned HTTP 502, although the core CSV and target-row validation passed and the updated v1.0.1 regression suite passed 13/13. Retain USGS MCS 2026 as a useful annual mineral benchmark candidate, with the aggregated rare-earth coverage limitation recorded. Compare its incremental value against the other benchmark sources before final source selection. This is not production integration approval.
