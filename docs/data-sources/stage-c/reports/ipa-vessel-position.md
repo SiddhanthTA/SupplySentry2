@@ -5,7 +5,7 @@
 **Source role:** Dated operational port snapshot / vessel queue context  
 **Transport mode:** Maritime  
 **Pilot:** Chennai Port and Kamarajar Port, assessed separately  
-**Status:** **PROBE PREPARED; USER-RUN TEST PENDING**
+**Status:** **USER-RUN BOUNDED TEST COMPLETE; CONDITIONAL TECHNICAL PASS; RECURRING-USE RIGHTS REVIEW OPEN**
 
 ## 1. Purpose and project fit
 
@@ -222,4 +222,56 @@ The source is only a dated aggregate port snapshot. It is not vessel-level track
 
 ## 10. User-run results and final disposition
 
-Pending. Do not record endpoint, download, extraction or data-quality results until the user has run the dedicated probe and shared the terminal output and `summary.json`.
+**Run ID:** `20261225T105042Z`  
+**Started:** 2026-12-25 10:50:42 UTC  
+**Runtime:** Python 3.12; `pypdf 7.4.2`  
+**Result:** **CONDITIONAL TECHNICAL PASS for a dated aggregate port-queue context source; recurring-use and third-party-content review remain open.**
+
+### F1/F2 — index, access and PDF integrity: PASS
+
+- The official reports index returned HTTP 200. The parser inspected 120 table rows and identified 65 daily vessel-position entries with direct PDF links, representing 64 distinct parsed `as on` dates.
+- One duplicate parsed date was flagged: an older index entry whose title text says 17 September 2026 was associated with a parsed/listing `as on` date of 18 September 2026. This is retained as an index inconsistency, not silently corrected.
+- The five latest distinct reports selected were 24, 23, 22, 21 and 18 December 2026. All five direct PDF downloads returned HTTP 200 and `application/pdf`.
+- The run used exactly six sequential GET requests (one index plus five PDFs), within the configured cap. There were zero warnings and zero errors; no retry, OCR, pagination or database operation occurred.
+- All five files had a valid `%PDF-` signature, one page, and a SHA-256 hash. The title date matched the embedded report `as on` date in every file.
+
+| Report `as on` | Index listing date | PDF bytes | SHA-256 (first 12 hex) |
+|---|---|---:|---|
+| 2026-12-24 | 2026-12-24 | 47,757 | `38e3098b1933` |
+| 2026-12-23 | 2026-12-24 | 48,089 | `c349b116b2ce` |
+| 2026-12-22 | 2026-12-24 | 47,781 | `c95fbc0688eb` |
+| 2026-12-21 | 2026-12-22 | 47,448 | `bcb3ec1864fc` |
+| 2026-12-18 | 2026-12-22 | 47,654 | `970e7e05a717` |
+
+### F3/F4/F5 — parsing, pilot coverage and reconciliation: PASS
+
+- Both layout-mode and plain-text extraction identified all 13 expected port rows in every PDF. Required headers (`Name of Port`, `At Berth`, `At Anchorage`, `Remark`) were present.
+- No expected port label was missing or duplicated. Every parsed port row had both numeric counts; no negative count was found. The two extraction modes agreed on the 13-row count.
+- Chennai and Kamarajar were present as two separate rows in all five reports. Their observed counts are:
+
+| Report `as on` | Chennai: at berth / anchorage | Kamarajar: at berth / anchorage | Published totals: berth / anchorage |
+|---|---:|---:|---:|
+| 2026-12-24 | 8 / 4 | 6 / 1 | 156 / 120 (MATCH) |
+| 2026-12-23 | 10 / 4 | 5 / 1 | 168 / 119 (MATCH) |
+| 2026-12-22 | 9 / 5 | 4 / 3 | 159 / 125 (MATCH) |
+| 2026-12-21 | 12 / 2 | 5 / 2 | 166 / 114 (MATCH) |
+| 2026-12-18 | 13 / 3 | 6 / 3 | 161 / 121 (MATCH) |
+
+- In all five reports, the sum of the 13 parsed port rows exactly matched the published TOTAL for both berth and anchorage counts.
+- Remarks were extracted and retained separately from numeric counts. For example, the 24 December Chennai remark mentions container and tanker vessels waiting for agent confirmation, while the Kamarajar row says `Awaiting Berth-1`. These are source remarks, not independently verified incident classifications.
+
+### F6 — continuity and publication lag: CONDITIONAL
+
+- The selected report dates were 24, 23, 22, 21 and 18 December. There is a three-calendar-day interval from 21 to 18 December, leaving 19 and 20 December absent from this five-report sequence.
+- The index listing lag relative to the report `as on` date was 0 days (24 Dec), 1 day (23 Dec), 2 days (22 Dec), 1 day (21 Dec) and 4 days (18 Dec).
+- Therefore, the word “Daily” must not be interpreted as a guaranteed uninterrupted daily series or same-day availability. This bounded sample shows useful recent snapshots but does not establish a stable publication SLA or long-term completeness.
+
+### F7 — rights and interpretation: OPEN
+
+IPA's reviewed copyright policy permits accurate reproduction with prominent acknowledgement, except material identified as third-party copyright. The reviewed terms and disclaimer describe website information as reference material and do not warrant its accuracy or completeness. These documents do not clearly establish an automated polling frequency or blanket permission for recurring ingestion, persistent storage, derived analysis and public dashboard use. Check for third-party content in the selected reports and clarify the intended automated-use pattern before relying on recurring retrieval.
+
+### Final Stage C disposition
+
+**Conditional technical pass for dated aggregate berth/anchorage and operational-remark context.** The bounded endpoint/PDF route works, five recent reports are machine-readable through their text layers, both pilot ports are consistently identifiable, and all five report totals reconcile. This source can add a more local and frequent operational snapshot alongside IMF PortWatch's weekly aggregate context, but it is not vessel-level tracking and neither source should be treated as a real-time vessel/shipment feed.
+
+Do not infer congestion or disruption from a count alone. Preserve the exact `as on` date, index listing date, original remark, source URL and report hash. No automated polling, production storage, dashboard display or integration is approved by this technical result. Keep the downloaded PDFs and `summary.json` local and excluded from Git.
