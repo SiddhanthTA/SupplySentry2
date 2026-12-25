@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 MAX_REQUESTS = 3
 MAX_BYTES = 2 * 1024 * 1024
@@ -56,17 +56,27 @@ def safe_json(body):
     except Exception:
         return None
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def request_json(name, url, params, key, extra_headers=None):
-    query = urlencode(params)
-    full_url = f"{url}?{query}"
+    safe_params = dict(params)
     headers = {"TomTom-Api-Key": key, "Accept": "application/json",
                "User-Agent": "SupplySentry-StageC-Feasibility/1.0"}
+    if name.startswith("flow_"):
+        # Legacy Maps v4 Flow Segment Data documents key as a required query parameter.
+        safe_params["key"] = key
+    query = urlencode(safe_params)
+    full_url = f"{url}?{query}"
     if extra_headers:
         headers.update(extra_headers)
     req = Request(full_url, headers=headers, method="GET")
     started = time.monotonic()
     try:
-        with urlopen(req, timeout=TIMEOUT) as response:
+        opener = build_opener(NoRedirect())
+        with opener.open(req, timeout=TIMEOUT) as response:
             status = response.status
             body = response.read(MAX_BYTES + 1)
             content_type = response.headers.get("Content-Type", "")
