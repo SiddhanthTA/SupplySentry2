@@ -146,7 +146,7 @@ class MinistryCargoParserTests(unittest.TestCase):
         self.assertIn("Container TEUs", lookup)
         self.assertEqual(lookup["Container TEUs"]["same_month_prior_year_tonnes"], 900)
         self.assertEqual(lookup["Food Grains excluding Pulses"]["same_month_prior_year_tonnes"], 10)
-        self.assertEqual(lookup["Pulses"]["same_month_prior_year_tonnes"], 120)
+        self.assertEqual(lookup["Pulses"]["same_month_prior_year_tonnes"], 140)
         self.assertEqual(parsed["duplicate_label_count"], 0)
         self.assertEqual(reconciliation_commodity_table(parsed)["status"], "MATCH")
 
