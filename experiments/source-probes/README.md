@@ -26,21 +26,25 @@ The probe was refined after result review to parse the publication edition text 
 
 ## Next source: NGA World Port Index (one complete batch)
 
-The complete single-source probe and report are prepared. **The local test has not been run.**
+The consolidated WPI probe and report are prepared. The first user-run direct CSV endpoint attempt, `20261225T070837Z`, received HTTP 503 during its one HEAD preflight. It stopped before downloading any WPI data. This is an endpoint-availability result only; schema and data quality remain untested.
 
-No installation is required. Run from the repository root in Windows PowerShell:
+NGA's [official WPI Viewer](https://fgmod.nga.mil/apps/WPI-Viewer/) provides a second official delivery route. Download/export the **complete WPI dataset as CSV** from that Viewer. Do not filter the map or export only selected India records, because the probe also checks global structure and country coverage.
+
+Then parse the local export with the updated probe:
+
+```powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_nga_world_port_index.py --input-csv "$HOME\Downloads\UpdatedPub150.csv"
+```
+
+Replace the example path with the actual downloaded file path. This mode makes no network requests, records file size and SHA-256, and runs the same schema, global/India, duplicate, coordinate, pilot crosswalk and maritime-attribute checks. It does not independently verify file provenance or obtain online Last-Modified/ETag data, so confirm the download came from NGA's official Viewer. The original direct-download mode remains available for a single later retry if needed:
 
 ```powershell
 py -3.12 .\experiments\source-probes\stage-c\probe_nga_world_port_index.py
 ```
 
-The probe checks the official NGA UpdatedPub150.csv endpoint with one HEAD request, a 50 MB size cap and a disk-space preflight. It asks you to type `DOWNLOAD` before one CSV GET. It makes no automatic retries and uses no API key or account.
+No installation is required. The probe uses Python 3.12 standard library only. All outputs remain under `data/source-experiments/stage-c/nga-world-port-index/run_<UTC>/` and are excluded from Git. Share the terminal summary, `summary.json`, `india_wpi_candidates.csv`, `india_attribute_coverage.csv` and `schema_anomalies_sample.csv`. Do not upload the full source CSV.
 
-The single batch verifies the CSV SHA-256, UTF-8/Windows-1252 parsing, the required WPI identifiers and coordinates, NGA's actual compact CSV aliases (for example `wpinumber`, `main_port_`, `alternate_`, `unlocode` and `countryCode`), global and India counts, duplicate WPI/UN/LOCODE identifiers, candidate port names, crosswalks to the seven pilot UN/LOCODEs, coordinate completeness and distances to Chennai/Kamarajar, and selected harbor/depth/vessel/facility/restriction fields.
-
-The output files are `summary.json`, `india_wpi_candidates.csv`, `india_attribute_coverage.csv`, `schema_anomalies_sample.csv` and the downloaded `UpdatedPub150.csv`. They are written under `data/source-experiments/stage-c/nga-world-port-index/run_<UTC>/` and excluded from Git. Share the terminal summary, JSON and three CSV outputs for review; do not upload the downloaded WPI CSV.
-
-WPI data are public domain per NGA/ArcGIS item metadata; retain NGA attribution and the no-endorsement/no-liability disclaimer. WPI provides static port-reference attributes, not live port operations, navigation conditions, vessel positions or closure status. Preserve blank, Unknown and zero values distinctly. See the [NGA WPI Stage C report](../../docs/data-sources/stage-c/reports/nga-world-port-index.md).
+WPI is a selected static port-reference dataset, not live port operations, navigation conditions, vessel positions or closure status. Preserve blank, Unknown and zero values distinctly. Retain NGA attribution and its no-endorsement/no-liability disclaimer. See the [NGA WPI Stage C report](../../docs/data-sources/stage-c/reports/nga-world-port-index.md).
 
 After reviewing the complete WPI output, prepare OurAirports separately. Do not run multiple reference datasets in parallel.
 
