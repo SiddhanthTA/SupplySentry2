@@ -96,7 +96,7 @@ UN/LOCODE's user-run batch `20261225T064619Z` is complete. The 13.26 MB UNECE pr
 NGA World Port Index is deferred, not rejected. The publication CSV endpoint returned HTTP 503 (`20261225T070837Z`); the official ArcGIS Feature Service then failed with `WinError 10054` using `urllib` (`20261225T072038Z`) and a 12-second read timeout using `requests` (`20261225T072742Z`). No WPI records were retrieved, so data quality and pilot coverage remain unassessed. Repeated retries are paused. WPI's potential incremental value is port-specific reference attributes such as depths, vessel limits, facilities, pilotage and VTS beyond UN/LOCODE/OSM, not live operations. Revisit only if a concrete gap remains after evaluating the core sources. See the [NGA WPI Stage C report](reports/nga-world-port-index.md).
 - **Batch 2 — maritime and port sources, one source at a time:** IMF PortWatch's bounded user-run technical screen is complete with a conditional pass for weekly aggregate/historical port context; systematic-use rights remain open. IPA's five-report bounded user-run probe is complete with a conditional technical pass; recurring-use and third-party-content rights remain open. IMD's access preflight is complete: the current v1 Port Warning, Sea Area Bulletin and Coastal Bulletin routes are documented, but authentication/approval, quotas and reuse terms are not. No endpoint request was made. IMD is blocked pending provider clarification; see the [IMD access preflight](reports/imd-marine-products.md).
 - **Batch 3 — road traffic:** TomTom Orbis Traffic v2 only if a user-owned free-tier key is available; no paid billing or plan change.
-- **Batch 4 — benchmarks:** the Ministry of Ports first user-run batch 20261225T112858Z retrieved the index and both 10-page PDFs successfully (3/3 HTTP 200), but the original parser extracted only 14/42 port detail rows and missed the aggregate totals and Container TEUs. Probe v1.1.1 now handles the actual plain/layout text structures, validates completeness and arithmetic, and includes offline regression tests. User retest pending. UN Comtrade and USGS Mineral Commodity Summaries 2026 remain separately not started.
+- **Batch 4 — benchmarks:** Ministry of Ports v1.1.1 user retest `20261225T115506Z` completed with 3/3 successful GETs and the configured quality gate PASS; an alternative-layout duplicate-label diagnostic remains to interpret and rights review is open. UN Comtrade's bounded probe and nine offline tests are prepared; live automated retrieval is gated pending written permission/provider clarification. USGS Mineral Commodity Summaries 2026 remains not started.
 - **Batch 5 — conditional comparison:** USGS earthquake feed against GDACS over a matched time window.
 
 Batch preparation may cover up to 2–3 independent sources at a time when useful. Each source keeps its own probe script, report and output folder. User execution remains sequential: run one source probe at a time, then review that source's complete terminal output and summary before running the next. Do not combine unrelated datasets into one mega-script, and do not rerun checks that have already passed. Keep access-gated sources out of a runnable batch until their prerequisites are satisfied.
@@ -160,6 +160,27 @@ The fail-closed quality gate requires all 42 port detail rows, all three aggrega
 The first user-run test retrieved the index and both PDFs successfully, but the original parser did not extract complete tables. The corrected parser logic was replayed offline against the four extracted-text variants from that run and recovered all expected rows and reconciliations. This replay does not replace the committed-script rerun. See the [Ministry monthly cargo Stage C report](reports/ministry-ports-monthly-cargo.md) for the first-run results and correction details.
 
 Output is saved under data/source-experiments/stage-c/ministry-ports-monthly-cargo/ (or a folder supplied using --output-dir). It contains summary.json, the two downloaded PDFs and extracted text. Keep all outputs local and do not commit them. Share the complete terminal output and summary.json for review; attach a PDF only if the corrected probe flags extraction or table-parsing problems.
+
+## UN Comtrade Stage C experiment
+
+The dedicated probe is experiments/source-probes/stage-c/probe_un_comtrade.py; offline regression tests are experiments/source-probes/stage-c/test_un_comtrade.py.
+
+The probe defaults to a no-network plan display because the current UN Comtrade licence agreement broadly restricts automated browsing/downloading without prior written permission. The public no-key API preview is documented, but the terms question is not resolved by endpoint availability. Do not enable live mode until written authorization or explicit provider clarification permits this exact automated API use.
+
+From the repository root in Windows PowerShell, run the offline suite and plan display:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\test_un_comtrade.py
+py -3.12 .\experiments\source-probes\stage-c\probe_un_comtrade.py --show-plan
+~~~
+
+Expected: nine tests pass and the plan reports zero network requests. If, and only if, the necessary written permission/provider clarification has been obtained, the live command is:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_un_comtrade.py --run-live --confirm-authorized-api-use
+~~~
+
+The live design is at most 11 sequential GETs: one annual release lookup and one product preview for each of ten candidate HS6 headings. It uses India annual imports and the no-key public preview only. It makes no retries, pagination, account/key use, Premium calls or bulk downloads; it stops on 401/403/429. The confirmation flag is an attestation, not permission. It saves only a compact summary.json; do not commit local outputs. See the [UN Comtrade Stage C report](reports/un-comtrade.md) for codes, data-quality checks and limitations.
 
 ## Interpretation rules
 

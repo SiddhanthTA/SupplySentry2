@@ -2,7 +2,7 @@
 
 **Date prepared:** 2026-12-25  
 **Research branch:** `phase-2/source-feasibility`  
-**Status:** Approved to proceed; Ministry monthly cargo first user-run retrieval succeeded but initial table extraction failed completeness checks; parser v1.1.1 and offline regression tests committed, user retest pending; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS bounded two-page audit completed; Geofabrik/OSM and UN/LOCODE user-run technical screens reviewed; IPA five-report bounded user-run test complete with conditional technical pass; IMD marine access preflight complete with sample blocked pending provider clarification; remaining portfolio tests pending  
+**Status:** Approved to proceed; Ministry monthly cargo v1.1.1 user retest completed with configured quality gate PASS (one alternative-layout duplicate-label diagnostic still needs interpretation); UN Comtrade probe and offline tests prepared, but live automated API use is gated pending written permission/provider clarification; Open-Meteo, AviationWeather.gov, GDACS, reference data, IMF PortWatch and IPA bounded screens reviewed; IMD remains blocked pending provider clarification; remaining portfolio tests pending
 **Portfolio:** 14 validation items + 1 conditional comparator
 
 ## 1. Objective
@@ -148,7 +148,7 @@ Keep reference statistics separate from real-time event feeds. Prepare and run o
 
 #### 4.1 — Ministry of Ports monthly Major Ports cargo statistics
 
-**First user-run retrieval succeeded; original parsing failed quality checks; parser v1.1.1 and offline regression tests committed; user retest pending.**
+**User retest `20261225T115506Z` completed: 3/3 GETs succeeded, both PDFs passed integrity checks and the configured data-quality gate reported PASS. The alternative layout diagnostic still needs interpretation before treating every parser mode as settled; rights review remains open.**
 
 - First run `20261225T112858Z` made exactly three sequential GETs. The official index returned HTTP 200 and selected the latest two distinct reports at that time: November 2026 and October 2026. Both 10-page PDFs returned HTTP 200, passed PDF-signature checks and had readable text in both `pypdf` extraction modes.
 - The original parser returned only 14/42 Table 1 port detail rows and 1/3 aggregate rows. Chennai and Kamarajar totals were therefore missing, and the Table 2 Container TEUs row was not extracted. The first run incorrectly reported zero warnings/errors because data-quality failures were not part of its exit gate.
@@ -156,6 +156,7 @@ Keep reference statistics separate from real-time event feeds. Prepare and run o
 - The new fail-closed quality gate requires all 42 port-category rows, all three aggregate rows, separate Chennai/Kamarajar values, all 24 Table 1 hierarchy/authority arithmetic checks, all expected Table 2 labels, and a successful commodity-tonnage reconciliation. Failed quality checks are recorded as warnings and cause a non-zero exit code.
 - Offline replay of the corrected parser logic against the four original extracted-text variants (October/November in layout/plain modes) recovered 42/42 port rows, 3/3 totals, 24 matching Table 1 arithmetic checks, 22/22 commodity labels and a passing Table 2 tonnage reconciliation in each variant. This is offline parser validation, not a substitute for rerunning the committed probe.
 - The corrected pilot-port current-month totals recovered from the original text are October 2026: Chennai 5,063,260 tonnes and Kamarajar 4,704,450 tonnes; November 2026: Chennai 5,193,672 tonnes and Kamarajar 4,128,541 tonnes.
+- User retest `20261225T115506Z`: both latest PDFs returned HTTP 200, 10 pages each; 42 port detail rows and 21 Table 2 rows were reported; the configured gate passed with zero terminal warnings/errors. The accompanying summary also contains a 13-duplicate-label diagnostic for one layout extraction; selected-mode impact was not established in the reviewed summary, so retain this as a focused follow-up rather than silently dismissing it. See the source report.
 
 Run the offline regression suite first from the repository root in Windows PowerShell:
 
@@ -173,9 +174,40 @@ Expected: the offline suite reports five passing tests; the bounded probe prints
 
 The probe still makes at most three sequential GETs (one official index plus up to two latest distinct Major Ports PDFs). It does not paginate, retry, use OCR, retrieve Non-Major Ports reports or modify the database. Keep the PDFs, extracted text and summaries local and do not commit them. Rights for recurring retrieval, persistent storage, derived analysis and dashboard display remain a separate review gate. Table 2 remains aggregate across all Major Ports and cannot allocate commodity tonnes to Chennai/Kamarajar.
 
-#### 4.2 — UN Comtrade (not yet prepared)
+#### 4.2 — UN Comtrade (probe and offline tests prepared; live use rights-gated)
 
-A separate bounded free-tier query will be designed after the Ministry result is reviewed. Do not assume commodity names map one-to-one to HS codes; record reporter/partner, HS edition, period, quantity/value units, record limits and latest available period. Do not use Premium.
+UN Comtrade is the next benchmark. Its role is **historical national trade-dependency context**, not live disruption detection or shipment tracking.
+
+The official public API provides a no-key preview endpoint with up to 500 records. The preview allows one period and one commodity code per request. The release-list endpoint exposes reporter/dataset/release metadata. However, the current licence agreement broadly restricts automated browsing/downloading without prior written permission. The API's programmatic-preview documentation does not resolve that separate terms issue. **Do not run live mode until written authorization or explicit provider clarification permits this exact automated API use.** The script defaults to no network activity; its confirmation flag is an attestation only, not permission.
+
+Prepared files:
+- experiments/source-probes/stage-c/probe_un_comtrade.py
+- experiments/source-probes/stage-c/test_un_comtrade.py
+- docs/data-sources/stage-c/reports/un-comtrade.md
+
+The bounded design, if authorized, is one release-list request plus ten one-product annual India-import preview requests (maximum 11 sequential GETs). It selects India's latest annual-goods release (CA YYYY) dynamically and does not guess a year. Queries use reporter 699 (India), goods, annual frequency, HS search classification and import flow; the partner filter is omitted to inspect the available partner breakdown. Each preview is one HS6 code and one year. It uses the no-key public endpoint only; no account, API key, billing, Premium, bulk or async API.
+
+Candidate product baskets:
+- Lithium carbonate 283691 and lithium oxide/hydroxide 282520.
+- Nickel ore 260400; cobalt ore 260500 and cobalt intermediate basket 810520.
+- Natural graphite 250410 and artificial graphite 380110.
+- Copper ore 260300; rare-earth compounds 284690.
+- Lithium-ion accumulators 850760 as a downstream battery-product proxy, not a mineral measure.
+
+These are candidate HS6 headings, not a complete or one-to-one material mapping. Check actual returned classification and description. Broad headings do not identify battery grade. 284690 is not a rare-earth magnet code; this probe does not claim to test rare-earth magnets as a distinct HS6 product. Keep lithium-ion battery product figures separate from mineral quantities.
+
+The probe checks release-date versus reference-period semantics, reporter/period/flow/commodity identity, actual HS classification, partner codes/names, quantity and alternate-quantity units, missingness, numeric validity, duplicate composite keys and possible 500-row truncation. It preserves nulls and does not harmonize units/currencies. Reporter-period currency, import valuation and publication notes must be checked before comparisons. It saves no raw API payloads, only a compact local summary.
+
+Run the offline regression suite and safe plan display from the repository root in Windows PowerShell:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\test_un_comtrade.py
+py -3.12 .\experiments\source-probes\stage-c\probe_un_comtrade.py --show-plan
+~~~
+
+Expected: nine offline tests pass; plan display confirms zero requests and a maximum of 11 requests only for the authorized live test. Do not run the live command unless written permission/provider clarification has been obtained. If authorized, the exact command is documented in the dedicated source report.
+
+If a live test is eventually permitted, preserve terminal output and summary.json; keep outputs local under data/source-experiments/stage-c/un-comtrade/. A capped preview or missing product record is conditional evidence, not proof of no trade. No integration approval is implied.
 
 #### 4.3 — USGS Mineral Commodity Summaries 2026 (not yet prepared)
 
