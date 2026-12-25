@@ -74,7 +74,7 @@ def build_layout_port_fixture() -> str:
     return "\n".join(lines)
 
 
-def build_commodity_fixture() -> str:
+def build_commodity_fixture(layout: bool = False) -> str:
     entries: list[tuple[str, list[int]]] = []
     base = 10
     for label, _pattern in COMMODITY_PATTERNS:
@@ -88,17 +88,23 @@ def build_commodity_fixture() -> str:
     for label, values in entries:
         if label == "Food Grains excluding Pulses":
             lines.append("Food Grains excluding " + " ".join(map(str, values)))
+            if layout:
+                lines.append("Pulses")
         elif label == "Fertilizer":
             lines.append("Ferti-lizer " + " ".join(map(str, values)))
         else:
             lines.append(label + " " + " ".join(map(str, values)))
 
     tonne_values = [25, 25, 1, 0, 250, 250, 1, 0]
-    lines.append(
-        "Container Container Tonnes "
-        + " ".join(map(str, tonne_values))
-        + " TEUs 900 950 1 5 9000 9500 1 5"
-    )
+    if layout:
+        lines.append("Container Container Tonnes " + " ".join(map(str, tonne_values)))
+        lines.append("TEUs 900 950 1 5 9000 9500 1 5")
+    else:
+        lines.append(
+            "Container Container Tonnes "
+            + " ".join(map(str, tonne_values))
+            + " TEUs 900 950 1 5 9000 9500 1 5"
+        )
 
     tonne_rows = [values for _label, values in entries] + [tonne_values]
     total = [
@@ -138,17 +144,21 @@ class MinistryCargoParserTests(unittest.TestCase):
         self.assertEqual(checks["mismatch_count"], 0)
         self.assertEqual(checks["not_comparable_count"], 0)
 
-    def test_commodity_table_keeps_container_teus_separate(self) -> None:
-        parsed = parse_commodity_table(build_commodity_fixture())
-        lookup = {row["commodity"]: row for row in parsed["rows"]}
-        self.assertEqual(len(lookup), len(COMMODITY_PATTERNS))
-        self.assertIn("Container Tonnes", lookup)
-        self.assertIn("Container TEUs", lookup)
-        self.assertEqual(lookup["Container TEUs"]["same_month_prior_year_tonnes"], 900)
-        self.assertEqual(lookup["Food Grains excluding Pulses"]["same_month_prior_year_tonnes"], 10)
-        self.assertEqual(lookup["Pulses"]["same_month_prior_year_tonnes"], 140)
-        self.assertEqual(parsed["duplicate_label_count"], 0)
-        self.assertEqual(reconciliation_commodity_table(parsed)["status"], "MATCH")
+    def test_commodity_table_keeps_tonnes_and_teus_separate_in_both_layouts(self) -> None:
+        for layout in (False, True):
+            with self.subTest(layout=layout):
+                parsed = parse_commodity_table(build_commodity_fixture(layout=layout))
+                lookup = {row["commodity"]: row for row in parsed["rows"]}
+                self.assertEqual(len(lookup), len(COMMODITY_PATTERNS))
+                self.assertIn("Container Tonnes", lookup)
+                self.assertIn("Container TEUs", lookup)
+                self.assertEqual(lookup["Container TEUs"]["unit"], "TEUs")
+                self.assertEqual(lookup["Container Tonnes"]["unit"], "tonnes")
+                self.assertEqual(lookup["Container TEUs"]["same_month_prior_year_teus"], 900)
+                self.assertEqual(lookup["Food Grains excluding Pulses"]["same_month_prior_year_tonnes"], 10)
+                self.assertEqual(lookup["Pulses"]["same_month_prior_year_tonnes"], 140)
+                self.assertEqual(parsed["duplicate_label_count"], 0)
+                self.assertEqual(reconciliation_commodity_table(parsed)["status"], "MATCH")
 
     def test_quality_gate_fails_when_a_port_category_row_is_missing(self) -> None:
         port_result = parse_port_table(build_plain_port_fixture())
