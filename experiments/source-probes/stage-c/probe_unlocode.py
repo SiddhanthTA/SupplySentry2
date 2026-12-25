@@ -345,12 +345,15 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
     function_status_swaps = 0
     records_with_extra_fields = 0
     short_support_rows_skipped = 0
+    country_header_rows_skipped = 0
+    non_location_support_rows_skipped = 0
     coordinate_nonempty = 0
     coordinate_valid = 0
     coordinate_invalid = 0
     india_coordinate_nonempty = 0
     india_coordinate_valid = 0
     india_coordinate_invalid = 0
+    india_nearest_by_port = {name: None for name in PILOT_REFERENCES}
     duplicate_code_counts = Counter()
     exact_record_counts = Counter()
     india_subdivisions = Counter()
@@ -439,8 +442,16 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
                 fields = [value.strip() for value in row[:12]]
                 change, country, location, name, name_ascii, subdivision, function, status, date, iata, coordinates, remarks = fields
 
-                # Country heading/alias/support rows have no location element.
-                if not country or not location:
+                # Published files may contain country-heading/support rows
+                # whose location element is blank. They are not location codes.
+                if not location:
+                    if name.startswith("."):
+                        country_header_rows_skipped += 1
+                    else:
+                        non_location_support_rows_skipped += 1
+                    continue
+                if not country:
+                    non_location_support_rows_skipped += 1
                     continue
 
                 country = country.upper()
@@ -534,6 +545,18 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
                         india_coordinate_invalid += 1
                     else:
                         india_coordinate_valid += 1
+                        for port_name, (port_lat, port_lon) in PILOT_REFERENCES.items():
+                            distance = haversine_km(lat, lon, port_lat, port_lon)
+                            current_nearest = india_nearest_by_port[port_name]
+                            if current_nearest is None or distance < current_nearest["distance_km"]:
+                                india_nearest_by_port[port_name] = {
+                                    "unlocode": country + location,
+                                    "name": name,
+                                    "subdivision": subdivision,
+                                    "latitude_decimal": round(lat, 6),
+                                    "longitude_decimal": round(lon, 6),
+                                    "distance_km": round(distance, 3),
+                                }
                 if len(function) == 8:
                     for position, char in enumerate(function):
                         if char != "-":
@@ -646,6 +669,8 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
             "records_with_function_status_columns_swapped": function_status_swaps,
             "records_with_extra_fields_beyond_12": records_with_extra_fields,
             "short_country_support_rows_skipped": short_support_rows_skipped,
+            "country_header_rows_skipped": country_header_rows_skipped,
+            "non_location_support_rows_skipped": non_location_support_rows_skipped,
             "records_with_coordinates": coordinate_nonempty,
             "coordinates_parsed": coordinate_valid,
             "coordinates_unparsed_or_invalid": coordinate_invalid,
@@ -667,6 +692,7 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
             "records_with_coordinates": india_coordinate_nonempty,
             "coordinates_parsed": india_coordinate_valid,
             "coordinates_unparsed_or_invalid": india_coordinate_invalid,
+            "nearest_coordinate_location_to_each_pilot_port": india_nearest_by_port,
             "target_name_match_records": len(india_matches),
             "target_name_match_groups": sorted({
                 group for record in india_matches
