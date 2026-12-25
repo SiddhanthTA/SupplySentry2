@@ -4,11 +4,13 @@ r"""Bounded NGA World Port Index (WPI) Stage C validation for SupplySentry2.
 Run from the repository root:
     py -3.12 .\experiments\source-probes\stage-c\probe_nga_world_port_index.py
 
-This probe downloads the official NGA World Port Index CSV (Pub. 150) once,
-after a bounded HEAD/disk preflight and explicit DOWNLOAD confirmation. It
-records file metadata and SHA-256, parses the current CSV schema, and audits
-India records, pilot place-name matches, UN/LOCODE crosswalks, port coordinates,
-selected harbor/depth/vessel/facility attributes, duplicates and missingness.
+This probe can download the official NGA World Port Index CSV (Pub. 150) once,
+after a bounded HEAD/disk preflight and explicit DOWNLOAD confirmation, or parse
+a complete CSV exported manually from the official NGA WPI Viewer when the
+publication-download endpoint is unavailable. Both paths record file integrity
+and audit the current CSV schema, India records, pilot place-name matches,
+UN/LOCODE crosswalks, port coordinates, selected harbor/depth/vessel/facility
+attributes, duplicates and missingness.
 
 It uses only the Python 3.12 standard library. It does not create an account,
 request editing rights, use an API key, modify PostgreSQL, or change production
@@ -40,7 +42,7 @@ from datetime import datetime, timezone
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 PUBLICATION_URL = "https://msi.nga.mil/Publications/WPI"
 DOWNLOAD_URL = (
     "https://msi.nga.mil/api/publications/download"
