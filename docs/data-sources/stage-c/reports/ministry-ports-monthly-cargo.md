@@ -5,7 +5,7 @@
 **Source role:** Monthly port-level cargo throughput benchmark and aggregate commodity context  
 **Transport mode:** Maritime  
 **Pilot:** Chennai Port and Kamarajar Port, assessed separately  
-**Status:** **DOCUMENTATION VERIFIED; BOUNDED PROBE PREPARED; USER-RUN TEST PENDING**
+**Status:** **FIRST USER-RUN RETRIEVAL PASS; INITIAL EXTRACTION QUALITY FAIL; PARSER v1.1.0 AND REGRESSION TESTS COMMITTED; USER RETEST PENDING**
 
 ## 1. Purpose and project fit
 
@@ -73,6 +73,82 @@ The official [TRW publication index](https://shipmin.gov.in/node/2017) was reche
 The official [November 2026 PDF](https://shipmin.gov.in/sites/default/files/Cargo%20handled%20at%20Major%20Ports%20November%202026.pdf) has 10 pages. Its title period is on page 1, Table 1 is on page 9 and Table 2 is on page 10. The prepared probe's heading-based page detection is the primary method; its bounded ten-page fallback uses zero-based page indexes 8 and 9. The report's Table 1 contains separate Chennai and Kamarajar rows, and Table 2 keeps container tonnes and TEUs as different measures. The official PDF's text layer confirms the table labels and current-month/yield-to-date field layout used by the parser.
 
 This was a documentation and parser-design recheck only. **No live probe request or local execution was performed as part of this recheck.** The user-run probe remains pending. The latest report periods are discovered dynamically at execution time, so the user should rely on the run's own `summary.json`, not assume November/October will still be the latest when they run it.
+
+
+## 2B. First user-run result and parser correction — 2026-12-25
+
+### User-run evidence (run 20261225T112858Z)
+
+The user's first local run successfully retrieved the official publication index and both selected PDFs:
+
+- 3/3 allowed GET requests completed successfully: one index and two PDF downloads.
+- The index yielded 21 HTML table rows, eight distinct Major Ports monthly periods, and selected November 2026 and October 2026.
+- Both PDFs returned HTTP 200, passed the %PDF- signature check, and contained ten pages.
+- pypdf 7.4.2 extracted text in both layout and plain modes without extraction exceptions.
+- No retrieval warnings or HTTP/inspection errors were reported.
+
+This is a successful bounded retrieval and PDF-text extraction result. It is **not** a successful initial table-parse result.
+
+### Initial parser failure
+
+The original probe reported 14 port rows rather than the expected 42 detail rows, and only one of the three all-major-port aggregate rows. It therefore could not populate complete Chennai/Kamarajar Overseas, Coastal and Total values. The plain-mode commodity parse also missed the Container TEUs row. The probe nevertheless printed zero warnings and zero errors because its original run status only accounted for request and PDF-inspection exceptions, not failed table-completeness checks.
+
+Review of the user's four extracted-text files identified two different PDF text-layer layouts:
+
+- Plain mode prints a port name on a separate line, followed by its three category rows. The port name must remain active as context for all three rows.
+- Layout mode vertically merges the port-name cell and prints the label once alongside the middle category row. The three category rows must be read as a group.
+- The Container TEUs values can follow the Container Tonnes values on the same plain-text line, or appear on a separate layout-mode line. They must be parsed as an independent eight-value measure.
+- In layout mode, the Food Grains row can be printed as “Food Grains excluding” followed immediately by its values, with “Pulses” appearing separately as a visual continuation. That is not the separate Pulses commodity row.
+
+### Parser v1.1.0 correction
+
+The probe and test package have been updated on branch phase-2/source-feasibility:
+
+1. Added stateful plain-text parsing for port names on separate lines.
+2. Added layout parsing for three-row groups with vertically merged port labels, including the all-major-port aggregate.
+3. Corrected commodity extraction for the Food Grains label and independently parsed Container TEUs.
+4. Changed extraction-mode selection to prefer complete structures and successful arithmetic checks, not the raw number of regex matches.
+5. Added an explicit fail-closed quality gate. It requires 42/42 port detail rows, all three aggregate rows, separately represented Chennai and Kamarajar, all 24 Table 1 hierarchy/authority arithmetic checks, all expected Table 2 labels, no duplicate labels, and a passing commodity-tonnage reconciliation.
+6. A failed quality gate is now recorded in the summary and terminal output, emits a warning and makes the probe exit non-zero. An HTTP/PDF retrieval pass can no longer be mistaken for a data-quality pass.
+7. Added offline regression tests for plain and layout port-table shapes, Kolkata hierarchy and total reconciliation, the joined Container Tonnes/TEUs line, the split Food Grains label, and rejection of incomplete rows.
+
+### Offline replay against the user's supplied run
+
+The corrected parser logic was replayed against all four extracted-text variants in the supplied ZIP: October layout, October plain, November layout and November plain. Each yielded:
+
+| Check | Result for each of the four variants |
+|---|---:|
+| Table 1 port detail rows | 42 / 42 |
+| Table 1 aggregate rows | 3 / 3 |
+| Kolkata hierarchy + 12-authority reconciliation | 24 matches; 0 mismatches; 0 not-comparable |
+| Table 2 labels, including Total and Container TEUs | 22 / 22 |
+| Table 2 tonnage reconciliation | MATCH |
+| Chennai and Kamarajar Total rows | Both present and separate |
+
+The pilot-port current-month total values recovered from those text files are:
+
+| Reporting period | Chennai (tonnes) | Kamarajar (tonnes) |
+|---|---:|---:|
+| October 2026 | 5,063,260 | 4,704,450 |
+| November 2026 | 5,193,672 | 4,128,541 |
+
+This replay validates the corrected parsing logic against the already downloaded files. It does **not** replace the required user-run end-to-end rerun of the committed probe v1.1.0. No additional live request was made during the code correction. The refreshed probe still uses the same maximum of three sequential GETs and writes output locally.
+
+### Rerun commands
+
+After pulling the latest phase-2/source-feasibility branch, run the offline regression suite first:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\test_ministry_ports_monthly_cargo.py
+~~~
+
+Then run the bounded live probe:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_ministry_ports_monthly_cargo.py
+~~~
+
+A successful rerun should print Data quality gate: PASS and should exit with code 0. Send the complete terminal output and the new summary.json. Keep the downloaded PDFs, extracted text and summaries local and do not commit them.
 
 ## 3. Usage terms and interpretation
 
