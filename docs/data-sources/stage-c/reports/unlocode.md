@@ -130,6 +130,7 @@ Audit:
 - count country-heading/support rows with no location code separately from actual location rows and malformed rows;
 - known/current and legacy status values;
 - change indicators;
+- optional IATA field shape (three letters when present) and whether a location has any function marked;
 - \`YYMM\` date shape and month range;
 - coordinate format, parsing and coordinate range;
 - country/location key repetitions and exact duplicate record candidates.
