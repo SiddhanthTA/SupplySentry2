@@ -62,6 +62,7 @@ Google News RSS remains on hold pending a rights/automated-use clarification. UK
 - [Geofabrik / OpenStreetMap Stage C test plan and user-run results](reports/geofabrik-osm.md)
 - [UN/LOCODE Stage C validation report](reports/unlocode.md)
 - [NGA World Port Index Stage C test plan](reports/nga-world-port-index.md)
+- [OurAirports Stage C validation plan](reports/ourairports.md)
 - [Stage B2 candidate reconciliation matrix](../stage-b2/candidate-reconciliation-matrix.md)
 - [Stage B2 access and usage-rights register](../stage-b2/access-and-usage-rights-register.md)
 - [Stage B2 candidate report index](../stage-b2/candidate-reports/README.md)
@@ -175,3 +176,20 @@ py -3.12 .\experiments\source-probes\stage-c\analyze_gdacs_pilot_proximity.py --
 ~~~
 
 This reports coarse bounding-box matches and straight-line proximity of event points/geometry vertices to the two pilot ports. It is not a hazard-impact or exposure calculation. The raw inputs and output summary/CSV stay local under `data/source-experiments/stage-c/` and are excluded from Git. Review the [GDACS Stage C report](reports/gdacs.md). Do not interpret model-based alerts as confirmed transport disruption.
+
+
+## OurAirports local reference-data experiment
+
+The standalone OurAirports probe is:
+
+\`experiments/source-probes/stage-c/probe_ourairports.py\`
+
+Run from the repository root in Windows PowerShell:
+
+~~~powershell
+py -3.12 .\\experiments\\source-probes\\stage-c\\probe_ourairports.py
+~~~
+
+The probe downloads four official UTF-8 CSV snapshots once each (airports, runways, countries and regions), records HTTP/file metadata and SHA-256 hashes, then checks schema, India coverage, airport identifiers, coordinates, code collisions, country/region crosswalks and runway foreign-key/data completeness. It includes Chennai VOMM, Mumbai VABB, Visakhapatnam VOVZ, Kolkata VECC and Cochin VOCI as bounded reference checks. Requests are sequential, with a 45-second timeout, a per-file size cap and no automatic retries. No key, account, pip installation or database is required.
+
+The output is saved locally under \`data/source-experiments/stage-c/ourairports/\` (or a folder supplied with \`--output-dir\`). It includes the downloaded CSV snapshots and \`summary.json\`; do not commit these experiment outputs. Share the terminal output and \`summary.json\` for review. This is an airport-reference test only, not a flight-status or operational-runway test. See the [OurAirports test plan](reports/ourairports.md).
