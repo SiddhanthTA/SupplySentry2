@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded Ministry of Ports monthly major-port cargo feasibility probe.
+r"""Bounded Ministry of Ports monthly major-port cargo feasibility probe.
 
 Run from the repository root with Python 3.12:
     py -3.12 .\experiments\source-probes\stage-c\probe_ministry_ports_monthly_cargo.py
