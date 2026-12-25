@@ -65,6 +65,7 @@ TARGET_AIRPORTS = {
 }
 AIRPORT_CODE_FIELDS = ("ident", "icao_code", "gps_code", "iata_code", "local_code")
 CLOSED_TYPES = {"closed", "closed_airport"}
+KNOWN_AIRPORT_TYPES = CLOSED_TYPES | {"balloonport", "heliport", "large_airport", "medium_airport", "seaplane_base", "small_airport"}
 
 
 def utc_now() -> str:
@@ -395,10 +396,7 @@ def main() -> int:
             "global_type_counts": dict(sorted(global_types.items())),
             "unexpected_airport_type_values": sorted({
                 row.get("type", "") for row in airports
-                if row.get("type", "") and row.get("type", "") not in {
-                    "balloonport", "closed", "closed_airport", "heliport", "large_airport",
-                    "medium_airport", "seaplane_base", "small_airport"
-                }
+                if row.get("type", "") and row.get("type", "") not in KNOWN_AIRPORT_TYPES
             }),
             "airport_type_dictionary_csv_mismatch": {
                 "documented_closed_value": "closed_airport",
