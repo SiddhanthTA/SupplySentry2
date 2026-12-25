@@ -55,8 +55,8 @@ TARGET_AIRPORTS = {
     "Chennai": {"codes": ["VOMM", "MAA"], "role": "pilot airport"},
     "Mumbai": {"codes": ["VABB", "BOM"], "role": "fallback-region comparator"},
     # The 2026 IATA-code transfer means these are two separate aerodromes, not duplicate airport records.
-    "Visakhapatnam — INS Dega (VOVZ)": {"codes": ["VOVZ"], "role": "legacy civil enclave / non-scheduled and military-use reference"},
-    "Bhogapuram — Alluri Sitarama Raju International Airport (VOVI / VTZ)": {
+    "Visakhapatnam - INS Dega (VOVZ)": {"codes": ["VOVZ"], "role": "legacy civil enclave / non-scheduled and military-use reference"},
+    "Bhogapuram - Alluri Sitarama Raju International Airport (VOVI / VTZ)": {
         "codes": ["VOVI", "VTZ"],
         "role": "current scheduled-commercial airport serving the Visakhapatnam region",
     },
