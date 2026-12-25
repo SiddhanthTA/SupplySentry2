@@ -5,7 +5,7 @@
 **Source role:** Monthly port-level cargo throughput benchmark and aggregate commodity context  
 **Transport mode:** Maritime  
 **Pilot:** Chennai Port and Kamarajar Port, assessed separately  
-**Status:** **FIRST USER-RUN RETRIEVAL PASS; INITIAL EXTRACTION QUALITY FAIL; PARSER v1.1.0 AND REGRESSION TESTS COMMITTED; USER RETEST PENDING**
+**Status:** **FIRST USER-RUN RETRIEVAL PASS; INITIAL EXTRACTION QUALITY FAIL; PARSER v1.1.1 AND REGRESSION TESTS COMMITTED; USER RETEST PENDING**
 
 ## 1. Purpose and project fit
 
@@ -100,17 +100,17 @@ Review of the user's four extracted-text files identified two different PDF text
 - The Container TEUs values can follow the Container Tonnes values on the same plain-text line, or appear on a separate layout-mode line. They must be parsed as an independent eight-value measure.
 - In layout mode, the Food Grains row can be printed as “Food Grains excluding” followed immediately by its values, with “Pulses” appearing separately as a visual continuation. That is not the separate Pulses commodity row.
 
-### Parser v1.1.0 correction
+### Parser v1.1.1 correction
 
 The probe and test package have been updated on branch phase-2/source-feasibility:
 
 1. Added stateful plain-text parsing for port names on separate lines.
 2. Added layout parsing for three-row groups with vertically merged port labels, including the all-major-port aggregate.
-3. Corrected commodity extraction for the Food Grains label and independently parsed Container TEUs.
+3. Corrected commodity extraction for the Food Grains label and independently parsed Container TEUs, with TEU-specific field names and an explicit `unit: TEUs` marker so TEU counts are never labelled as tonnes.
 4. Changed extraction-mode selection to prefer complete structures and successful arithmetic checks, not the raw number of regex matches.
 5. Added an explicit fail-closed quality gate. It requires 42/42 port detail rows, all three aggregate rows, separately represented Chennai and Kamarajar, all 24 Table 1 hierarchy/authority arithmetic checks, all expected Table 2 labels, no duplicate labels, and a passing commodity-tonnage reconciliation.
 6. A failed quality gate is now recorded in the summary and terminal output, emits a warning and makes the probe exit non-zero. An HTTP/PDF retrieval pass can no longer be mistaken for a data-quality pass.
-7. Added offline regression tests for plain and layout port-table shapes, Kolkata hierarchy and total reconciliation, the joined Container Tonnes/TEUs line, the split Food Grains label, and rejection of incomplete rows.
+7. Added offline regression tests for plain and layout port-table shapes, Kolkata hierarchy and total reconciliation, the joined and separate-line Container Tonnes/TEUs layouts, the split Food Grains label, TEU-specific field names, and rejection of incomplete rows.
 
 ### Offline replay against the user's supplied run
 
@@ -132,7 +132,7 @@ The pilot-port current-month total values recovered from those text files are:
 | October 2026 | 5,063,260 | 4,704,450 |
 | November 2026 | 5,193,672 | 4,128,541 |
 
-This replay validates the corrected parsing logic against the already downloaded files. It does **not** replace the required user-run end-to-end rerun of the committed probe v1.1.0. No additional live request was made during the code correction. The refreshed probe still uses the same maximum of three sequential GETs and writes output locally.
+This replay validates the corrected parsing logic against the already downloaded files. It does **not** replace the required user-run end-to-end rerun of the committed probe v1.1.1. No additional live request was made during the code correction. The refreshed probe still uses the same maximum of three sequential GETs and writes output locally.
 
 ### Rerun commands
 
