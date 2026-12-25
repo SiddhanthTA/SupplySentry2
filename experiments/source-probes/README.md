@@ -33,7 +33,7 @@ The direct publication CSV endpoint was attempted in user run `20261225T070837Z`
 **Next test: try the same official Feature Service using Python's `requests` library.** Run:
 
 ```powershell
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_nga_wpi_requests.py
+py -3.12 .\experiments\\source-probes\\stage-c\\probe_nga_wpi_requests.py
 ```
 
 This makes at most four small GET requests: service metadata, layer metadata, count-only query and one sample feature. It uses TLS verification, explicit timeouts and zero configured retries. It does not download the full dataset. It writes only a local `summary.json`. Share the terminal output and that summary.
