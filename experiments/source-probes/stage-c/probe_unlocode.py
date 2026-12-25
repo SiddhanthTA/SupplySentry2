@@ -69,20 +69,6 @@ TARGET_TERMS = {
     "Hyderabad": ("hyderabad",),
 }
 
-FIELD_NAMES = [
-    "change", "country", "location", "name", "name_without_diacritics",
-    "subdivision", "function", "status", "date", "iata", "coordinates", "remarks",
-]
-FUNCTION_LABELS = {
-    0: "maritime port",
-    1: "rail terminal",
-    2: "road transport",
-    3: "air transport",
-    4: "postal/IMPC",
-    5: "multimodal facility",
-    6: "fixed transport installation",
-    7: "inland water transport",
-}
 # The published Function value is an eight-position string. The last
 # position can contain 8 (inland water) or legacy B (border).
 FUNCTION_ALLOWED = (
@@ -287,8 +273,10 @@ def function_flags(value: str) -> list[str]:
     for position, char in enumerate(value):
         if char == "-":
             continue
-        if position == 0 and char in ("0", "A"):
-            result.append("unverified-or-special-economic-zone")
+        if position == 0 and char == "0":
+            result.append("not-officially-functional")
+        elif position == 0 and char == "A":
+            result.append("special-economic-zone")
         elif position == 7 and char == "B":
             result.append("legacy-border")
         elif position == 7 and char == "8":
@@ -354,6 +342,7 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
     invalid_status_count = 0
     invalid_change_count = 0
     invalid_date_count = 0
+    records_with_extra_fields = 0
     coordinate_nonempty = 0
     coordinate_valid = 0
     coordinate_invalid = 0
@@ -421,6 +410,17 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
                         })
                     continue
 
+                if len(row) > 12:
+                    records_with_extra_fields += 1
+                    if len(anomaly_rows) < max_anomaly_rows:
+                        anomaly_rows.append({
+                            "source_file": member_name,
+                            "line_number": line_number,
+                            "issue": "FIELD_COUNT_ABOVE_12",
+                            "field_count": len(row),
+                            "sample": "|".join(row)[:300],
+                        })
+
                 fields = [value.strip() for value in row[:12]]
                 change, country, location, name, name_ascii, subdivision, function, status, date, iata, coordinates, remarks = fields
 
@@ -485,6 +485,7 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
                     continue
 
                 india_records += 1
+                part_india_rows += 1
                 india_subdivisions[subdivision or "(blank)"] += 1
                 india_status_counts[status or "(blank)"] += 1
                 india_change_counts[change or "(blank)"] += 1
@@ -552,8 +553,6 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
     duplicate_exact_records = sum(count - 1 for count in exact_record_counts.values() if count > 1)
     duplicate_code_keys.sort(key=lambda item: (-item["occurrences"], item["country"], item["location"]))
 
-    # part_india_rows is retained in the per-file shape for future schema evolution;
-    # the aggregate India count above is the authoritative count for this run.
     match_fields = [
         "source_file", "change", "country", "location", "unlocode", "name",
         "name_without_diacritics", "subdivision", "function", "function_flags",
@@ -603,6 +602,7 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
             "records_with_unknown_status": invalid_status_count,
             "records_with_unknown_change_indicator": invalid_change_count,
             "records_with_invalid_yymm_date": invalid_date_count,
+            "records_with_extra_fields_beyond_12": records_with_extra_fields,
             "records_with_coordinates": coordinate_nonempty,
             "coordinates_parsed": coordinate_valid,
             "coordinates_unparsed_or_invalid": coordinate_invalid,
