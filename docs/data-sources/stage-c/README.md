@@ -2,7 +2,7 @@
 
 **Research date:** 2026-12-25  
 **Branch:** `phase-2/source-feasibility`  
-**Status:** **APPROVED TO PROCEED — IN PROGRESS; IPA CONDITIONAL TECHNICAL PASS; IMD SAMPLE BLOCKED PENDING ACCESS CLARIFICATION**
+**Status:** **APPROVED TO PROCEED — IN PROGRESS; MINISTRY MONTHLY CARGO FIRST-RUN RETRIEVAL SUCCEEDED BUT PARSING FAILED; PARSER v1.1.0 FIXED AND RETEST PENDING; IPA CONDITIONAL TECHNICAL PASS; IMD SAMPLE BLOCKED PENDING ACCESS CLARIFICATION**
 **Portfolio:** 14 validation items + 1 conditional comparator  
 **Working pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu  
 **Fallback:** Mumbai–JNPA / Navi Mumbai
@@ -96,7 +96,7 @@ UN/LOCODE's user-run batch `20261225T064619Z` is complete. The 13.26 MB UNECE pr
 NGA World Port Index is deferred, not rejected. The publication CSV endpoint returned HTTP 503 (`20261225T070837Z`); the official ArcGIS Feature Service then failed with `WinError 10054` using `urllib` (`20261225T072038Z`) and a 12-second read timeout using `requests` (`20261225T072742Z`). No WPI records were retrieved, so data quality and pilot coverage remain unassessed. Repeated retries are paused. WPI's potential incremental value is port-specific reference attributes such as depths, vessel limits, facilities, pilotage and VTS beyond UN/LOCODE/OSM, not live operations. Revisit only if a concrete gap remains after evaluating the core sources. See the [NGA WPI Stage C report](reports/nga-world-port-index.md).
 - **Batch 2 — maritime and port sources, one source at a time:** IMF PortWatch's bounded user-run technical screen is complete with a conditional pass for weekly aggregate/historical port context; systematic-use rights remain open. IPA's five-report bounded user-run probe is complete with a conditional technical pass; recurring-use and third-party-content rights remain open. IMD's access preflight is complete: the current v1 Port Warning, Sea Area Bulletin and Coastal Bulletin routes are documented, but authentication/approval, quotas and reuse terms are not. No endpoint request was made. IMD is blocked pending provider clarification; see the [IMD access preflight](reports/imd-marine-products.md).
 - **Batch 3 — road traffic:** TomTom Orbis Traffic v2 only if a user-owned free-tier key is available; no paid billing or plan change.
-- **Batch 4 — benchmarks:** the Ministry of Ports monthly Major Ports cargo probe is prepared as the next runnable source; it selects the latest two distinct Major Ports PDFs and awaits the user's terminal output and summary. UN Comtrade and USGS Mineral Commodity Summaries 2026 remain separately not started.
+- **Batch 4 — benchmarks:** the Ministry of Ports first user-run batch 20261225T112858Z retrieved the index and both 10-page PDFs successfully (3/3 HTTP 200), but the original parser extracted only 14/42 port detail rows and missed the aggregate totals and Container TEUs. Probe v1.1.0 now handles the actual plain/layout text structures, validates completeness and arithmetic, and includes offline regression tests. User retest pending. UN Comtrade and USGS Mineral Commodity Summaries 2026 remain separately not started.
 - **Batch 5 — conditional comparison:** USGS earthquake feed against GDACS over a matched time window.
 
 Batch preparation may cover up to 2–3 independent sources at a time when useful. Each source keeps its own probe script, report and output folder. User execution remains sequential: run one source probe at a time, then review that source's complete terminal output and summary before running the next. Do not combine unrelated datasets into one mega-script, and do not rerun checks that have already passed. Keep access-gated sources out of a runnable batch until their prerequisites are satisfied.
@@ -131,7 +131,7 @@ That output directory is excluded by .gitignore. Do not commit raw experiment ou
 
 The bounded probe is:
 
-`experiments/source-probes/stage-c/probe_ministry_ports_monthly_cargo.py`
+experiments/source-probes/stage-c/probe_ministry_ports_monthly_cargo.py
 
 Install the pinned PDF text-extraction dependency for Python 3.12:
 
@@ -139,16 +139,27 @@ Install the pinned PDF text-extraction dependency for Python 3.12:
 py -3.12 -m pip install -r .\experiments\source-probes\stage-c\requirements-ministry-ports.txt
 ~~~
 
-Run from the repository root in Windows PowerShell:
+Run the offline parser regression tests first:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\test_ministry_ports_monthly_cargo.py
+~~~
+
+Then run from the repository root in Windows PowerShell:
 
 ~~~powershell
 py -3.12 .\experiments\source-probes\stage-c\probe_ministry_ports_monthly_cargo.py
 ~~~
 
-The probe makes at most three sequential GET requests: one official TRW publication-index request and downloads of the two latest distinct monthly Major Ports PDFs. It selects reports dynamically from the index; it does not download Non-Major Ports reports, paginate, scrape the archive, retry, use OCR or modify the database. It records PDF hashes and metadata, extracts numbered Table 1 and Table 2 in layout/plain modes, checks the report period, separately parses Chennai and Kamarajar, reconciles the SMP Kolkata/KDS/HDC hierarchy and 12-authority total, and checks the aggregate commodity table while keeping TEUs separate from tonnes. The commodity table is across all Major Ports, not a port-by-commodity cross-tab.
+The probe makes at most three sequential GET requests: one official TRW publication-index request and downloads of the two latest distinct monthly Major Ports PDFs. It selects reports dynamically from the index; it does not download Non-Major Ports reports, paginate, scrape the archive, retry, use OCR or modify the database.
 
-Output is saved under `data/source-experiments/stage-c/ministry-ports-monthly-cargo/` (or a folder supplied using `--output-dir`). It contains `summary.json`, the two downloaded PDFs and extracted text. Keep all outputs local and do not commit them. Share the complete terminal output and `summary.json` for review; attach the affected PDF only if text extraction or table parsing is flagged. See the [Ministry monthly cargo Stage C report](reports/ministry-ports-monthly-cargo.md).
+Version 1.1.0 handles the actual PDF text layouts. Plain mode carries a port label across its three category rows; layout mode reads the vertically merged label from the three-row group. It parses Container TEUs independently from Container Tonnes and handles the split Food Grains label. It selects the extraction mode using completeness and reconciliation checks, not raw row counts alone.
 
+The fail-closed quality gate requires all 42 port detail rows, all three aggregate rows, separate Chennai and Kamarajar rows, 24/24 Table 1 hierarchy and authority reconciliation checks, all expected Table 2 labels and a passing commodity-tonnage reconciliation. A failed gate is recorded in summary.json, appears as a warning and returns a non-zero exit code.
+
+The first user-run test retrieved the index and both PDFs successfully, but the original parser did not extract complete tables. The corrected parser logic was replayed offline against the four extracted-text variants from that run and recovered all expected rows and reconciliations. This replay does not replace the committed-script rerun. See the [Ministry monthly cargo Stage C report](reports/ministry-ports-monthly-cargo.md) for the first-run results and correction details.
+
+Output is saved under data/source-experiments/stage-c/ministry-ports-monthly-cargo/ (or a folder supplied using --output-dir). It contains summary.json, the two downloaded PDFs and extracted text. Keep all outputs local and do not commit them. Share the complete terminal output and summary.json for review; attach a PDF only if the corrected probe flags extraction or table-parsing problems.
 
 ## Interpretation rules
 
