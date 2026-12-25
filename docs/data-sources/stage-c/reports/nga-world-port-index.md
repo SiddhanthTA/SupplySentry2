@@ -6,7 +6,7 @@
 **Dataset:** World Port Index (WPI), Publication 150 — official \`UpdatedPub150.csv\`  
 **Source role:** Port reference attributes, coordinates and crosswalk validation  
 **Pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu  
-**Status:** **ONE-BATCH PROBE PREPARED; USER-RUN TEST PENDING**
+**Status:** **DIRECT CSV ENDPOINT RETURNED HTTP 503; OFFICIAL VIEWER-EXPORT FALLBACK PREPARED; DATA TEST PENDING**
 
 ## 1. Why this source
 
@@ -29,6 +29,12 @@ NGA's field guide describes the online viewer as replacing the previous WPI publ
 The exact live file size, Last-Modified, ETag and content type are **not assumed**. The probe checks these from the live download endpoint before fetching the file. It does not use an archived mirror or substitute an old copy when NGA is unavailable.
 
 **CSV schema note:** NGA's PDF field guide shows a plain-language field label followed by the actual exported CSV name in brackets. For example, WPI Number is `wpinumber`, Main Port Name is `main_port_`, Alternate Port Name is `alternate_`, UN/LOCODE is `unlocode` and Country Code is `countryCode`. Latitude and Longitude retain those exact names. The probe maps the field-guide labels to these real CSV aliases and records the resolved headers in `summary.json`. This avoids treating the PDF's explanatory labels as literal CSV column names.
+
+The direct download route was attempted by the user in run `20261225T070837Z`. The single HEAD preflight returned **HTTP 503** at Step 1/4, before a CSV was downloaded. No data rows were received, so this is an endpoint-availability failure only, not a WPI schema or data-quality failure. It does not establish that the endpoint is permanently unavailable.
+
+NGA also provides its official [World Port Index Viewer](https://fgmod.nga.mil/apps/WPI-Viewer/). An IHO report describing NGA's WPI delivery states that the Viewer can download the complete WPI content as CSV, file geodatabase, shapefile, JSON or GeoPackage. This is the fallback route for the same NGA-maintained WPI dataset, not a third-party mirror. The probe now accepts a CSV exported by the user from that official Viewer and performs the same schema, global/India, crosswalk, coordinate and attribute analysis locally.
+
+For the Viewer-export path, the probe records the local file path, size and SHA-256, but it cannot independently verify the export's origin or retrieve server-side Last-Modified/ETag metadata. The user must confirm that the file was exported from the official NGA Viewer and choose the full dataset, not a map-filtered subset. The direct CSV URL remains documented as a separate retrieval route that can be retried once at a later time if needed.
 
 ## 3. What the WPI can contribute
 
@@ -81,6 +87,15 @@ A single Python 3.12 standard-library probe has been added:
 It does not require an API key, free account, paid subscription or editor role. It does not access an authenticated editor service and does not modify PostgreSQL, production connectors, agents, frontend files or other application code.
 
 ### F1 — official download access and metadata
+
+The first direct-endpoint attempt returned HTTP 503 during the HEAD preflight. Do not repeatedly retry it. When the publication endpoint is unavailable, use the official [NGA WPI Viewer](https://fgmod.nga.mil/apps/WPI-Viewer/) to export/download the **complete dataset as CSV**, without applying a map or attribute filter. Then run:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_nga_world_port_index.py --input-csv "$HOME\Downloads\UpdatedPub150.csv"
+~~~
+
+Replace the sample path with the actual local file. The new `--input-csv` mode makes no network requests; it records file size and SHA-256 and runs the same CSV analysis. It does not independently verify that the file originated from NGA, so confirm the export source in the browser. In this mode, direct publication-endpoint availability remains unresolved.
+
 
 1. HEAD the official \`UpdatedPub150.csv\` endpoint once.
 2. Record HTTP status, content type, Content-Length, Content-Disposition, Last-Modified, ETag and final URL where exposed.
