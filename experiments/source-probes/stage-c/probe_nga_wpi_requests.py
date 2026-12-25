@@ -124,7 +124,7 @@ def main() -> int:
             response.raise_for_status()
             try:
                 payload = response.json()
-            except requests.exceptions.JSONDecodeError as exc:
+            except ValueError as exc:
                 raise RuntimeError(
                     f"{step}: HTTP {response.status_code} did not contain valid JSON. "
                     f"Response preview: {response.text[:500]!r}"
