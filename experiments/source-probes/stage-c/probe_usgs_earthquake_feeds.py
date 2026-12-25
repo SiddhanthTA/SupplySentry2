@@ -565,12 +565,16 @@ def write_events_csv(path: Path, events: list[dict[str, Any]]) -> None:
         "id", "net", "code", "ids", "time", "updated", "mag", "magType", "place",
         "status", "alert", "sig", "tsunami", "event_type", "longitude", "latitude",
         "depth_km", "distance_to_chennai_km", "distance_to_kamarajar_km",
-        "query_port", "distance_to_query_port_km", "feature_types", "url", "detail_url",
+        "query_port", "matched_query_ports", "distance_to_query_port_km",
+        "feature_types", "url", "detail_url",
     ]
     with path.open("w", encoding="utf-8-sig", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
-        writer.writerows(events)
+        for event in events:
+            row = dict(event)
+            row["matched_query_ports"] = ";".join(event.get("matched_query_ports", []))
+            writer.writerow(row)
 
 
 def build_plan() -> dict[str, Any]:
