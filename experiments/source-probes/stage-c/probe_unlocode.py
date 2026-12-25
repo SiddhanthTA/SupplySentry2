@@ -75,10 +75,12 @@ FUNCTION_ALLOWED = (
     set("-01A"), set("-2"), set("-3"), set("-4"),
     set("-5"), set("-6"), set("-7"), set("-8B"),
 )
-KNOWN_STATUSES = {
-    "AM", "RL", "RQ", "XX",
-    "AA", "AC", "AF", "AI", "AS", "AQ", "RN",
-}
+CURRENT_STATUS_CODES = {"AM", "RL", "RQ", "XX"}
+LEGACY_STATUS_CODES = {"AA", "AC", "AF", "AI", "AS", "AQ", "RN"}
+# QQ and RR occur in older UN/LOCODE documentation. They are not part of
+# Recommendation 16's 2020 active/legacy tables, so retain a separate bucket.
+HISTORICAL_STATUS_CODES = {"QQ", "RR"}
+KNOWN_STATUSES = CURRENT_STATUS_CODES | LEGACY_STATUS_CODES | HISTORICAL_STATUS_CODES
 KNOWN_CHANGE_INDICATORS = {"", "+", "#", "X", "|", "=", "!"}
 COORDINATE_RE = re.compile(r"^(\d{2})(\d{2})([NS])\s+(\d{3})(\d{2})([EW])$")
 
@@ -341,7 +343,12 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
     invalid_function_count = 0
     no_function_marked_count = 0
     invalid_iata_count = 0
+    iata_dash_placeholder_count = 0
     invalid_status_count = 0
+    historical_status_count = 0
+    current_status_count = 0
+    legacy_status_count = 0
+    blank_status_count = 0
     invalid_change_count = 0
     invalid_date_count = 0
     function_status_swaps = 0
@@ -511,7 +518,9 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
                         })
                 elif set(function) == {"-"}:
                     no_function_marked_count += 1
-                if iata and not re.fullmatch(r"[A-Z]{3}", iata.upper()):
+                if iata == "---":
+                    iata_dash_placeholder_count += 1
+                elif iata and not re.fullmatch(r"[A-Z]{3}", iata.upper()):
                     invalid_iata_count += 1
                     if len(anomaly_rows) < max_anomaly_rows:
                         anomaly_rows.append({
@@ -521,8 +530,24 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
                             "field_count": len(row),
                             "sample": "|".join(fields)[:300],
                         })
-                if status and status not in KNOWN_STATUSES:
+                if not status:
+                    blank_status_count += 1
+                elif status in CURRENT_STATUS_CODES:
+                    current_status_count += 1
+                elif status in LEGACY_STATUS_CODES:
+                    legacy_status_count += 1
+                elif status in HISTORICAL_STATUS_CODES:
+                    historical_status_count += 1
+                else:
                     invalid_status_count += 1
+                    if len(anomaly_rows) < max_anomaly_rows:
+                        anomaly_rows.append({
+                            "source_file": member_name,
+                            "line_number": line_number,
+                            "issue": "UNRECOGNIZED_STATUS_CODE",
+                            "field_count": len(row),
+                            "sample": "|".join(fields)[:300],
+                        })
                 if change not in KNOWN_CHANGE_INDICATORS:
                     invalid_change_count += 1
                 if date and not re.fullmatch(r"\d{4}", date):
@@ -629,6 +654,9 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
     ]
     duplicate_exact_records = sum(count - 1 for count in exact_record_counts.values() if count > 1)
     duplicate_code_keys.sort(key=lambda item: (-item["occurrences"], item["country"], item["location"]))
+    india_duplicate_code_keys = [
+        item for item in duplicate_code_keys if item["country"] == "IN"
+    ]
 
     match_fields = [
         "source_file", "change", "country", "location", "unlocode", "name",
@@ -679,7 +707,12 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
             "records_with_invalid_function_shape": invalid_function_count,
             "records_with_no_function_marked": no_function_marked_count,
             "records_with_invalid_iata_shape": invalid_iata_count,
+            "records_with_iata_dash_placeholder": iata_dash_placeholder_count,
             "records_with_unknown_status": invalid_status_count,
+            "records_with_current_recommendation_status": current_status_count,
+            "records_with_legacy_recommendation_status": legacy_status_count,
+            "records_with_historical_status_not_in_2020_recommendation": historical_status_count,
+            "records_with_blank_status": blank_status_count,
             "records_with_unknown_change_indicator": invalid_change_count,
             "records_with_invalid_yymm_date": invalid_date_count,
             "records_with_function_status_columns_swapped": function_status_swaps,
@@ -692,6 +725,7 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
             "coordinates_unparsed_or_invalid": coordinate_invalid,
             "duplicate_country_location_keys": len(duplicate_code_keys),
             "duplicate_country_location_key_samples": duplicate_code_keys[:50],
+            "india_duplicate_country_location_keys": india_duplicate_code_keys,
             "exact_duplicate_record_excess_occurrences": duplicate_exact_records,
             "parse_anomaly_sample_count": len(anomaly_rows),
             "parse_notes": parse_errors,
@@ -863,10 +897,13 @@ def main() -> int:
         print(f"Global location rows parsed: {global_data['records_parsed']}")
         print(f"India location rows: {india_data['records_parsed']}")
         print(f"India target-name match rows: {india_data['target_name_match_records']}")
-        print(f"Invalid code/function/status/date counts: {global_data['records_with_invalid_code_shape']}/"
+        print(f"Invalid code/function/unrecognized-status/date counts: {global_data['records_with_invalid_code_shape']}/"
               f"{global_data['records_with_invalid_function_shape']}/"
               f"{global_data['records_with_unknown_status']}/"
               f"{global_data['records_with_invalid_yymm_date']}")
+        print(f"Historical status values outside 2020 Recommendation table: "
+              f"{global_data['records_with_historical_status_not_in_2020_recommendation']}")
+        print(f"IATA '---' placeholders: {global_data['records_with_iata_dash_placeholder']}")
         print(f"India coordinates parsed: {india_data['coordinates_parsed']} / "
               f"{india_data['records_with_coordinates']}")
         print("Summary:", summary_path)
