@@ -583,17 +583,29 @@ def analyse_report(entry: dict, pdf_bytes: bytes, pdf_path: Path) -> dict:
         mode: parse_vessel_table(text)
         for mode, text in page_texts.items()
     }
-    selected_mode = max(
-        parsed_by_mode,
-        key=lambda mode: (
-            parsed_by_mode[mode]["row_count"],
-            sum(
-                1 for row in parsed_by_mode[mode]["rows"]
-                if row["at_berth"] is not None and row["at_anchorage"] is not None
-            ),
-            parsed_by_mode[mode]["text_characters"],
-        ),
-    )
+    def extraction_score(mode: str) -> tuple[int, int, int, int, int]:
+        result = parsed_by_mode[mode]
+        by_name = {row["port_name"]: row for row in result["rows"]}
+        pilot_rows = [by_name.get("Chennai"), by_name.get("Kamarajar")]
+        pilot_complete = sum(
+            1 for row in pilot_rows
+            if row is not None
+            and row["at_berth"] is not None
+            and row["at_anchorage"] is not None
+        )
+        complete_rows = sum(
+            1 for row in result["rows"]
+            if row["at_berth"] is not None and row["at_anchorage"] is not None
+        )
+        return (
+            pilot_complete,
+            int(result["header_check_pass"]),
+            complete_rows,
+            result["row_count"],
+            result["text_characters"],
+        )
+
+    selected_mode = max(parsed_by_mode, key=extraction_score)
     table = parsed_by_mode[selected_mode]
     pdf_text = page_texts[selected_mode]
 
