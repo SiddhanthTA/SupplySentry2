@@ -1,7 +1,7 @@
 # Stage C — IMF PortWatch Daily Port Activity Validation Plan
 
 **Research date:** 2026-12-25  
-**Branch:** \`phase-2/source-feasibility\`  
+**Branch:** `phase-2/source-feasibility`  
 **Source role:** Aggregate daily port-activity and estimated maritime trade context  
 **Transport mode:** Maritime  
 **Pilot:** Chennai Port and Kamarajar Port, Tamil Nadu, assessed separately  
@@ -28,22 +28,22 @@ For SupplySentry2, the intended contribution is a dated aggregate signal that ma
 The probe uses two separate public ArcGIS REST services:
 
 1. Port reference layer:  
-   \`https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/PortWatch_ports_database/FeatureServer/0\`
+   `https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/PortWatch_ports_database/FeatureServer/0`
 
-   The current layer metadata exposes a point geometry and fields including \`portid\`, \`portname\`, \`country\`, \`ISO3\`, \`fullname\`, \`lat\`, \`lon\` and \`LOCODE\`. The layer has a unique index on \`portid\`. Its current metadata reports a data edit timestamp of 21 November 2026. The probe records the live metadata rather than hard-coding that date.
+   The current layer metadata exposes a point geometry and fields including `portid`, `portname`, `country`, `ISO3`, `fullname`, `lat`, `lon` and `LOCODE`. The layer has a unique index on `portid`. Its current metadata reports a data edit timestamp of 21 November 2026. The probe records the live metadata rather than hard-coding that date.
 
 2. Daily port activity table:  
-   \`https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Ports_Data/FeatureServer/0\`
+   `https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Ports_Data/FeatureServer/0`
 
-   The table exposes a \`date\` field, port identifiers and names, country and ISO3, port-call counts by vessel category, and import/export estimates by vessel category. Its ArcGIS metadata reports a maximum record count of 1,000 and a DateOnly date field. The probe records the live fields, types, maximum record count and data-edit timestamp at run time.
+   The table exposes a `date` field, port identifiers and names, country and ISO3, port-call counts by vessel category, and import/export estimates by vessel category. Its ArcGIS metadata reports a maximum record count of 1,000 and a DateOnly date field. The probe records the live fields, types, maximum record count and data-edit timestamp at run time.
 
-The two services are joined using the \`portid\` value. Do not join by display name alone.
+The two services are joined using the `portid` value. Do not join by display name alone.
 
 ### A note about older layers and draft probes
 
-The older \`PortWatch_ports\` / \`PortWatchPorts_v2\` layer is not selected as the primary reference layer for this test; its published metadata shows a much older data-edit date. The newer \`PortWatch_ports_database\` layer is used instead.
+The older `PortWatch_ports` / `PortWatchPorts_v2` layer is not selected as the primary reference layer for this test; its published metadata shows a much older data-edit date. The newer `PortWatch_ports_database` layer is used instead.
 
-The repository also contains the older broad five-region draft in \`experiments/source-probes/probe_pilot_region.ps1\` and a generic PortWatch sample in \`probe_public_sources.ps1\`. Do not run either script for this Stage C task. The dedicated single-source probe below replaces their broad/generic PortWatch requests and is limited to Chennai/Kamarajar/Ennore-name candidates.
+The repository also contains the older broad five-region draft in `experiments/source-probes/probe_pilot_region.ps1` and a generic PortWatch sample in `probe_public_sources.ps1`. Do not run either script for this Stage C task. The dedicated single-source probe below replaces their broad/generic PortWatch requests and is limited to Chennai/Kamarajar/Ennore-name candidates.
 
 ## 3. Port identity rules for this experiment
 
@@ -54,7 +54,7 @@ The reference query searches Indian PortWatch records for name candidates contai
 - A Chennai/Madras result is assessed as a Chennai candidate.
 - A result explicitly named Kamarajar is assessed as a Kamarajar candidate.
 - An Ennore-only name is kept as an **identity-review candidate**. It is not automatically renamed to Kamarajar. Ennore-area facilities are not interchangeable merely because their names are geographically related.
-- Preserve the PortWatch \`portid\`, name, UN/LOCODE value, country code and returned point geometry. Compare those with the Stage B2 UN/LOCODE reference and the actual pilot geography before concluding that the correct port has been identified.
+- Preserve the PortWatch `portid`, name, UN/LOCODE value, country code and returned point geometry. Compare those with the Stage B2 UN/LOCODE reference and the actual pilot geography before concluding that the correct port has been identified.
 
 If the current reference layer does not have a direct Kamarajar record, record that finding explicitly. Do not silently substitute an Ennore-name record and claim Kamarajar coverage.
 
@@ -62,9 +62,9 @@ If the current reference layer does not have a direct Kamarajar record, record t
 
 The dedicated script is:
 
-\`experiments/source-probes/stage-c/probe_imf_portwatch.py\`
+`experiments/source-probes/stage-c/probe_imf_portwatch.py`
 
-It uses Python 3.12 and the standard library only. It sends sequential, read-only GET requests and writes one compact local \`summary.json\`. It does not download a full daily time series, export a country dataset, save raw service responses, or modify the project database.
+It uses Python 3.12 and the standard library only. It sends sequential, read-only GET requests and writes one compact local `summary.json`. It does not download a full daily time series, export a country dataset, save raw service responses, or modify the project database.
 
 ### F1 — Service access and metadata
 
@@ -81,11 +81,11 @@ This verifies that the two published services are reachable and that the expecte
 
 ### F2 — Targeted port-reference candidate lookup
 
-Make one filtered query restricted to India (\`ISO3='IND'\`) and the selected Chennai/Madras/Kamarajar/Ennore name terms. Return no more than 25 candidate reference rows, using only the identity fields, UN/LOCODE, latitude/longitude and point geometry.
+Make one filtered query restricted to India (`ISO3='IND'`) and the selected Chennai/Madras/Kamarajar/Ennore name terms. Return no more than 25 candidate reference rows, using only the identity fields, UN/LOCODE, latitude/longitude and point geometry.
 
 Report:
 
-- each candidate's unique PortWatch \`portid\`;
+- each candidate's unique PortWatch `portid`;
 - display name and full name;
 - country and ISO3;
 - LOCODE when present;
@@ -100,7 +100,7 @@ This is not a query of all India ports. If the candidate query reaches its trans
 
 For at most three unique candidate Port IDs, make:
 
-1. one \`returnCountOnly\` query to report the total number of daily rows for that Port ID;
+1. one `returnCountOnly` query to report the total number of daily rows for that Port ID;
 2. one ascending-date query returning the oldest available row;
 3. one descending-date query returning up to the latest five rows.
 
@@ -158,23 +158,23 @@ No rights or production integration approval is inferred from public endpoint ac
 
 From the repository root in Windows PowerShell:
 
-\`\`\`powershell
+```powershell
 git status --short
 git branch --show-current
 git fetch origin
 git switch phase-2/source-feasibility
 git pull --ff-only origin phase-2/source-feasibility
 
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_imf_portwatch.py
-\`\`\`
+py -3.12 .\experiments\source-probes\stage-c\probe_imf_portwatch.py
+```
 
 Use the same repository and research branch already used for the OurAirports run. Protect any uncommitted local work before switching branches or pulling.
 
 The optional output-directory argument allows the summary to be written outside the repository:
 
-\`\`\`powershell
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_imf_portwatch.py --output-dir "E:\\SupplySentry2-StageC\\imf-portwatch"
-\`\`\`
+```powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_imf_portwatch.py --output-dir "E:\SupplySentry2-StageC\imf-portwatch"
+```
 
 Replace the example path with the actual external destination. The script creates a timestamped run folder inside it.
 
@@ -182,13 +182,13 @@ Replace the example path with the actual external destination. The script create
 
 The default output is:
 
-\`data/source-experiments/stage-c/imf-portwatch/run_<UTC timestamp>/summary.json\`
+`data/source-experiments/stage-c/imf-portwatch/run_<UTC timestamp>/summary.json`
 
 Only a compact summary is written. It includes request metadata, port-reference candidates, per-port daily counts, oldest row, up to five latest daily rows, field-completeness diagnostics, timestamps and errors. Do not commit the experiment output.
 
 Please share:
 1. the complete terminal output; and
-2. the generated \`summary.json\`.
+2. the generated `summary.json`.
 
 Do not upload or commit any complete PortWatch exports. This probe does not create them.
 
@@ -215,4 +215,4 @@ A returned row or HTTP 200 is not enough to approve the source. PortWatch remain
 
 ## 10. User-run results and final disposition
 
-Pending. Do not enter technical results or a source disposition until the user has run the dedicated probe and shared the terminal output and \`summary.json\`.
+Pending. Do not enter technical results or a source disposition until the user has run the dedicated probe and shared the terminal output and `summary.json`.
