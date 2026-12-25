@@ -115,6 +115,24 @@ class UsgsMcs2026ProbeTests(unittest.TestCase):
         self.assertEqual(result["status"], "FAIL")
         self.assertIn("statistics_detail", result["missing_required_columns"])
 
+    def test_unrelated_qualitative_price_rows_do_not_fail_target_material_gate(self):
+        unrelated = (
+            'GEMSTONES,Salient Statistics—United States,Gemstones,United States,'
+            'Price,Price,,2025,"Variable, depending on size, type, and quality",'
+            'Estimated,No,'
+        )
+        result = analyse_csv_text(HEADER + "\n" + "\n".join(ROWS + [unrelated]))
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["missing_required_dimension_counts"], {})
+        self.assertEqual(result["all_rows_missing_dimension_counts"], {"unit": 1})
+
+    def test_missing_required_unit_in_target_material_is_conditional(self):
+        target_row = ROWS[0].replace(",metric tons,2025", ",,2025")
+        result = analyse_csv_text(HEADER + "\n" + "\n".join([target_row] + ROWS[1:]))
+        self.assertEqual(result["status"], "CONDITIONAL")
+        self.assertEqual(result["missing_required_dimension_counts"], {"unit": 1})
+        self.assertEqual(result["all_rows_missing_dimension_counts"], {"unit": 1})
+
     def test_csv_encoding_supports_utf8_bom_and_windows_1252(self):
         utf8_text, utf8_encoding = decode_csv_bytes(b"\xef\xbb\xbf" + HEADER.encode("utf-8"))
         cp_text, cp_encoding = decode_csv_bytes((HEADER + "\n" + ROWS[0].replace("Production", "Prod—uction")).encode("cp1252"))
