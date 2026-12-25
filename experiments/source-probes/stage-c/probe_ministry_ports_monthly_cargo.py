@@ -464,13 +464,17 @@ def parse_commodity_table(text: str) -> dict:
             candidate = " ".join(candidate_lines)
             if not candidate:
                 continue
-            anchor = start
+            # Map character offsets back to the physical line where a matched
+            # commodity label begins. Overlapping windows then share one anchor.
+            line_spans = []
+            offset = 0
+            for relative_index, line in enumerate(candidate_lines):
+                line_spans.append((offset, offset + len(line), start + relative_index))
+                offset += len(line) + 1
             for label, pattern in COMMODITY_PATTERNS:
                 matches = list(re.finditer(pattern, candidate, re.IGNORECASE))
                 if not matches:
                     continue
-                # Use the last occurrence because a parent group label can precede
-                # the actual commodity row in a wrapped extraction window.
                 match = matches[-1]
                 tail = candidate[match.end():].strip()
                 # A valid row label must be followed immediately by its numeric cells.
@@ -481,6 +485,11 @@ def parse_commodity_table(text: str) -> dict:
                 parsed = extract_eight_values(tail)
                 if parsed is None:
                     continue
+                anchor = next(
+                    (line_index for left, right, line_index in line_spans
+                     if left <= match.start() < right),
+                    start,
+                )
                 anchors = row_anchors.setdefault(label, set())
                 if anchor in anchors:
                     continue
