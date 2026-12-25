@@ -63,6 +63,7 @@ Google News RSS remains on hold pending a rights/automated-use clarification. UK
 - [UN/LOCODE Stage C validation report](reports/unlocode.md)
 - [NGA World Port Index Stage C test plan](reports/nga-world-port-index.md)
 - [OurAirports Stage C validation plan](reports/ourairports.md)
+- [IMF PortWatch Stage C validation plan](reports/imf-portwatch.md)
 - [Stage B2 candidate reconciliation matrix](../stage-b2/candidate-reconciliation-matrix.md)
 - [Stage B2 access and usage-rights register](../stage-b2/access-and-usage-rights-register.md)
 - [Stage B2 candidate report index](../stage-b2/candidate-reports/README.md)
@@ -90,7 +91,7 @@ The initial Stage C baseline is documentation-verified from Stage B2. Historical
 UN/LOCODE's user-run batch `20261225T064619Z` is complete. The 13.26 MB UNECE pre-release ZIP passed CRC validation and its three CSV parts parsed into 116,476 global location rows. India coverage was 1,341 rows / 1,339 unique codes, 44 candidate name matches and 911 parseable coordinates. Retain it as a conditional multimodal location-reference candidate, not terminal-level geocoding. Missing coordinates, duplicate/change records, historical statuses and unresolved dataset-specific usage terms are documented in the [UN/LOCODE Stage C validation report](reports/unlocode.md). The probe's metadata/status/IATA/duplicate handling has been refined from the review; no second download is required.
 
 NGA World Port Index is deferred, not rejected. The publication CSV endpoint returned HTTP 503 (`20261225T070837Z`); the official ArcGIS Feature Service then failed with `WinError 10054` using `urllib` (`20261225T072038Z`) and a 12-second read timeout using `requests` (`20261225T072742Z`). No WPI records were retrieved, so data quality and pilot coverage remain unassessed. Repeated retries are paused. WPI's potential incremental value is port-specific reference attributes such as depths, vessel limits, facilities, pilotage and VTS beyond UN/LOCODE/OSM, not live operations. Revisit only if a concrete gap remains after evaluating the core sources. See the [NGA WPI Stage C report](reports/nga-world-port-index.md).
-- **Batch 2 — maritime and port sources:** PortWatch, IMD marine products and IPA vessel-position reports, respecting each source's access and rights gate.
+- **Batch 2 — maritime and port sources, one source at a time:** IMF PortWatch is next, with a dedicated bounded probe and individual report prepared. Run and review it before preparing IPA vessel-position reports. IMD marine products remain access/approval-gated.
 - **Batch 3 — road traffic:** TomTom Orbis Traffic v2 only if a user-owned free-tier key is available; no paid billing or plan change.
 - **Batch 4 — benchmarks:** Ministry of Ports statistics, UN Comtrade and USGS Mineral Commodity Summaries 2026.
 - **Batch 5 — conditional comparison:** USGS earthquake feed against GDACS over a matched time window.
@@ -193,3 +194,21 @@ py -3.12 .\experiments\source-probes\stage-c\probe_ourairports.py
 The probe downloads four official UTF-8 CSV snapshots once each (airports, runways, countries and regions), records HTTP/file metadata and SHA-256 hashes, then checks schema, India coverage, airport identifiers, coordinates, code collisions, country/region crosswalks and runway foreign-key/data completeness. It includes Chennai VOMM, Mumbai VABB, Visakhapatnam VOVZ, Kolkata VECC and Cochin VOCI as bounded reference checks. Requests are sequential, with a 45-second timeout, a per-file size cap and no automatic retries. No key, account, pip installation or database is required.
 
 **User-run batch `20261225T100403Z` is complete.** All four CSVs returned HTTP 200 and parsed; the uploaded files' SHA-256 hashes matched the generated summary. The result is a conditional technical pass for a static airport/landing-surface reference layer. India coverage, the VOMM/MAA crosswalk, runway references and the separate INS Dega VOVZ / Bhogapuram VOVI/VTZ records are documented in the [OurAirports report](reports/ourairports.md). The probe was corrected after review to suppress its Python docstring SyntaxWarning and distinguish the two Visakhapatnam airports. No rerun is needed for the completed screen. The command remains available for a future snapshot; keep outputs local and do not commit them.
+
+
+## IMF PortWatch local experiment
+
+The dedicated single-source probe is:
+
+\`experiments/source-probes/stage-c/probe_imf_portwatch.py\`
+
+Run it from the repository root in Windows PowerShell:
+
+~~~powershell
+py -3.12 .\\experiments\\source-probes\\stage-c\\probe_imf_portwatch.py
+~~~
+
+The probe checks the current PortWatch port-reference layer and daily activity table, searches only Indian Chennai/Madras/Kamarajar/Ennore-name candidates, then retrieves a count, oldest record and up to five latest daily rows for at most three candidate Port IDs. It makes at most 12 sequential GET requests, has no automatic retries, and does not bulk-download the historical series. An Ennore-only name is explicitly kept as an identity-review candidate, not automatically treated as Kamarajar Port.
+
+The compact output is saved under \`data/source-experiments/stage-c/imf-portwatch/\` (or a folder supplied with \`--output-dir\`). It contains \`summary.json\` only; do not commit the experiment output. Share the complete terminal output and summary for review. The older Stage B2 multi-source \`probe_pilot_region.ps1\` and generic \`probe_public_sources.ps1\` are not the probes to run for this Stage C task. See the [IMF PortWatch Stage C report](reports/imf-portwatch.md).
+
