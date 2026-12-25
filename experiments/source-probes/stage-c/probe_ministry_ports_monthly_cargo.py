@@ -499,17 +499,15 @@ def parse_commodity_table(text: str) -> dict:
 
 def find_table_page(page_texts: list[str], table_number: int) -> int | None:
     for index, text in enumerate(page_texts):
-        folded = re.sub(r"\s+", " ", normalize_text(text)).casefold()
+        folded = re.sub(r"\\s+", " ", normalize_text(text)).casefold()
+        table_marker = re.search(rf"\\btable\\s*[-:]?\\s*{table_number}\\b", folded)
         if table_number == 1:
-            # The source prints "Port -wise" with variable spaces around the hyphen.
-            if "major port" in folded and "monthly cargo" in folded and "overseas" in folded:
+            if table_marker and "major port" in folded and "monthly cargo" in folded:
                 return index
         elif table_number == 2:
-            # Likewise accept "Commodity -Wise" and "Commodity-Wise".
-            if "commodity" in folded and "cargo" in folded and "tonnes" in folded:
+            if table_marker and "commodity" in folded and "cargo" in folded:
                 return index
     return None
-
 
 def reconciliation_port_table(parsed: dict) -> dict:
     row_lookup = {(r["port_name"], r["cargo_category"]): r for r in parsed["rows"]}
