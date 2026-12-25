@@ -385,7 +385,7 @@ def values_dict(values: list[int | float]) -> dict:
 
 
 def parse_port_table(text: str) -> dict:
-    lines = [line.rstrip() for line in normalize_text(text).replace("\\r", "\\n").splitlines()]
+    lines = [line.rstrip() for line in normalize_text(text).replace("\r", "\n").splitlines()]
     rows: dict[tuple[str, str], dict] = {}
     total_rows: dict[str, dict] = {}
     row_anchors: dict[tuple[str, str], set[int]] = {}
@@ -401,7 +401,7 @@ def parse_port_table(text: str) -> dict:
             # A serial number may occupy its own physical line above a port label.
             anchor = (
                 start + 1
-                if candidate_lines and re.fullmatch(r"\\d+", candidate_lines[0]) and len(candidate_lines) > 1
+                if candidate_lines and re.fullmatch(r"\d+", candidate_lines[0]) and len(candidate_lines) > 1
                 else start
             )
 
@@ -454,7 +454,7 @@ def parse_port_table(text: str) -> dict:
     }
 
 def parse_commodity_table(text: str) -> dict:
-    lines = [line.rstrip() for line in normalize_text(text).replace("\\r", "\\n").splitlines()]
+    lines = [line.rstrip() for line in normalize_text(text).replace("\r", "\n").splitlines()]
     rows: dict[str, dict] = {}
     row_anchors: dict[str, set[int]] = {}
     duplicate_labels: list[str] = []
@@ -480,7 +480,7 @@ def parse_commodity_table(text: str) -> dict:
                 # A valid row label must be followed immediately by its numeric cells.
                 # This avoids mistaking a group heading such as "Other Commodities"
                 # for the row below it (for example, "Edible Oil").
-                if not re.match(r"^[+-]?\\d", tail):
+                if not re.match(r"^[+-]?\d", tail):
                     continue
                 parsed = extract_eight_values(tail)
                 if parsed is None:
@@ -508,8 +508,8 @@ def parse_commodity_table(text: str) -> dict:
 
 def find_table_page(page_texts: list[str], table_number: int) -> int | None:
     for index, text in enumerate(page_texts):
-        folded = re.sub(r"\\s+", " ", normalize_text(text)).casefold()
-        table_marker = re.search(rf"\\btable\\s*[-:]?\\s*{table_number}\\b", folded)
+        folded = re.sub(r"\s+", " ", normalize_text(text)).casefold()
+        table_marker = re.search(rf"\btable\s*[-:]?\s*{table_number}\b", folded)
         if table_number == 1:
             if table_marker and "major port" in folded and "monthly cargo" in folded:
                 return index
@@ -746,17 +746,17 @@ def inspect_pdf(body: bytes, entry: dict, pdf_path: Path, text_dir: Path) -> dic
 
 def parser_self_test() -> dict:
     port_sample = (
-        "4 Kamarajar Overseas 2271180 2343724 3.70 3.19 19604058 19372601 4.00 -1.18\\n"
-        "4 Kamarajar Coastal 1743314 1784817 8.71 2.38 12354553 15446664 9.30 25.03\\n"
-        "4 Kamarajar Total 4014494 4128541 4.93 2.84 31958611 34819265 5.36 8.95\\n"
-        "5 Chennai Overseas 3719720 4700857 7.43 26.38 35015993 34606909 7.15 -1.17\\n"
+        "4 Kamarajar Overseas 2271180 2343724 3.70 3.19 19604058 19372601 4.00 -1.18\n"
+        "4 Kamarajar Coastal 1743314 1784817 8.71 2.38 12354553 15446664 9.30 25.03\n"
+        "4 Kamarajar Total 4014494 4128541 4.93 2.84 31958611 34819265 5.36 8.95\n"
+        "5 Chennai Overseas 3719720 4700857 7.43 26.38 35015993 34606909 7.15 -1.17\n"
     )
     commodity_sample = (
-        "Other\\nCommodities\\nEdible Oil 1 2 3 4 5 6 7 8\\n"
-        "Other Commodities 11 12 13 14 15 16 17 18\\n"
-        "Container\\nTonnes 21 22 23 24 25 26 27 28\\n"
-        "TEUs 31 32 33 34 35 36 37 38\\n"
-        "Total 32 34 36 38 40 42 44 46\\n"
+        "Other\nCommodities\nEdible Oil 1 2 3 4 5 6 7 8\n"
+        "Other Commodities 11 12 13 14 15 16 17 18\n"
+        "Container\nTonnes 21 22 23 24 25 26 27 28\n"
+        "TEUs 31 32 33 34 35 36 37 38\n"
+        "Total 32 34 36 38 40 42 44 46\n"
     )
     parsed_ports = parse_port_table(port_sample)
     parsed_commodities = parse_commodity_table(commodity_sample)
@@ -809,7 +809,7 @@ def main() -> int:
 
     if PdfReader is None:
         print("\nERROR: pypdf is not installed for this Python interpreter.")
-        print("Run: py -3.12 -m pip install -r .\\experiments\\source-probes\\stage-c\\requirements-ministry-ports.txt")
+        print("Run: py -3.12 -m pip install -r .\\experiments\source-probes\stage-c\requirements-ministry-ports.txt")
         return 2
 
     self_test = parser_self_test()
