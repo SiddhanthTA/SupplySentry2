@@ -25,7 +25,7 @@ The complete one-batch probe and report are prepared. **The local test has not b
 No installation is needed. Use Python 3.12 from the repository root:
 
 ```powershell
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_unlocode.py
+py -3.12 .\experiments\source-probes\stage-c\probe_unlocode.py
 ```
 
 The probe reads the official UNECE publications page, checks the current pre-release ZIP size and disk space, and asks you to type `DOWNLOAD` before fetching it. It makes no automatic retries and uses no API key or third-party Python package.
@@ -48,7 +48,7 @@ git branch --show-current
 git fetch origin
 git switch phase-2/source-feasibility
 git pull --ff-only origin phase-2/source-feasibility
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_unlocode.py
+py -3.12 .\experiments\source-probes\stage-c\probe_unlocode.py
 ```
 
 For PowerShell 7, `pwsh -NoProfile -File ...` is also fine.
