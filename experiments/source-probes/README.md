@@ -65,19 +65,19 @@ User-run batch `20261225T100403Z` completed: four HTTP 200 downloads, all four C
 
 The dedicated Stage C probe is:
 
-\`experiments/source-probes/stage-c/probe_imf_portwatch.py\`
+`experiments/source-probes/stage-c/probe_imf_portwatch.py`
 
 Run from the repository root in Windows PowerShell:
 
 ~~~powershell
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_imf_portwatch.py
+py -3.12 .\experiments\source-probes\stage-c\probe_imf_portwatch.py
 ~~~
 
 It queries the current PortWatch port-reference layer for India-only Chennai/Madras/Kamarajar/Ennore-name candidates, then checks the daily activity table for at most three candidate Port IDs. For each it requests a total row count, the oldest available row and up to five latest daily rows. The hard cap is 12 sequential GET requests, with no automatic retries, API key, account or paid service.
 
-This is deliberately not a full time-series extract. The IMF terms restrict bulk automated downloads without explicit permission. The script preserves only a compact local \`summary.json\`; do not commit it or any output. It does not automatically merge Ennore-name records into Kamarajar. Review the [IMF PortWatch Stage C report](../../docs/data-sources/stage-c/reports/imf-portwatch.md).
+This is deliberately not a full time-series extract. The IMF terms restrict bulk automated downloads without explicit permission. The script preserves only a compact local `summary.json`; do not commit it or any output. It does not automatically merge Ennore-name records into Kamarajar. Review the [IMF PortWatch Stage C report](../../docs/data-sources/stage-c/reports/imf-portwatch.md).
 
-**Do not run the older \`probe_pilot_region.ps1\` or \`probe_public_sources.ps1\` for this source test.** Those are broad multi-source / generic probes, not the dedicated single-source Stage C validation.
+**Do not run the older `probe_pilot_region.ps1` or `probe_public_sources.ps1` for this source test.** Those are broad multi-source / generic probes, not the dedicated single-source Stage C validation.
 
 ## Run
 
