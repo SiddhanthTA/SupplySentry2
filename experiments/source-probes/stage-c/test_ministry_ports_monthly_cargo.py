@@ -15,6 +15,7 @@ from probe_ministry_ports_monthly_cargo import (
     evaluate_quality_gate,
     parse_commodity_table,
     parse_port_table,
+    parser_self_test,
     reconciliation_commodity_table,
     reconciliation_port_table,
 )
@@ -124,6 +125,9 @@ def build_commodity_fixture(layout: bool = False) -> str:
 
 
 class MinistryCargoParserTests(unittest.TestCase):
+    def test_probe_embedded_self_test_passes(self) -> None:
+        self.assertEqual(parser_self_test()["status"], "PASS")
+
     def test_plain_text_keeps_port_context_across_three_category_lines(self) -> None:
         parsed = parse_port_table(build_plain_port_fixture())
         self.assertEqual(len(parsed["rows"]), 42)
