@@ -25,7 +25,7 @@ from urllib.parse import urlencode, urlparse
 from urllib.request import Request, urlopen
 from typing import Any
 
-SCRIPT_VERSION = "1.0.0"
+SCRIPT_VERSION = "1.0.1"
 SCIENCEBASE = "https://www.sciencebase.gov/catalog"
 SEARCH_QUERY = "Mineral Commodity Summaries 2026"
 TARGET_TITLE_PHRASE = "Commodity Salient U.S. and World Statistics"
@@ -308,7 +308,8 @@ def analyse_csv_text(text: str) -> dict[str, Any]:
 
     selected_by_material: dict[str, list[dict[str, str]]] = {name: [] for name, _ in MATERIAL_PATTERNS}
     selected_rows: list[dict[str, str]] = []
-    missing_dimension_counts: Counter[str] = Counter()
+    all_rows_missing_dimension_counts: Counter[str] = Counter()
+    selected_missing_dimension_counts: Counter[str] = Counter()
     duplicate_keys: Counter[tuple[str, ...]] = Counter()
     value_kind_counts: Counter[str] = Counter()
     year_labels: set[str] = set()
@@ -317,7 +318,7 @@ def analyse_csv_text(text: str) -> dict[str, Any]:
         dims = {key: get(row, key) for key in REQUIRED_FIELDS}
         for key, value in dims.items():
             if not value:
-                missing_dimension_counts[key] += 1
+                all_rows_missing_dimension_counts[key] += 1
         if dims["year"]:
             year_labels.add(_year_label(dims["year"]))
         value_kind_counts[_value_kind(dims["value"])] += 1
@@ -331,6 +332,9 @@ def analyse_csv_text(text: str) -> dict[str, Any]:
         ]
         if matched:
             selected_rows.append(row)
+            for key, value in dims.items():
+                if not value:
+                    selected_missing_dimension_counts[key] += 1
             for material in matched:
                 selected_by_material[material].append(row)
 
@@ -407,9 +411,9 @@ def analyse_csv_text(text: str) -> dict[str, Any]:
             "No country-level world production/reserves rows were identified for: "
             + ", ".join(materials_without_world_country_rows)
         )
-    if missing_dimension_counts:
+    if selected_missing_dimension_counts:
         quality_issues.append(
-            "One or more required row dimensions are blank in the published CSV."
+            "One or more required row dimensions are blank in the selected target-material rows."
         )
     if exact_duplicate_keys:
         quality_issues.append(
@@ -427,7 +431,8 @@ def analyse_csv_text(text: str) -> dict[str, Any]:
         "selected_materials": selected_materials,
         "selected_material_rows": selected_rows,
         "all_rows_year_labels": sorted(year_labels),
-        "missing_required_dimension_counts": dict(missing_dimension_counts),
+        "missing_required_dimension_counts": dict(selected_missing_dimension_counts),
+        "all_rows_missing_dimension_counts": dict(all_rows_missing_dimension_counts),
         "duplicate_candidate_row_keys": exact_duplicate_keys,
         "value_kinds_as_published": dict(sorted(value_kind_counts.items())),
         "world_production_or_reserves_section_rows": total_world_rows,
@@ -510,7 +515,8 @@ def build_plan() -> dict[str, Any]:
             "Presence of lithium, nickel, cobalt, graphite, copper and rare-earth records.",
             "World production/reserves sections and country-level coverage by target material.",
             "Year labels, unit labels, country names, and exact published value strings.",
-            "Blank dimensions, duplicate candidate keys, withheld/NA/dash/text values.",
+            "Blank required dimensions in selected target rows; retain full-export missingness as a separate diagnostic.",
+            "Duplicate candidate keys, withheld/NA/dash/text values."
             "2025 estimate notes, metadata attribute labels and source-version information.",
         ],
         "rights": "USGS marks the data release CC0 1.0; credit USGS and retain the source citation. Check individual third-party items in the companion PDF before reusing them.",
