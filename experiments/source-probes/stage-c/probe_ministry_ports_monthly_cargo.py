@@ -775,6 +775,7 @@ def parser_self_test() -> dict:
         and commodity_lookup.get("Container Tonnes", {}).get("prior_month_tonnes") == 21
         and commodity_lookup.get("Container TEUs", {}).get("prior_month_tonnes") == 31
         and len(commodity_lookup) == 5
+        and parsed_commodities["duplicate_label_count"] == 0
     )
     return {
         "status": "PASS" if passed else "FAIL",
