@@ -2,7 +2,7 @@
 
 **Research date:** 2026-12-25  
 **Branch:** `phase-2/source-feasibility`  
-**Status:** **APPROVED TO PROCEED — IN PROGRESS; MINISTRY MONTHLY CARGO FIRST-RUN RETRIEVAL SUCCEEDED BUT PARSING FAILED; PARSER v1.1.1 FIXED AND RETEST PENDING; IPA CONDITIONAL TECHNICAL PASS; IMD SAMPLE BLOCKED PENDING ACCESS CLARIFICATION**
+**Status:** **APPROVED TO PROCEED — IN PROGRESS; MINISTRY MONTHLY CARGO CONFIGURED QUALITY GATE PASSED ON USER RETEST (ONE ALTERNATIVE-LAYOUT DIAGNOSTIC OPEN); UN COMTRADE LIVE USE RIGHTS-GATED; USGS MCS 2026 PROBE AND OFFLINE TESTS PREPARED; USER-RUN PENDING**
 **Portfolio:** 14 validation items + 1 conditional comparator  
 **Working pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu  
 **Fallback:** Mumbai–JNPA / Navi Mumbai
@@ -65,7 +65,7 @@ Google News RSS remains on hold pending a rights/automated-use clarification. UK
 - [OurAirports Stage C validation plan](reports/ourairports.md)
 - [IMF PortWatch Stage C validation plan](reports/imf-portwatch.md)
 - [IPA vessel-position Stage C validation plan](reports/ipa-vessel-position.md)
-- [Ministry monthly Major Ports cargo Stage C report and test plan](reports/ministry-ports-monthly-cargo.md)
+- [Ministry monthly Major Ports cargo Stage C report and test plan](reports/ministry-ports-monthly-cargo.md)\n- [USGS Mineral Commodity Summaries 2026 Stage C report and test plan](reports/usgs-mcs-2026.md)
 - [IMD Marine Products access preflight](reports/imd-marine-products.md)
 - [Stage B2 candidate reconciliation matrix](../stage-b2/candidate-reconciliation-matrix.md)
 - [Stage B2 access and usage-rights register](../stage-b2/access-and-usage-rights-register.md)
