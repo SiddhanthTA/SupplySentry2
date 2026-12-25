@@ -214,11 +214,11 @@ The source is only a dated aggregate port snapshot. It is not vessel-level track
 4. [IPA Disclaimer](https://ipa.org.in/disclaimer)
 5. [IPA daily vessel position PDF — as on 24 December 2026](https://ipa.org.in/upload/page-pdf-file20261224174730603163411798114651.pdf)
 6. [IPA daily vessel position PDF — as on 23 December 2026](https://ipa.org.in/upload/page-pdf-file20261224174702170285801798114622.pdf)
-8. [IPA daily vessel position PDF — as on 18 December 2026](https://ipa.org.in/upload/page-pdf-file20261222113639393763661797919600.pdf)
-9. [pypdf 7.4.2 on PyPI](https://pypi.org/project/pypdf/7.4.2/)
-10. [Stage B2 IPA candidate report](../../stage-b2/candidate-reports/44-indian-ports-association.md)
-9. [pypdf 7.4.2 on PyPI](https://pypi.org/project/pypdf/7.4.2/)
-10. [Stage B2 IPA candidate report](../../stage-b2/candidate-reports/44-indian-ports-association.md)
+7. [IPA daily vessel position PDF — as on 22 December 2026](https://ipa.org.in/upload/page-pdf-file20261224174647342353171798114607.pdf)
+8. [IPA daily vessel position PDF — as on 21 December 2026](https://ipa.org.in/upload/page-pdf-file20261222113709419902501797919630.pdf)
+9. [IPA daily vessel position PDF — as on 18 December 2026](https://ipa.org.in/upload/page-pdf-file20261222113639393763661797919600.pdf)
+10. [pypdf 7.4.2 on PyPI](https://pypi.org/project/pypdf/7.4.2/)
+11. [Stage B2 IPA candidate report](../../stage-b2/candidate-reports/44-indian-ports-association.md)
 
 ## 10. User-run results and final disposition
 
@@ -242,6 +242,16 @@ The source is only a dated aggregate port snapshot. It is not vessel-level track
 | 2026-12-22 | 2026-12-24 | 47,781 | `c95fbc0688eb` |
 | 2026-12-21 | 2026-12-22 | 47,448 | `bcb3ec1864fc` |
 | 2026-12-18 | 2026-12-22 | 47,654 | `970e7e05a717` |
+
+The five PDFs supplied for this review were independently SHA-256 hashed from the uploaded files. Every full hash matched the corresponding `summary.json` download hash exactly. This confirms that the uploaded copies are byte-for-byte identical to the five files recorded by this run; it is an artifact cross-check, not a second Stage C run.
+
+| Report `as on` | Full SHA-256 |
+|---|---|
+| 2026-12-24 | `38e3098b193311bfbc7ee94aa1140aa52cf1aa0b5e9315869dc8dc90f2d64e10` |
+| 2026-12-23 | `c349b116b2cef0a7ed5e9b33720d5302b40f175a17d5e2a812401cc8f075d10f` |
+| 2026-12-22 | `c95fbc0688eb8a697314a7a63c8e167b8b3344d7912895b4fe734b51982db0f8` |
+| 2026-12-21 | `bcb3ec1864fc3aaccf4368e5c9283666c8e08c9dc5236d914341baf513aa1e46` |
+| 2026-12-18 | `970e7e05a71735c85d83055495edf87318cfa1daffe6541bcb2feb15bba98c05` |
 
 ### F3/F4/F5 — parsing, pilot coverage and reconciliation: PASS
 
