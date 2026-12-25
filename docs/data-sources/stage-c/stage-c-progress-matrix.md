@@ -1,6 +1,6 @@
 # Stage C — Progress Matrix
 
-**Last updated:** 2026-12-24  
+**Last updated:** 2026-12-25  
 **Branch:** `phase-2/source-feasibility`  
 **Stage status:** Approved to proceed; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS bounded two-page technical, spatial and temporal/schema audit completed; Geofabrik/OSM bounded technical screen completed with a conditional static-reference pass; UN/LOCODE one-batch probe and report prepared, user-run test pending; source-specific rights and use conditions remain open.
 
