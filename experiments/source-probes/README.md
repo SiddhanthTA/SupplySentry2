@@ -63,6 +63,10 @@ User-run batch `20261225T100403Z` completed: four HTTP 200 downloads, all four C
 
 ## Completed initial screen: IMF PortWatch
 
+User-run batch `20261225T102714Z` returned HTTP 200 and valid JSON for all nine requests. The port-reference query found distinct Chennai (Madras) `port235` and Kamarajar Port `port534` records. Each daily series reported 2,909 rows, with the oldest inspected row dated 2019-01-01 and the latest five rows covering 2026-12-14 through 2026-12-18. The ten latest rows had 200/200 numeric metric values, no negative values, and consecutive dates. A few one-unit metric-tonne arithmetic residuals are recorded in the report.
+
+The observation date was seven days old at retrieval. Treat PortWatch as weekly refreshed aggregate/historical port context, not a same-day operational feed. The Kamarajar row's `IN ENR` field is an Ennore-area cross-reference, not proof of a dedicated terminal code. Systematic-use rights remain open. The original run emitted a non-fatal Python docstring `SyntaxWarning`; the probe was corrected after the run and the submitted evidence was not rerun. See the [IMF PortWatch Stage C report](../../docs/data-sources/stage-c/reports/imf-portwatch.md).
+
 The dedicated Stage C probe is:
 
 `experiments/source-probes/stage-c/probe_imf_portwatch.py`
