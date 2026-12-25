@@ -454,25 +454,48 @@ def parse_port_table(text: str) -> dict:
     }
 
 def parse_commodity_table(text: str) -> dict:
-    lines = [line.rstrip() for line in normalize_text(text).replace("\r", "\n").splitlines()]
+    lines = [line.rstrip() for line in normalize_text(text).replace("\\r", "\\n").splitlines()]
     rows: dict[str, dict] = {}
+    row_anchors: dict[str, set[int]] = {}
+    duplicate_labels: list[str] = []
     for start in range(len(lines)):
         for width in (1, 2, 3):
-            candidate = " ".join(part.strip() for part in lines[start:start + width] if part.strip())
+            candidate_lines = [part.strip() for part in lines[start:start + width] if part.strip()]
+            candidate = " ".join(candidate_lines)
             if not candidate:
                 continue
+            anchor = start
             for label, pattern in COMMODITY_PATTERNS:
                 matches = list(re.finditer(pattern, candidate, re.IGNORECASE))
                 if not matches:
                     continue
-                # Parent commodity-group labels can repeat as the actual row label.
+                # Use the last occurrence because a parent group label can precede
+                # the actual commodity row in a wrapped extraction window.
                 match = matches[-1]
-                parsed = extract_eight_values(candidate[match.end():])
+                tail = candidate[match.end():].strip()
+                # A valid row label must be followed immediately by its numeric cells.
+                # This avoids mistaking a group heading such as "Other Commodities"
+                # for the row below it (for example, "Edible Oil").
+                if not re.match(r"^[+-]?\\d", tail):
+                    continue
+                parsed = extract_eight_values(tail)
                 if parsed is None:
                     continue
-                rows.setdefault(label, {**values_dict(parsed), "commodity": label, "raw_text": candidate})
-    return {"rows": list(rows.values())}
-
+                anchors = row_anchors.setdefault(label, set())
+                if anchor in anchors:
+                    continue
+                if anchors:
+                    duplicate_labels.append(label)
+                anchors.add(anchor)
+                rows.setdefault(
+                    label,
+                    {**values_dict(parsed), "commodity": label, "raw_text": candidate},
+                )
+    return {
+        "rows": list(rows.values()),
+        "duplicate_labels": sorted(set(duplicate_labels)),
+        "duplicate_label_count": len(set(duplicate_labels)),
+    }
 
 def find_table_page(page_texts: list[str], table_number: int) -> int | None:
     for index, text in enumerate(page_texts):
