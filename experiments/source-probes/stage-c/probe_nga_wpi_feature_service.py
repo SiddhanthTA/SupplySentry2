@@ -113,7 +113,7 @@ def main() -> int:
         "started_at_utc": iso(started),
         "service_url": SERVICE_URL,
         "layer_id": LAYER_ID,
-        "page_size": PAGE_SIZE,
+        "requested_page_size": PAGE_SIZE,
         "max_records_safety_cap": MAX_RECORDS,
         "timeout_seconds": TIMEOUT_SECONDS,
         "automatic_retries": False,
@@ -148,6 +148,19 @@ def main() -> int:
         summary["layer_http"] = layer_http
         fields = layer.get("fields", [])
         field_names = [f.get("name") for f in fields if f.get("name")]
+        layer_limit = layer.get("maxRecordCount") or service.get("maxRecordCount") or PAGE_SIZE
+        page_size = min(PAGE_SIZE, int(layer_limit))
+        advanced = layer.get("advancedQueryCapabilities") or {}
+        summary["pagination_capabilities"] = {
+            "supports_pagination": advanced.get("supportsPagination"),
+            "supports_order_by": advanced.get("supportsOrderBy"),
+            "effective_page_size": page_size,
+        }
+        if advanced.get("supportsPagination") is False:
+            raise RuntimeError(
+                "The Feature Service explicitly reports that pagination is unsupported. "
+                "No bulk query attempted; an ObjectID-based retrieval strategy is needed."
+            )
         summary["layer_metadata"] = {
             k: layer.get(k) for k in (
                 "id", "name", "type", "geometryType", "objectIdField",
@@ -192,7 +205,7 @@ def main() -> int:
                 "outSR": "4326",
                 "orderByFields": oid_field,
                 "resultOffset": offset,
-                "resultRecordCount": PAGE_SIZE,
+                "resultRecordCount": page_size,
                 "f": "json",
             }
             page, page_http = get_json(query_url, params)
@@ -210,11 +223,11 @@ def main() -> int:
             features.extend(batch)
             if len(features) > MAX_RECORDS:
                 raise RuntimeError(f"Retrieved rows exceeded safety cap {MAX_RECORDS}.")
-            if page.get("exceededTransferLimit") and len(batch) >= PAGE_SIZE:
+            if page.get("exceededTransferLimit") and len(batch) >= page_size:
                 pass
             offset += len(batch)
             print(f"  Retrieved {len(features)} / {count} records")
-            if len(batch) < PAGE_SIZE and len(features) < count:
+            if len(batch) < page_size and len(features) < count:
                 raise RuntimeError(
                     f"Short page ({len(batch)}) before advertised count reached; "
                     "possible service pagination inconsistency."
