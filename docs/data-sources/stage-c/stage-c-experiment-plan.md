@@ -2,7 +2,7 @@
 
 **Date prepared:** 2026-12-25  
 **Research branch:** `phase-2/source-feasibility`  
-**Status:** Approved to proceed; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS bounded two-page audit completed; Geofabrik/OSM user-run technical screen complete with conditional static-reference pass; UN/LOCODE user-run bounded technical/data-quality screen complete with conditional location-reference pass; remaining portfolio tests pending  
+**Status:** Approved to proceed; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS bounded two-page audit completed; Geofabrik/OSM user-run technical screen complete with conditional static-reference pass; UN/LOCODE user-run bounded technical/data-quality screen complete with conditional location-reference pass; IPA five-report bounded user-run test complete with conditional technical pass; remaining portfolio tests pending  
 **Portfolio:** 14 validation items + 1 conditional comparator
 
 ## 1. Objective
@@ -133,8 +133,8 @@ Check file size, release date and terms before each download. Avoid full-world d
 ### Batch 2 — Maritime and port sources, one source at a time
 
 1. **IMF PortWatch:** user-run bounded screen `20261225T102714Z` is complete. Nine sequential requests returned HTTP 200 JSON; the reference query identified Chennai `port235` and Kamarajar `port534`; daily counts were 2,909 rows per port, with oldest row 2019-01-01 and latest sampled date 2026-12-18. The five latest rows per port were structurally usable, with small one-unit trade-volume reconciliation residuals. Retain as a conditional candidate for weekly aggregate/historical context only. Systematic-use rights, full-history completeness and exact Kamarajar/Ennore LOCODE scope remain open. See [the IMF PortWatch Stage C report](reports/imf-portwatch.md).
-2. **IPA vessel-position reports — next:** a dedicated bounded probe is prepared at `experiments/source-probes/stage-c/probe_ipa_vessel_position.py`. Install the pinned `pypdf` dependency, retrieve the index once and parse at most five latest distinct dated PDFs. Compare `as on` and listing dates, Chennai/Kamarajar counts and remarks, all port rows, table totals and date gaps. Share terminal output and `summary.json` for review. See [the IPA Stage C report](reports/ipa-vessel-position.md).
-3. **IMD Marine Products:** after IPA review, resolve the public/approved access path before any sample request. A gated result is documented rather than bypassed.
+2. **IPA vessel-position reports — complete:** user-run batch `20261225T105042Z` retrieved the official index and five PDFs with 6/6 successful GETs. Both pilot ports parsed separately in every report; all 13 expected rows and both published totals reconciled in all five dates. The result is a conditional technical pass for dated aggregate queue context. The sequence was 24, 23, 22, 21 and 18 December, with a gap between 21 and 18 December and listing delays of 0–4 days. Recurring automated-use and third-party-content rights remain open. No rerun is needed; see [the IPA Stage C report](reports/ipa-vessel-position.md).
+3. **IMD Marine Products — next access preflight:** review only the current official access and API documentation, identify whether a public or approved route is actually available, and record the authentication/approval/allow-list requirements. Do not create an account, probe hidden endpoints, bypass a gate or make a sample request without the required access. Stop and document a blocked result if authorization is needed.
 
 Do not run the older multi-source `probe_pilot_region.ps1` or generic `probe_public_sources.ps1` for this PortWatch run; the new probe replaces their broad PortWatch requests with a targeted single-source sample.
 
