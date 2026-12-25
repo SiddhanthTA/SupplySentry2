@@ -22,7 +22,6 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
-import html
 from html.parser import HTMLParser
 import io
 import json
@@ -542,6 +541,9 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
                 "data_rows_parsed": part_data_rows,
                 "india_rows": part_india_rows,
             })
+
+    if all_records == 0:
+        raise RuntimeError("No valid UN/LOCODE data rows were parsed from the recognised CSV members.")
 
     duplicate_code_keys = [
         {"country": key[0], "location": key[1], "occurrences": count}
