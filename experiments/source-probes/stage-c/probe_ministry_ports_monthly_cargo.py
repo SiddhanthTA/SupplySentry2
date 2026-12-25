@@ -76,6 +76,11 @@ PORT_PATTERN = re.compile(
 )
 TOTAL_PORT_PATTERN = re.compile(r"^\s*Total\s+(Overseas|Coastal|Total)\b(.*)$", re.IGNORECASE)
 
+COMMODITY_GROUP_PREFIXES = {
+    "pol and crude products", "coal", "iron ore", "fertilizer",
+    "foodgrains", "other commodities", "container",
+}
+
 COMMODITY_PATTERNS = [
     ("Food Grains excluding Pulses", r"Food\s+Grains\s+excluding\s+Pulses"),
     ("Iron Ore Pellets/Fine", r"Iron\s+Ore\s+Pellets?\s*/?\s*Fine"),
@@ -464,6 +469,15 @@ def parse_commodity_table(text: str) -> dict:
             candidate = " ".join(candidate_lines)
             if not candidate:
                 continue
+            previous_line = lines[start - 1].strip().casefold() if start > 0 else ""
+            # In the source table "Food Grains excluding Pulses" may wrap so
+            # that "Pulses" starts the numeric continuation line. Do not parse
+            # that continuation as the separate Pulses commodity row.
+            if (
+                re.match(r"^Pulses\\s+[-+]?\\d", candidate_lines[0], re.IGNORECASE)
+                and previous_line.endswith("excluding")
+            ):
+                continue
             # Map character offsets back to the physical line where a matched
             # commodity label begins. Overlapping windows then share one anchor.
             line_spans = []
@@ -476,6 +490,9 @@ def parse_commodity_table(text: str) -> dict:
                 if not matches:
                     continue
                 match = matches[-1]
+                prefix = candidate[:match.start()].strip().casefold()
+                if prefix and prefix not in COMMODITY_GROUP_PREFIXES:
+                    continue
                 tail = candidate[match.end():].strip()
                 # A valid row label must be followed immediately by its numeric cells.
                 # This avoids mistaking a group heading such as "Other Commodities"
