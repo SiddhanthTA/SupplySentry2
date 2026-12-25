@@ -385,21 +385,39 @@ def values_dict(values: list[int | float]) -> dict:
 
 
 def parse_port_table(text: str) -> dict:
-    lines = [line.rstrip() for line in normalize_text(text).replace("\r", "\n").splitlines()]
+    lines = [line.rstrip() for line in normalize_text(text).replace("\\r", "\\n").splitlines()]
     rows: dict[tuple[str, str], dict] = {}
     total_rows: dict[str, dict] = {}
+    row_anchors: dict[tuple[str, str], set[int]] = {}
+    total_anchors: dict[str, set[int]] = {}
+    duplicate_keys: list[str] = []
 
     for start in range(len(lines)):
         for width in (1, 2, 3):
-            candidate = " ".join(part.strip() for part in lines[start:start + width] if part.strip())
+            candidate_lines = [part.strip() for part in lines[start:start + width] if part.strip()]
+            candidate = " ".join(candidate_lines)
             if not candidate:
                 continue
+            # A serial number may occupy its own physical line above a port label.
+            anchor = (
+                start + 1
+                if candidate_lines and re.fullmatch(r"\\d+", candidate_lines[0]) and len(candidate_lines) > 1
+                else start
+            )
+
             match_total = TOTAL_PORT_PATTERN.match(candidate)
             if match_total:
                 parsed = extract_eight_values(match_total.group(2))
                 if parsed is not None:
+                    category = match_total.group(1).title()
+                    anchors = total_anchors.setdefault(category, set())
+                    if anchor in anchors:
+                        continue
+                    if anchors:
+                        duplicate_keys.append(f"TOTAL:{category}")
+                    anchors.add(anchor)
                     total_rows.setdefault(
-                        match_total.group(1).title(),
+                        category,
                         {**values_dict(parsed), "raw_text": candidate},
                     )
                 continue
@@ -415,8 +433,15 @@ def parse_port_table(text: str) -> dict:
             parsed = extract_eight_values(match.group(3))
             if parsed is None:
                 continue
+            key = (canonical, category)
+            anchors = row_anchors.setdefault(key, set())
+            if anchor in anchors:
+                continue
+            if anchors:
+                duplicate_keys.append(f"{canonical}:{category}")
+            anchors.add(anchor)
             rows.setdefault(
-                (canonical, category),
+                key,
                 {**values_dict(parsed), "port_name": canonical,
                  "cargo_category": category, "raw_text": candidate},
             )
@@ -424,9 +449,9 @@ def parse_port_table(text: str) -> dict:
     return {
         "rows": list(rows.values()),
         "total_rows": total_rows,
-        "duplicate_key_count": max(0, len(rows) + len(total_rows) - len(set(rows)) - len(set(total_rows))),
+        "duplicate_keys": sorted(set(duplicate_keys)),
+        "duplicate_key_count": len(set(duplicate_keys)),
     }
-
 
 def parse_commodity_table(text: str) -> dict:
     lines = [line.rstrip() for line in normalize_text(text).replace("\r", "\n").splitlines()]
