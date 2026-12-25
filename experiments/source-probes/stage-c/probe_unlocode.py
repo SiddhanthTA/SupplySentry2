@@ -339,6 +339,8 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
     parse_errors = []
     invalid_code_count = 0
     invalid_function_count = 0
+    no_function_marked_count = 0
+    invalid_iata_count = 0
     invalid_status_count = 0
     invalid_change_count = 0
     invalid_date_count = 0
@@ -507,6 +509,18 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
                             "field_count": len(row),
                             "sample": "|".join(fields)[:300],
                         })
+                elif set(function) == {"-"}:
+                    no_function_marked_count += 1
+                if iata and not re.fullmatch(r"[A-Z]{3}", iata.upper()):
+                    invalid_iata_count += 1
+                    if len(anomaly_rows) < max_anomaly_rows:
+                        anomaly_rows.append({
+                            "source_file": member_name,
+                            "line_number": line_number,
+                            "issue": "INVALID_IATA_SHAPE",
+                            "field_count": len(row),
+                            "sample": "|".join(fields)[:300],
+                        })
                 if status and status not in KNOWN_STATUSES:
                     invalid_status_count += 1
                 if change not in KNOWN_CHANGE_INDICATORS:
@@ -663,6 +677,8 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
             "csv_encodings": dict(encoding_counts),
             "records_with_invalid_code_shape": invalid_code_count,
             "records_with_invalid_function_shape": invalid_function_count,
+            "records_with_no_function_marked": no_function_marked_count,
+            "records_with_invalid_iata_shape": invalid_iata_count,
             "records_with_unknown_status": invalid_status_count,
             "records_with_unknown_change_indicator": invalid_change_count,
             "records_with_invalid_yymm_date": invalid_date_count,
