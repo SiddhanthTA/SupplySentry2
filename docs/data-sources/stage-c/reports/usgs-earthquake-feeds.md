@@ -5,7 +5,7 @@
 **Portfolio item:** 15 of 15, conditional comparator  
 **Comparison target:** GDACS (portfolio item 6)  
 **Pilot:** Chennai Port and Kamarajar Port, Tamil Nadu, India  
-**Status:** Official API and schema reviewed; bounded probe and 21 offline regression tests prepared; user-run retrieval pending
+**Status:** Official API and schema reviewed; bounded probe and 22 offline regression tests prepared; user-run retrieval pending
 
 ## 1. Purpose and decision question
 
@@ -170,7 +170,7 @@ Offline tests:
 
 \`experiments/source-probes/stage-c/test_usgs_earthquake_feeds.py\`
 
-The 21-test suite covers query construction, port separation, distance calculations, valid/no-data/invalid GeoJSON, coordinate validation, duplicate handling, time-window validation, metadata count consistency, event type, expected cross-port overlap, detail-ID/product parsing, GDACS local comparison, comparator decision logic, plan limits and URL allowlisting. The suite makes no network requests.
+The 22-test suite covers query construction, port separation, distance calculations, valid/no-data/invalid GeoJSON, coordinate validation, duplicate handling, time-window validation, metadata count consistency, event type, expected cross-port overlap, CSV preservation of both query memberships, detail-ID/product parsing, GDACS local comparison, comparator decision logic, plan limits and URL allowlisting. The suite makes no network requests.
 
 From the repository root in Windows PowerShell:
 
