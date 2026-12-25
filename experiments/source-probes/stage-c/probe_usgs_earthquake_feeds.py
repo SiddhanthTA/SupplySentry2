@@ -297,6 +297,23 @@ def analyse_geojson(payload: Any, port_name: str, http_status: int = 200) -> dic
     }
 
 
+def merge_port_events(
+    merged: dict[str, dict[str, Any]], port_events: list[dict[str, Any]], port_name: str
+) -> None:
+    """Deduplicate expected overlap between the two circles, retaining query membership."""
+    for event in port_events:
+        event_id = event.get("id")
+        if not event_id:
+            continue
+        existing = merged.get(event_id)
+        if existing is not None:
+            if port_name not in existing["matched_query_ports"]:
+                existing["matched_query_ports"].append(port_name)
+        else:
+            event["matched_query_ports"] = [port_name]
+            merged[event_id] = event
+
+
 def identity_tokens_for_usgs(event: dict[str, Any]) -> set[str]:
     tokens = set()
     for value in (event.get("id"), event.get("code")):
@@ -634,16 +651,7 @@ def main() -> int:
         }
         summary["warnings"].extend(analysis.get("warnings", []))
         summary["errors"].extend(analysis.get("quality_issues", []))
-        for event in analysis.get("events", []):
-            event_id = event.get("id")
-            if not event_id:
-                continue
-            existing = all_events_by_id.get(event_id)
-            if existing:
-                existing["matched_query_ports"].append(port_name)
-            else:
-                event["matched_query_ports"] = [port_name]
-                all_events_by_id[event_id] = event
+        merge_port_events(all_events_by_id, analysis.get("events", []), port_name)
 
     summary["events"] = list(all_events_by_id.values())
     if not stopped and not query_failed:
@@ -660,10 +668,12 @@ def main() -> int:
                 summary["overall_technical_status"] = "BLOCKED_ACCESS_OR_RATE_LIMIT"
                 break
             if status != 200 or body is None:
+                detail_error = log.get("error") or f"HTTP {status}"
                 summary["event_details"].append({
                     "event_id": event["id"], "status": "RETRIEVAL_FAILED",
-                    "error": log.get("error") or f"HTTP {status}",
+                    "error": detail_error,
                 })
+                summary["warnings"].append(f"Optional detail request for {event['id']} failed: {detail_error}")
                 continue
             detail_path = run_dir / f"detail_{event['id'].replace('/', '_')}.geojson"
             detail_path.write_bytes(body)
@@ -674,7 +684,7 @@ def main() -> int:
                 detail_result = {"status": "FAIL", "issues": [f"Invalid detail JSON: {type(exc).__name__}: {exc}"]}
             detail_result.update({"path": str(detail_path), "bytes": len(body)})
             summary["event_details"].append(detail_result)
-            if detail_result.get("status") == "FAIL":
+            if detail_result.get("status") != "PASS":
                 summary["warnings"].extend(detail_result.get("issues", []))
 
     if not args.skip_gdacs_comparison:
