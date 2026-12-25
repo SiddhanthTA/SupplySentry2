@@ -743,6 +743,78 @@ def reconciliation_commodity_table(parsed: dict) -> dict:
     }
 
 
+
+def evaluate_quality_gate(
+    title_period: str | None,
+    expected_period: str,
+    port_result: dict,
+    commodity_result: dict,
+    port_headers_found: bool,
+    commodity_headers_found: bool,
+) -> dict:
+    """Fail closed when table extraction is incomplete or arithmetic checks cannot run."""
+    failures: list[str] = []
+    expected_detail_rows = len(EXPECTED_PORTS) * len(CATEGORIES)
+    found_keys = {
+        (row["port_name"], row["cargo_category"])
+        for row in port_result["rows"]
+    }
+    expected_keys = {
+        (port, category)
+        for port in EXPECTED_PORTS
+        for category in CATEGORIES
+    }
+    missing = sorted(f"{port}:{category}" for port, category in expected_keys - found_keys)
+    port_reconciliation = reconciliation_port_table(port_result)
+    commodity_reconciliation = reconciliation_commodity_table(commodity_result)
+
+    if title_period != expected_period:
+        failures.append("PDF title period does not match the publication-index period.")
+    if not port_headers_found:
+        failures.append("Table 1 headers were not confirmed.")
+    if len(port_result["rows"]) != expected_detail_rows or missing:
+        failures.append(
+            f"Table 1 detail rows incomplete: expected {expected_detail_rows}, "
+            f"parsed {len(port_result['rows'])}, missing {len(missing)}."
+        )
+    if set(port_result["total_rows"]) != set(CATEGORIES):
+        failures.append("Table 1 aggregate totals incomplete: expected Overseas, Coastal and Total.")
+    if port_result.get("duplicate_key_count", 0):
+        failures.append("Table 1 contains duplicate port/category rows.")
+    if not all(
+        (port, category) in found_keys
+        for port in ("Chennai", "Kamarajar")
+        for category in CATEGORIES
+    ):
+        failures.append("Chennai and Kamarajar are not both represented separately.")
+    if port_reconciliation["mismatch_count"]:
+        failures.append("One or more Table 1 arithmetic reconciliations do not match.")
+    if port_reconciliation["not_comparable_count"]:
+        failures.append("One or more Table 1 arithmetic reconciliations could not be performed.")
+    if port_reconciliation["match_count"] != 24:
+        failures.append(
+            f"Table 1 reconciliation count was {port_reconciliation['match_count']}; expected 24."
+        )
+
+    if not commodity_headers_found:
+        failures.append("Table 2 headers were not confirmed.")
+    if commodity_reconciliation.get("missing_expected_labels"):
+        failures.append(
+            "Table 2 is missing expected labels: "
+            + ", ".join(commodity_reconciliation["missing_expected_labels"])
+        )
+    if commodity_result.get("duplicate_label_count", 0):
+        failures.append("Table 2 contains duplicate commodity labels.")
+    if commodity_reconciliation.get("status") != "MATCH":
+        failures.append("Table 2 commodity tonnage reconciliation did not pass.")
+
+    return {
+        "status": "PASS" if not failures else "FAIL",
+        "failures": failures,
+        "table1_reconciliation": port_reconciliation,
+        "table2_reconciliation": commodity_reconciliation,
+    }
+
 def inspect_pdf(body: bytes, entry: dict, pdf_path: Path, text_dir: Path) -> dict:
     if not body.startswith(b"%PDF-"):
         return {"file_integrity": {"pdf_signature_valid": False}, "error": "Downloaded body does not begin with %PDF-."}
