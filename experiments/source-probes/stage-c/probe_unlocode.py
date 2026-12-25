@@ -676,7 +676,7 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
             "coordinates_unparsed_or_invalid": coordinate_invalid,
             "duplicate_country_location_keys": len(duplicate_code_keys),
             "duplicate_country_location_key_samples": duplicate_code_keys[:50],
-            "exact_duplicate_records_removed_by_counting": duplicate_exact_records,
+            "exact_duplicate_record_excess_occurrences": duplicate_exact_records,
             "parse_anomaly_sample_count": len(anomaly_rows),
             "parse_notes": parse_errors,
         },
