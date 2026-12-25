@@ -28,15 +28,15 @@ The probe was refined after result review to parse the publication edition text 
 
 NGA WPI is **deferred, not rejected**, after three unsuccessful live-access attempts:
 
-- Official publication CSV endpoint: HTTP 503 at HEAD preflight (\`20261225T070837Z\`).
-- Official ArcGIS Feature Service via \`urllib\`: Windows \`WinError 10054\` connection reset (\`20261225T072038Z\`).
-- Same Feature Service via \`requests\`: read timeout after 12 seconds (\`20261225T072742Z\`).
+- Official publication CSV endpoint: HTTP 503 at HEAD preflight (`20261225T070837Z`).
+- Official ArcGIS Feature Service via `urllib`: Windows `WinError 10054` connection reset (`20261225T072038Z`).
+- Same Feature Service via `requests`: read timeout after 12 seconds (`20261225T072742Z`).
 
 No WPI records were retrieved, so there is no data-quality or pilot-coverage result. Repeated retries are paused. The probes and diagnostic remain in the repository for later reuse:
 
-- \`experiments/source-probes/stage-c/probe_nga_wpi_feature_service.py\`
-- \`experiments/source-probes/stage-c/probe_nga_wpi_requests.py\`
-- \`experiments/source-probes/stage-c/probe_nga_world_port_index.py\`
+- `experiments/source-probes/stage-c/probe_nga_wpi_feature_service.py`
+- `experiments/source-probes/stage-c/probe_nga_wpi_requests.py`
+- `experiments/source-probes/stage-c/probe_nga_world_port_index.py`
 
 WPI may add port-specific reference attributes such as harbor characteristics, depths, vessel size limits, facilities, pilotage and VTS beyond UN/LOCODE/OSM. It does not provide live port operations. Revisit only if a concrete gap in those attributes remains after the core source set is evaluated. See [the NGA WPI Stage C report](../../docs/data-sources/stage-c/reports/nga-world-port-index.md).
 
@@ -52,7 +52,7 @@ The dedicated reference-data probe is:
 Run it from the repository root in Windows PowerShell:
 
 ```powershell
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_ourairports.py
+py -3.12 .\experiments\source-probes\stage-c\probe_ourairports.py
 ```
 
 It downloads four official CSV files once each (airports, runways, countries and regions), sequentially. It uses Python's standard library, a 45-second timeout, a 35 MiB per-file cap and no automatic retries. It validates the CSV schemas, global/India airport records, code fields, coordinates, country/region crosswalks, runway foreign keys and selected airport/runway records for Chennai VOMM, Mumbai VABB, Visakhapatnam VOVZ, Kolkata VECC and Cochin VOCI.
