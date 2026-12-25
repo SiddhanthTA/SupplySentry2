@@ -116,3 +116,22 @@ Required provider clarifications: the v1 authentication/allow-list procedure; el
 ### Current disposition
 
 **`DOCUMENTATION_VERIFIED; PROBE_AND_26_OFFLINE_TESTS_PREPARED; LIVE_ACCESS_AND_TEST-USE_GATE_OPEN`.** This is a prepared test package, not an endpoint test or technical pass. If the provider cannot confirm a practical no-cost academic access path and permitted test use, record IMD as access-blocked and do not spend time retrying or probing alternate/legacy URLs.
+
+
+## 8. User-run probe safety verification — 2026-12-25
+
+The user ran the committed package with Python 3.12.10 on 2026-12-25.
+
+- Offline regression suite: **26/26 passed**.
+- `--show-plan`: displayed the three documented v1 endpoints, one sequential request per endpoint, maximum three requests, no retries, no pagination, no redirects, and no raw-response/credential-value retention. The plan explicitly reports zero network requests.
+- Default probe run ID: `20261225T130035Z`.
+- Default run summary: `BLOCKED_PROVIDER_AUTHORIZATION_NOT_CONFIRMED`; `authorization_confirmed_by_user=false`; `requests_made=0`; empty request and endpoint-result arrays; no errors; raw responses and credentials not saved.
+- The resulting `summary.json` was supplied and reviewed. Its fields agree with the terminal output.
+
+**Interpretation:** the probe's offline logic and fail-closed authorisation safeguard have been user-run and verified. This is not an endpoint retrieval, parsing or data-quality experiment. No claim is made about current IMD endpoint availability, actual JSON shape, current pilot-area coverage or data freshness.
+
+### Current disposition after user run
+
+**`DOCUMENTATION_VERIFIED; PROBE_AND_26_OFFLINE_TESTS_PREPARED; PROBE_GUARD_USER_RUN_VERIFIED; LIVE_ACCESS_AND_TEST-USE_GATE_OPEN`.**
+
+Do not run the live mode until IMD confirms the current v1 access path and permits this bounded academic test, temporary response inspection and local derived summary. The next user action is provider clarification, not another probe run.
