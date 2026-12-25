@@ -704,7 +704,12 @@ def main() -> int:
             summary["overall_technical_status"] = "REQUEST_FAILED"
         elif summary["errors"]:
             summary["overall_technical_status"] = "CONDITIONAL"
-        elif any("configured 1000-record cap" in warning for warning in summary["warnings"]):
+        elif any(
+            result.get("status") == "CONDITIONAL"
+            for result in summary["port_queries"].values()
+        ):
+            summary["overall_technical_status"] = "CONDITIONAL"
+        elif any(detail.get("status") != "PASS" for detail in summary["event_details"]):
             summary["overall_technical_status"] = "CONDITIONAL"
         else:
             summary["overall_technical_status"] = "PASS"
