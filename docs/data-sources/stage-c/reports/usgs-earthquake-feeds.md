@@ -175,19 +175,19 @@ The 21-test suite covers query construction, port separation, distance calculati
 From the repository root in Windows PowerShell:
 
 \`\`\`powershell
-py -3.12 .\\experiments\\source-probes\\stage-c\\test_usgs_earthquake_feeds.py
+py -3.12 .\experiments\source-probes\stage-c\test_usgs_earthquake_feeds.py
 \`\`\`
 
 Print the bounded plan without making requests:
 
 \`\`\`powershell
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_usgs_earthquake_feeds.py --show-plan
+py -3.12 .\experiments\source-probes\stage-c\probe_usgs_earthquake_feeds.py --show-plan
 \`\`\`
 
 After reviewing the plan, run the user-controlled experiment:
 
 \`\`\`powershell
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_usgs_earthquake_feeds.py
+py -3.12 .\experiments\source-probes\stage-c\probe_usgs_earthquake_feeds.py
 \`\`\`
 
 Expected output folder:
