@@ -24,39 +24,24 @@ The user-run UN/LOCODE batch `20261225T064619Z` completed. The 13.26 MB official
 
 The probe was refined after result review to parse the publication edition text correctly, distinguish historical `QQ`/`RR` status values from unknown statuses, treat `---` as an IATA placeholder, and emit all India duplicate keys. The original run remains the evidence record; these refinements do not imply it was re-run. No second ZIP download is required for this initial screen.
 
-## Next source: NGA World Port Index (direct API test first)
+## Deferred source: NGA World Port Index
 
-The direct publication CSV endpoint was attempted in user run `20261225T070837Z` and returned HTTP 503 at its HEAD preflight. No WPI data were retrieved. Do not repeatedly retry that URL.
+NGA WPI is **deferred, not rejected**, after three unsuccessful live-access attempts:
 
-**Latest result:** user run `20261225T072038Z` reached the Feature Service metadata request but failed with `WinError 10054` (remote host forcibly closed the connection). No HTTP response or data was received. This is a transport-level failure, not an ArcGIS error response.
+- Official publication CSV endpoint: HTTP 503 at HEAD preflight (\`20261225T070837Z\`).
+- Official ArcGIS Feature Service via \`urllib\`: Windows \`WinError 10054\` connection reset (\`20261225T072038Z\`).
+- Same Feature Service via \`requests\`: read timeout after 12 seconds (\`20261225T072742Z\`).
 
-**Next test: try the same official Feature Service using Python's `requests` library.** Run:
+No WPI records were retrieved, so there is no data-quality or pilot-coverage result. Repeated retries are paused. The probes and diagnostic remain in the repository for later reuse:
 
-```powershell
-py -3.12 .\experiments\\source-probes\\stage-c\\probe_nga_wpi_requests.py
-```
+- \`experiments/source-probes/stage-c/probe_nga_wpi_feature_service.py\`
+- \`experiments/source-probes/stage-c/probe_nga_wpi_requests.py\`
+- \`experiments/source-probes/stage-c/probe_nga_world_port_index.py\`
 
-This makes at most four small GET requests: service metadata, layer metadata, count-only query and one sample feature. It uses TLS verification, explicit timeouts and zero configured retries. It does not download the full dataset. It writes only a local `summary.json`. Share the terminal output and that summary.
+WPI may add port-specific reference attributes such as harbor characteristics, depths, vessel size limits, facilities, pilotage and VTS beyond UN/LOCODE/OSM. It does not provide live port operations. Revisit only if a concrete gap in those attributes remains after the core source set is evaluated. See [the NGA WPI Stage C report](../../docs/data-sources/stage-c/reports/nga-world-port-index.md).
 
-If Python 3.12 reports that `requests` is missing, install it for that interpreter:
+**Next source: OurAirports**, tested separately as an aviation reference dataset. Do not combine it with the deferred WPI work.
 
-```powershell
-py -3.12 -m pip install requests
-```
-
-If the diagnostic succeeds, we will use the Requests client for the next bounded full-data retrieval test. The previous standard-library full-data probe remains available, but do not run it again yet.
-
-The local CSV-export parser remains available as a fallback if the public Feature Service cannot be queried:
-
-```powershell
-py -3.12 .\experiments\source-probes\stage-c\probe_nga_world_port_index.py --input-csv "$HOME\Downloads\UpdatedPub150.csv"
-```
-
-That fallback requires a complete, unfiltered CSV exported through the official [NGA WPI Viewer](https://fgmod.nga.mil/apps/WPI-Viewer/). It does not establish that the direct API or publication CSV endpoint is automatable.
-
-A successful API response proves technical access only. Data rights, attribution, update cadence, request limits and the value of WPI beyond UN/LOCODE/OSM remain separate decisions. See the [NGA WPI Stage C report](../../docs/data-sources/stage-c/reports/nga-world-port-index.md).
-
-After reviewing the API test, decide whether a Viewer-export fallback is still needed. Only then prepare OurAirports separately.
 
 ## Run
 
