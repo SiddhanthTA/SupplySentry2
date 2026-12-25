@@ -91,7 +91,7 @@ The initial Stage C baseline is documentation-verified from Stage B2. Historical
 UN/LOCODE's user-run batch `20261225T064619Z` is complete. The 13.26 MB UNECE pre-release ZIP passed CRC validation and its three CSV parts parsed into 116,476 global location rows. India coverage was 1,341 rows / 1,339 unique codes, 44 candidate name matches and 911 parseable coordinates. Retain it as a conditional multimodal location-reference candidate, not terminal-level geocoding. Missing coordinates, duplicate/change records, historical statuses and unresolved dataset-specific usage terms are documented in the [UN/LOCODE Stage C validation report](reports/unlocode.md). The probe's metadata/status/IATA/duplicate handling has been refined from the review; no second download is required.
 
 NGA World Port Index is deferred, not rejected. The publication CSV endpoint returned HTTP 503 (`20261225T070837Z`); the official ArcGIS Feature Service then failed with `WinError 10054` using `urllib` (`20261225T072038Z`) and a 12-second read timeout using `requests` (`20261225T072742Z`). No WPI records were retrieved, so data quality and pilot coverage remain unassessed. Repeated retries are paused. WPI's potential incremental value is port-specific reference attributes such as depths, vessel limits, facilities, pilotage and VTS beyond UN/LOCODE/OSM, not live operations. Revisit only if a concrete gap remains after evaluating the core sources. See the [NGA WPI Stage C report](reports/nga-world-port-index.md).
-- **Batch 2 — maritime and port sources, one source at a time:** IMF PortWatch is next, with a dedicated bounded probe and individual report prepared. Run and review it before preparing IPA vessel-position reports. IMD marine products remain access/approval-gated.
+- **Batch 2 — maritime and port sources, one source at a time:** IMF PortWatch's bounded user-run technical screen is complete with a conditional pass for weekly aggregate/historical port context; the systematic-use rights gate remains open. Next is the IPA vessel-position report availability/continuity test. IMD marine products remain access/approval-gated.
 - **Batch 3 — road traffic:** TomTom Orbis Traffic v2 only if a user-owned free-tier key is available; no paid billing or plan change.
 - **Batch 4 — benchmarks:** Ministry of Ports statistics, UN Comtrade and USGS Mineral Commodity Summaries 2026.
 - **Batch 5 — conditional comparison:** USGS earthquake feed against GDACS over a matched time window.
@@ -197,6 +197,8 @@ The probe downloads four official UTF-8 CSV snapshots once each (airports, runwa
 
 
 ## IMF PortWatch local experiment
+
+The user-run bounded screen `20261225T102714Z` is complete: nine successful requests; distinct Chennai and Kamarajar Port IDs; 2,909 daily rows reported for each; oldest-row date 2019-01-01; latest sampled date 2026-12-18; five consecutive latest rows per port. Retain as a conditional weekly aggregate/historical context candidate only. The latest observation was seven days old at retrieval, and the IMF systematic/bulk-use permission question remains open. See the [completed Stage C report](reports/imf-portwatch.md) for field-level caveats and reconciliation results.
 
 The dedicated single-source probe is:
 
