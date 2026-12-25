@@ -62,7 +62,7 @@ ENDPOINTS: dict[str, dict[str, Any]] = {
         "time_fields": ["Date of Observation", "Valid From", "Update Time"],
     },
 }
-PILOT_TERMS = ("chennai", "ennore", "kamarajar", "north tamil", "south tamil")
+PILOT_TERMS = ("chennai", "ennore", "kamarajar", "tamil nadu")
 
 
 def utc_now() -> str:
@@ -350,7 +350,7 @@ def fetch_one(name: str, extra_headers: dict[str, str]) -> tuple[int | None, byt
         if exc.code in (301, 302, 303, 307, 308):
             log["redirect_blocked"] = True
         return exc.code, None, log
-    except (URLError, TimeoutError, OSError) as exc:
+    except (URLError, TimeoutError, OSError, ValueError) as exc:
         log.update({
             "http_status": None,
             "duration_seconds": round(time.monotonic() - started, 3),
@@ -429,8 +429,8 @@ def run_probe(confirm_provider_authorized: bool, output_root: Path = OUTPUT_ROOT
     summary["requests_within_cap"] = summary["requests_made"] <= MAX_REQUESTS
     summary["finished_at_utc"] = utc_now()
     summary_path = run_dir / "summary.json"
-    summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     summary["summary_path"] = str(summary_path)
+    summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     return summary
 
 
