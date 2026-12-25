@@ -108,13 +108,13 @@ AUTHORITY_PORTS = (
     "V.O.C.", "Cochin", "New Mangalore", "Mormugao", "Mumbai", "JNPA", "Deendayal",
 )
 TONNE_FIELDS = (
-    "prior_month_tonnes", "current_month_tonnes",
-    "ytd_prior_tonnes", "ytd_current_tonnes",
+    "same_month_prior_year_tonnes", "current_month_tonnes",
+    "ytd_prior_year_tonnes", "ytd_current_tonnes",
 )
 FIELD_NAMES = (
-    "prior_month_tonnes", "current_month_tonnes", "current_share_pct",
-    "monthly_change_pct", "ytd_prior_tonnes", "ytd_current_tonnes",
-    "ytd_share_pct", "ytd_change_pct",
+    "same_month_prior_year_tonnes", "current_month_tonnes", "current_month_share_pct",
+    "current_month_vs_prior_year_change_pct", "ytd_prior_year_tonnes", "ytd_current_tonnes",
+    "ytd_current_share_pct", "ytd_vs_prior_year_change_pct",
 )
 
 REQUEST_LOG: list[dict] = []
@@ -690,12 +690,12 @@ def inspect_pdf(body: bytes, entry: dict, pdf_path: Path, text_dir: Path) -> dic
         for category in CATEGORIES:
             row = port_lookup.get((port, category))
             rows[category] = {
-                "prior_month_tonnes": row.get("prior_month_tonnes") if row else None,
+                "same_month_prior_year_tonnes": row.get("same_month_prior_year_tonnes") if row else None,
                 "current_month_tonnes": row.get("current_month_tonnes") if row else None,
-                "current_share_pct": row.get("current_share_pct") if row else None,
-                "monthly_change_pct": row.get("monthly_change_pct") if row else None,
+                "current_month_share_pct": row.get("current_month_share_pct") if row else None,
+                "current_month_vs_prior_year_change_pct": row.get("current_month_vs_prior_year_change_pct") if row else None,
                 "ytd_current_tonnes": row.get("ytd_current_tonnes") if row else None,
-                "ytd_change_pct": row.get("ytd_change_pct") if row else None,
+                "ytd_vs_prior_year_change_pct": row.get("ytd_vs_prior_year_change_pct") if row else None,
             }
         pilot[port] = rows
 
@@ -762,8 +762,8 @@ def parser_self_test() -> dict:
     parsed_commodities = parse_commodity_table(commodity_sample)
     commodity_lookup = {row["commodity"]: row for row in parsed_commodities["rows"]}
     collision_check = (
-        commodity_lookup.get("Edible Oil", {}).get("prior_month_tonnes") == 1
-        and commodity_lookup.get("Other Commodities", {}).get("prior_month_tonnes") == 11
+        commodity_lookup.get("Edible Oil", {}).get("same_month_prior_year_tonnes") == 1
+        and commodity_lookup.get("Other Commodities", {}).get("same_month_prior_year_tonnes") == 11
     )
     passed = (
         len(parsed_ports["rows"]) == 4
@@ -772,8 +772,8 @@ def parser_self_test() -> dict:
         }
         and parsed_ports["total_rows"].get("Total") is None
         and collision_check
-        and commodity_lookup.get("Container Tonnes", {}).get("prior_month_tonnes") == 21
-        and commodity_lookup.get("Container TEUs", {}).get("prior_month_tonnes") == 31
+        and commodity_lookup.get("Container Tonnes", {}).get("same_month_prior_year_tonnes") == 21
+        and commodity_lookup.get("Container TEUs", {}).get("same_month_prior_year_tonnes") == 31
         and len(commodity_lookup) == 5
         and parsed_commodities["duplicate_label_count"] == 0
     )
