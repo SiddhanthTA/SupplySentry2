@@ -339,13 +339,13 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
     india_count = 0
     country_code_counts = Counter()
     country_name_counts = Counter()
+    india_country_codes = Counter()
     global_port_ids = Counter()
     india_port_ids = Counter()
     global_unlocodes = Counter()
     india_unlocodes = Counter()
     blank_wpi_ids = 0
     blank_unlocodes = 0
-    duplicate_exact_rows = Counter()
     field_count_distribution = Counter()
     anomalies = []
     max_anomalies = 300
@@ -364,11 +364,8 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
     global_invalid_coordinates = 0
     global_zero_coordinates = 0
 
-    numeric_field_counters = {
+    india_numeric_field_counters = {
         name: Counter() for name in NUMERIC_FIELDS if fields.get(name) is not None
-    }
-    attribute_counters = {
-        name: Counter() for name in ATTRIBUTE_FIELDS if fields.get(name) is not None
     }
     india_attribute_counters = {
         name: Counter() for name in ATTRIBUTE_FIELDS if fields.get(name) is not None
@@ -437,6 +434,8 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
             continue
 
         india_count += 1
+        if country_code:
+            india_country_codes[country_code] += 1
         if wpi_id:
             india_port_ids[wpi_id] += 1
         if unlocode:
@@ -484,7 +483,7 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
                         "distance_km": round(distance, 3),
                     }
 
-        for name, field in numeric_field_counters.items():
+        for name, field in india_numeric_field_counters.items():
             raw_value = (record.get(fields[name]) or "").strip()
             if not raw_value:
                 field["blank"] += 1
@@ -499,9 +498,6 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
                     if name not in {"Latitude", "Longitude"}:
                         numeric_value_lists[name].append(number)
 
-        for name, field in attribute_counters.items():
-            value = (record.get(fields[name]) or "").strip()
-            field[value or "(blank)"] += 1
         for name, field in india_attribute_counters.items():
             value = (record.get(fields[name]) or "").strip()
             field[value or "(blank)"] += 1
@@ -581,7 +577,7 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
                 "maximum": max(values),
             }
 
-    candidate_fields = [
+    candidate_fields = list(dict.fromkeys([
         "wpi_number", "main_port_name", "alternate_port_name", "unlocode",
         "country_code", "country_name", "latitude_raw", "longitude_raw",
         "latitude_decimal", "longitude_decimal", "coordinate_issue",
@@ -596,7 +592,7 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
             "First Port of Entry", "Vessel Traffic Service",
         )],
         *[name for name in NUMERIC_FIELDS if name not in {"Latitude", "Longitude"}],
-    ]
+    ]))
     write_csv(run_dir / "india_wpi_candidates.csv", candidate_rows, candidate_fields)
     write_csv(
         run_dir / "india_attribute_coverage.csv",
@@ -630,16 +626,13 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
             "duplicate_wpi_number_samples": duplicate_wpi_ids[:100],
             "duplicate_unlocode_keys": len(duplicate_global_unlocodes),
             "duplicate_unlocode_samples": duplicate_global_unlocodes[:100],
-            "attribute_fields_available": sorted(attribute_counters),
-            "numeric_field_summaries": numeric_stats,
+            "attribute_fields_available": sorted(india_attribute_counters),
         },
         "india": {
             "records": india_count,
             "unique_wpi_numbers": len(india_port_ids),
             "unique_unlocodes": len(india_unlocodes),
-            "country_codes_observed": sorted({
-                (row_code or "") for row_code in country_code_counts if row_code
-            }),
+            "country_codes_observed": dict(sorted(india_country_codes.items())),
             "records_with_valid_coordinates": india_valid_coordinates,
             "records_with_missing_or_nonnumeric_coordinates": india_missing_coordinates,
             "records_with_out_of_range_coordinates": india_invalid_coordinates,
