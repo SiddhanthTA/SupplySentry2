@@ -215,7 +215,7 @@ A separate official annual benchmark review will inspect only selected material 
 
 ### Batch 5 — Conditional USGS / GDACS earthquake comparison
 
-The USGS ComCat comparator has a dedicated probe, report and 21-test offline suite:
+The USGS ComCat comparator has a dedicated probe, report and 22-test offline suite:
 
 - Run the offline tests, then print the no-network plan, then execute the user-controlled bounded probe.
 - The probe issues two fixed-window (2026-12-10 through 2026-12-24 UTC) 250 km circle queries, one centred on Chennai Port and one on Kamarajar Port. It may inspect up to two event-detail GeoJSON documents, for a maximum of four sequential GETs.
