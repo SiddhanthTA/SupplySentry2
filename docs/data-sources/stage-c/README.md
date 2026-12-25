@@ -341,6 +341,7 @@ Output is saved under `data/source-experiments/stage-c/ipa-vessel-position/` (or
 ### IMD Marine Products — bounded probe prepared (2026-12-25)
 
 - Three official v1 marine routes documented: Port Warning, Sea Area Bulletin and Coastal Bulletin.
-- Probe and 26 offline tests committed. Local test result: 26/26 passed.
+- Probe and 26 offline tests committed. User-run test result: 26/26 passed on Python 3.12.10.
+- User-run plan mode made zero requests. Default probe run `20261225T130035Z` correctly stopped at `BLOCKED_PROVIDER_AUTHORIZATION_NOT_CONFIRMED` with 0/3 requests and no errors. This verifies the probe's fail-closed safeguard only, not the IMD endpoints.
 - Live access gate remains open. The probe requires explicit provider confirmation for the current v1 routes and this limited academic test; it makes zero requests by default and never saves raw response bodies or credential values.
 - See [IMD Marine Products report](reports/imd-marine-products.md).
