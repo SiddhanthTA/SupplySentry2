@@ -234,20 +234,24 @@ TomTom documents:
 
 This supports a **no-cost evaluation path**, not a claim of indefinite free production use. Continued use after a product evaluation requires contacting TomTom/Sales. The Batch documentation says its 60-day evaluation does not require an evaluation agreement or manual provisioning, but the actual account's product activation and sample-region availability still need verification.
 
-### 7.2 Trial restrictions
+### 7.2 Trial restrictions and Batch-specific distinction
 
-The publicly surfaced TomTom Online Evaluation Agreement describes a limited, non-exclusive, non-transferable, non-sublicensable and revocable royalty-free license during the trial, solely for the user's internal evaluation and testing. It prohibits commercial/revenue-generating use and sharing licensed products with third parties.
+The Traffic Stats Batch documentation currently states that its 60-day evaluation can be started in MyTomTom, with sample datasets available within minutes, without an evaluation agreement and without manual provisioning. This is a product-specific statement and must not be contradicted by assuming that a separate generic Online Evaluation Agreement automatically governs this Batch evaluation.
 
-Implications for SupplySentry:
-- A private local test to understand the schema and assess feasibility may fit internal evaluation, subject to the actual agreement presented to the account.
-- Do not commit downloaded data or credentials to GitHub.
-- Do not publish trial data, expose it through a public dashboard/API, share it with reviewers/third parties, or distribute derived datasets unless TomTom explicitly authorizes that use in writing.
-- A public project demonstration using TomTom trial-derived results may count as third-party sharing; do not assume that derived outputs are exempt.
-- Obtain the exact current terms shown during activation and written permission for academic publication, public demonstration, persistent storage, derived analytics and redistribution before any such use.
+The Batch documentation does not, on the pages reviewed, fully specify every downstream right for academic publication, public dashboards, derived analytics, persistent storage or redistribution. The delivery is made available through a time-limited Azure SAS credential with read/list permission; TomTom explicitly says to treat this SAS token like a password and not share it outside the organization.
+
+Before using any downloaded sample beyond local technical evaluation:
+- Read any click-through terms and product-specific conditions actually presented during Batch activation.
+- Do not assume that no evaluation agreement means open-data or unrestricted redistribution rights.
+- Do not commit sample data, SAS tokens or downloaded delivery files to GitHub.
+- Do not publish trial data, expose it through a public dashboard/API, share it with reviewers/third parties, or distribute derived datasets unless the applicable terms or written TomTom permission explicitly allow that use.
+- Ask TomTom to confirm academic research, thesis/paper publication, public demonstration, derived analytics, persistent storage and redistribution rights before those activities.
+
+The separate Online Evaluation Agreement linked in earlier research may apply to other TomTom product evaluations. Its applicability to this specific Batch evaluation is not established by the Batch documentation reviewed here.
 
 ### 7.3 Rights decision
 
-**Rights status: OPEN / BLOCKING FOR EXTERNAL PROJECT USE.** Free trial access is not the same as open data. The source cannot be approved for a public-facing SupplySentry integration on trial terms alone.
+**Rights status: OPEN / BLOCKING FOR EXTERNAL PROJECT USE.** The Batch product page advertises a free 60-day evaluation with no evaluation agreement or manual provisioning, but this does not itself establish open-data rights or permission for public project use. A local, bounded schema/feasibility inspection may proceed only under the terms shown in the user's actual activation flow.
 
 ## 8. Quality and interpretation limitations
 
@@ -287,7 +291,71 @@ Until an actual sample or API result is retrieved and validated:
 
 The defensible report statement is: **TomTom documents historical road-segment speed statistics and lists India in its Traffic Stats market coverage from 2015; the public documentation does not establish Chennai-specific coverage. A no-cost evaluation exists, but trial data use is restricted to evaluation/testing unless broader rights are granted.**
 
-## 10. Sources
+
+## 10. Stage C — Traffic Stats Batch inventory preflight
+
+### Current test objective
+
+The next Stage C action is a metadata-only inventory of the sample delivery exposed after the user starts the Traffic Stats Batch 60-day evaluation in MyTomTom and chooses one ready-to-download sample area. The objective is to discover which sample files, map versions, level-8 tile IDs, dates and file sizes are actually available before downloading anything.
+
+The sample selection label must be recorded separately from the blob paths. Tile IDs are only storage partitions and do not identify geography; no Chennai coverage claim can be made from a tile number.
+
+### Why this is staged
+
+TomTom states that Batch uses level-8 Morton tiles and is not intended for small, precise geographies. Its FAQ gives an indicative sample workload of approximately 17 million rows and 5.6 GB in-memory for one tile over seven days. The actual size varies by density and period. Therefore, the first user-run step deliberately downloads zero Avro files. We will inspect the inventory, select a same-map-version/same-tile/specific-date candidate, review file sizes, and only then prepare a tightly bounded file download and streaming parse. Do not recursively download the whole container.
+
+### Delivery details and credential safety
+
+TomTom provides a storage account name, container name and time-limited Azure SAS query string. The documented permission is read/list. The inventory script asks for the account and container interactively and obtains the SAS token through a hidden prompt. It:
+- never accepts the SAS token on the command line;
+- never prints, writes or includes the SAS token in a summary or URL log;
+- does not persist the account/container names;
+- makes at most two sequential Azure List Blobs GETs, one for the segmentsV6/ prefix and one for the all/ prefix;
+- requests at most 5,000 blob entries per prefix and does not follow continuation markers;
+- stops on 401, 403 or 429 and does not retry;
+- performs no file download and no Avro parsing.
+
+Outputs are a local summary.json and blob_inventory.csv under data/source-experiments/stage-c/tomtom-traffic-stats-batch/. Keep both local and uncommitted. The manifest contains blob paths and file metadata only; it must not contain credentials.
+
+### Prepared files
+
+- Probe: experiments/source-probes/stage-c/probe_tomtom_traffic_stats_batch.py
+- Offline tests: experiments/source-probes/stage-c/test_tomtom_traffic_stats_batch.py
+
+The 13 offline tests cover request-plan limits, allowed prefixes, account/container validation, SAS shape and list permission, SAS expiry/permission metadata without token leakage, expected road-network and traffic path layouts, invalid path rejection, Azure XML listing parsing, continuation-marker handling, matched map-version/tile/date candidates, network shards and unmatched-tile rejection. Tests make no network requests and require only the Python standard library.
+
+### User commands
+
+From the repository root in Windows PowerShell, first pull the research branch and run:
+
+~~~powershell
+git pull origin phase-2/source-feasibility
+py -3.12 .\experiments\source-probes\stage-c\test_tomtom_traffic_stats_batch.py
+py -3.12 .\experiments\source-probes\stage-c\probe_tomtom_traffic_stats_batch.py --show-plan
+~~~
+
+Only after the user has independently started the Batch evaluation, selected a sample area, received the Azure delivery details, and checked that the portal did not require payment details or a paid commitment, run:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_tomtom_traffic_stats_batch.py --inventory
+~~~
+
+The user should type the sample area label, storage account and container, then paste the SAS query string into the hidden prompt. Do not paste the SAS token into chat, .env, a command argument, a screenshot or GitHub. If the portal requires payment details, upgrade, purchase or a paid commitment, stop and report that screen instead of proceeding.
+
+### Follow-up tests after inventory review
+
+No download or Avro parser is included in this first pass. The inventory determines whether a sample is small enough and whether a complete pair can be selected. After reviewing the manifest and sample-area label, prepare the next bounded step to:
+1. Download only the selected Road Network and one dated Traffic Stats file set for the same OPEN_DSEG map version and tile; impose explicit per-file and total-byte caps before transfer.
+2. Verify storage transfer completion, declared versus received bytes and SHA-256; do not commit files.
+3. Parse the gzip-wrapped Avro streams incrementally, validating the Road Network and hourly Traffic Stats schemas without loading a multi-million-row week into memory.
+4. Check dsegId integrity, same-version join coverage, duplicate IDs/segment-hour keys, geometry/WKT coordinate validity, FRC and verified speed-limit semantics, time-zone metadata, UTC hour range, missing hourly observations, finite/non-negative speed metrics and the 19-percentile array (or documented empty case).
+5. Convert m/h to km/h only in derived analysis while preserving raw values. Treat absent segment-hour rows as no observed data, never as zero traffic or closure.
+6. Use segment geometry, not tile IDs, to test for Chennai Port and Kamarajar Port geography separately. If the sample is from another city, it can validate the file schema and processing approach only; it cannot demonstrate Chennai pilot coverage.
+7. Record the path-derived date, map version and identifier type as provenance because those values are not stored inside each Avro record. Join only files with the same map version and dsegId.
+
+No technical or geographic pass is claimed until actual downloaded data is inspected. Even a technically valid sample from another city is not evidence that TomTom has road coverage around Chennai/Ennore/Kamarajar.
+
+## 11. Sources
 
 ### Official TomTom documentation
 - [API and SDK key management](https://docs.tomtom.com/platform/documentation/my-tomtom/api-key-management)
@@ -302,6 +370,8 @@ The defensible report statement is: **TomTom documents historical road-segment s
 - [Traffic Stats Batch getting started](https://docs.tomtom.com/traffic-stats/documentation/batch/getting-started)
 - [Traffic Stats Batch data schema](https://docs.tomtom.com/traffic-stats/documentation/batch/data-schema)
 - [Traffic Stats Batch data delivery](https://docs.tomtom.com/traffic-stats/documentation/batch/data-delivery)
+- [Traffic Stats Batch getting started](https://docs.tomtom.com/traffic-stats/documentation/batch/getting-started)
+- [Traffic Stats Batch FAQ](https://docs.tomtom.com/traffic-stats/documentation/batch/faq)
 - [Traffic Stats Batch FAQ](https://docs.tomtom.com/traffic-stats/documentation/batch/faq)
 - [Intermediate Traffic API market coverage](https://docs.tomtom.com/intermediate-traffic-service/documentation/market-coverage)
 - [Intermediate Traffic Evaluation API overview](https://docs.tomtom.com/intermediate-traffic-service/documentation/tomtom-orbis-maps/evaluation-api/overview)
