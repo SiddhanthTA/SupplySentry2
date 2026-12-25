@@ -4,7 +4,7 @@
 **Research branch:** `phase-2/source-feasibility`  
 **Source role:** Annual mineral production/reserves and U.S. salient-statistics context  
 **Portfolio category:** Benchmark (source 14 of 14)  
-**Status:** Documentation verified; bounded probe and offline regression tests prepared; user-run retrieval pending
+**Status:** User-run CSV retrieval and target-row inspection complete; optional XML metadata retrieval returned HTTP 502; parser v1.0.1 target-row quality-gate correction committed; updated offline regression run pending
 
 ## 1. Purpose and project fit
 
@@ -84,7 +84,46 @@ The probe records and checks:
 
 A result is a technical feasibility outcome only. A successful download does not itself approve production integration.
 
-## 5. Rights and attribution
+## 5. User-run retrieval and data inspection — 2026-12-25
+
+The user-run probe completed as run `20261225T122542Z` using probe version `1.0.0`. All four planned requests were made sequentially within the cap:
+
+| Request | Result |
+|---|---|
+| ScienceBase catalog search | HTTP 200; JSON; 2,220 bytes |
+| ScienceBase item metadata | HTTP 200; JSON; 7,275 bytes |
+| `MCS2026_Commodities_Data.csv` | HTTP 200; `text/csv`; 3,189,010 bytes |
+| `MCS2026_Commodities_Data.xml` | HTTP 502; no body retrieved |
+
+The selected item was **Mineral Commodity Summaries 2026 Data Release — Commodity Salient U.S. and World Statistics** (ScienceBase item `69837e43b66b01367d7ec7c7`). The downloaded CSV parsed as Windows-1252 into **8,886 rows and 12 columns**. Its SHA-256 is `582a0aa231aea53d8a97dc8d1cd3dfa5f885cf3760353e3d029d7f0ae4fbaaf5`.
+
+The original v1.0.0 parser selected 817 rows across the six target groups and found no duplicate candidate row keys. Its full-export blank-dimension check counted 15 rows with an empty `Unit`, and consequently marked the CSV CONDITIONAL. Direct inspection of the uploaded original CSV and selected-row export established that:
+
+- **All 817 selected target-material rows have all nine required dimensions populated, including `Unit`.**
+- The 15 blank-`Unit` rows are outside the six target groups: five qualitative Gemstones price rows and ten Stone (Dimension) price rows. Their published values say that prices are variable by size/type/quality; these are not missing units in the selected mineral records.
+- No selected target row has a blank required dimension.
+
+The v1.0.1 correction now evaluates the required-dimension quality gate on selected target-material rows while retaining a separate `all_rows_missing_dimension_counts` diagnostic for the complete USGS export. Two regression tests cover both cases: an unrelated qualitative price row must not fail the target gate, while a target-material row missing a required unit must remain CONDITIONAL. The user's 11/11 test run was against v1.0.0; the updated 13-test suite still needs to be run. **Do not repeat the four-request live probe just to validate this parser-only correction.**
+
+### Observed target coverage
+
+| Target group | Selected rows | World-section rows | Country rows (excluding aggregate labels) |
+|---|---:|---:|---:|
+| Lithium | 74 | 36 | 10 |
+| Nickel | 127 | 33 | 9 |
+| Cobalt | 102 | 42 | 12 |
+| Graphite (natural) | 105 | 60 | 19 |
+| Copper | 194 | 95 | 17 |
+| Rare earths | 215 | 54 | 16 |
+
+The rare-earth figure needs careful interpretation. The country-level world production/reserves table is for **rare earths as a group**. The CSV also has individual-element rows, including neodymium, praseodymium, dysprosium and terbium, but those are U.S. salient-statistics price records rather than country-level world production/reserve tables. Some element-specific import-source rows are also U.S. import context, not Indian import data. Do not describe this file as providing country-level production for each magnet rare-earth element.
+
+2025 appears as the latest reference year in the selected records, but it is the publication's estimated year where identified. Preserve the estimate flags/notes and distinguish the reporting year from retrieval date.
+
+**Interpretation of the run:** the CSV download and target-material structure/coverage are a useful technical result for annual benchmark context. The overall run remains CONDITIONAL because the optional XML metadata attachment returned HTTP 502 and the original v1.0.0 global missing-unit gate was overly broad. The XML result was not retried. The v1.0.1 regression suite is pending; no production integration is approved.
+
+
+## 6. Rights and attribution
 
 The USGS MCS 2026 data-release page marks the data release as CC0 1.0 Universal. USGS policy says USGS-authored or produced data and information are generally in the U.S. public domain and asks users to acknowledge USGS as the source. The companion MCS PDF separately warns that some material within the report may be copyrighted by third parties and requires permission from those copyright owners.
 
@@ -97,7 +136,7 @@ For this experiment:
 
 The rights status is distinct from technical quality. The dedicated data release's CC0 mark is materially clearer than the unresolved automated-use wording found for UN Comtrade.
 
-## 6. Offline tests and user commands
+## 7. Offline tests and user commands
 
 The probe and tests use only the Python 3.12 standard library. No new package installation is required.
 
@@ -125,8 +164,8 @@ Expected local outputs are written beneath:
 
 The run folder contains the downloaded source CSV, the selected-material subset CSV, the XML metadata file when supplied, and `summary.json`. Do not commit generated run outputs or downloaded data to Git.
 
-## 7. Current decision
+## 8. Current decision
 
-**Current state:** `DOCUMENTATION_VERIFIED; PROBE_AND_OFFLINE_TESTS_PREPARED; USER_RUN_PENDING`.
+**Current state:** `CSV_RETRIEVED_AND_PARSED; TARGET_ROWS_HAVE_COMPLETE_REQUIRED_DIMENSIONS; OPTIONAL_XML_METADATA_HTTP_502; V1.0.1_OFFLINE_TESTS_PENDING`.
 
 Do not mark the source as technically passed until the user-run summary confirms the actual item, file, data structure and quality checks. The source should remain a candidate for annual mineral production/reserves context, subject to comparison with the other benchmark sources and the final source-combination evaluation.
