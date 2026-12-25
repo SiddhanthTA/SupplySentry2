@@ -19,7 +19,7 @@ HEADER = (
 )
 
 ROWS = [
-    "LITHIUM,World Mine Production and Reserves,Lithium,Australia,Production,Mine production,metric tons,2025,88,000,E,Yes,Estimated",
+    "LITHIUM,World Mine Production and Reserves,Lithium,Australia,Production,Mine production,metric tons,2025,"88,000",E,Yes,Estimated",
     "LITHIUM,World Mine Production and Reserves,Lithium,World total,Production,Mine production,metric tons,2025,120000,E,Yes,Estimated",
     "NICKEL,World Mine Production and Reserves,Nickel,Indonesia,Production,Mine production,metric tons,2025,2400000,E,Yes,Estimated",
     "COBALT,World Mine Production and Reserves,Cobalt,Congo (Kinshasa),Production,Mine production,metric tons,2025,220000,E,Yes,Estimated",
