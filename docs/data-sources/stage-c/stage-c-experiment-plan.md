@@ -2,7 +2,7 @@
 
 **Date prepared:** 2026-12-25  
 **Research branch:** `phase-2/source-feasibility`  
-**Status:** Approved to proceed; Ministry monthly cargo first user-run retrieval succeeded but initial table extraction failed completeness checks; parser v1.1.0 and offline regression tests committed, user retest pending; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS bounded two-page audit completed; Geofabrik/OSM and UN/LOCODE user-run technical screens reviewed; IPA five-report bounded user-run test complete with conditional technical pass; IMD marine access preflight complete with sample blocked pending provider clarification; remaining portfolio tests pending  
+**Status:** Approved to proceed; Ministry monthly cargo first user-run retrieval succeeded but initial table extraction failed completeness checks; parser v1.1.1 and offline regression tests committed, user retest pending; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS bounded two-page audit completed; Geofabrik/OSM and UN/LOCODE user-run technical screens reviewed; IPA five-report bounded user-run test complete with conditional technical pass; IMD marine access preflight complete with sample blocked pending provider clarification; remaining portfolio tests pending  
 **Portfolio:** 14 validation items + 1 conditional comparator
 
 ## 1. Objective
@@ -148,11 +148,11 @@ Keep reference statistics separate from real-time event feeds. Prepare and run o
 
 #### 4.1 — Ministry of Ports monthly Major Ports cargo statistics
 
-**First user-run retrieval succeeded; original parsing failed quality checks; parser v1.1.0 and offline regression tests committed; user retest pending.**
+**First user-run retrieval succeeded; original parsing failed quality checks; parser v1.1.1 and offline regression tests committed; user retest pending.**
 
 - First run `20261225T112858Z` made exactly three sequential GETs. The official index returned HTTP 200 and selected the latest two distinct reports at that time: November 2026 and October 2026. Both 10-page PDFs returned HTTP 200, passed PDF-signature checks and had readable text in both `pypdf` extraction modes.
 - The original parser returned only 14/42 Table 1 port detail rows and 1/3 aggregate rows. Chennai and Kamarajar totals were therefore missing, and the Table 2 Container TEUs row was not extracted. The first run incorrectly reported zero warnings/errors because data-quality failures were not part of its exit gate.
-- Probe v1.1.0 now handles the real PDF text layouts: plain mode carries a port name across its three category rows; layout mode reads vertically merged port-name cells as three-row groups. It also handles the separate TEUs measure and the split Food Grains label.
+- Probe v1.1.1 now handles the real PDF text layouts: plain mode carries a port name across its three category rows; layout mode reads vertically merged port-name cells as three-row groups. It also handles the separate TEUs measure with TEU-specific field names and an explicit unit marker, plus the split Food Grains label.
 - The new fail-closed quality gate requires all 42 port-category rows, all three aggregate rows, separate Chennai/Kamarajar values, all 24 Table 1 hierarchy/authority arithmetic checks, all expected Table 2 labels, and a successful commodity-tonnage reconciliation. Failed quality checks are recorded as warnings and cause a non-zero exit code.
 - Offline replay of the corrected parser logic against the four original extracted-text variants (October/November in layout/plain modes) recovered 42/42 port rows, 3/3 totals, 24 matching Table 1 arithmetic checks, 22/22 commodity labels and a passing Table 2 tonnage reconciliation in each variant. This is offline parser validation, not a substitute for rerunning the committed probe.
 - The corrected pilot-port current-month totals recovered from the original text are October 2026: Chennai 5,063,260 tonnes and Kamarajar 4,704,450 tonnes; November 2026: Chennai 5,193,672 tonnes and Kamarajar 4,128,541 tonnes.
