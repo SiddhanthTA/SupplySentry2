@@ -135,6 +135,47 @@ NUMERIC_FIELDS = (
 
 YES_NO_UNKNOWN = {"YES", "NO", "UNKNOWN", "Y", "N", "U"}
 
+# NGA's Explanation of Data Fields lists human-readable field names first and
+# the actual downloaded CSV aliases in brackets. Resolve both forms instead
+# of assuming the prose labels are literal CSV headers.
+CSV_HEADER_ALIASES = {
+    "World Port Index Number": ("wpinumber",),
+    "Main Port Name": ("main_port_",),
+    "Alternate Port Name": ("alternate_",),
+    "UN/LOCODE": ("unlocode",),
+    "Country Code": ("countryCode",),
+    "Region Name": ("regionname",),
+    "Harbor Size": ("harbor_siz",),
+    "Harbor Type": ("harbor_typ",),
+    "Harbor Use": ("harbor_use",),
+    "Shelter Afforded": ("shelter_af",),
+    "Tidal Range (m)": ("tidal_rang",),
+    "Entrance Width (m)": ("entrance_w",),
+    "Channel Depth (m)": ("channel_de",),
+    "Anchorage Depth (m)": ("anchorage_",),
+    "Cargo Pier Depth (m)": ("cargo_pier",),
+    "Oil Terminal Depth (m)": ("oil_termin",),
+    "LNG Terminal Depth (m)": ("lng_termin",),
+    "Maximum Vessel Length (m)": ("maxvessell",),
+    "Maximum Vessel Beam (m)": ("maxvesselb",),
+    "Maximum Vessel Draft (m)": ("maxvesseld",),
+    "Entrance Restriction - Tide": ("ent_restri",),
+    "Entrance Restriction - Heavy Swell": ("ent_rest_1",),
+    "Entrance Restriction - Ice": ("ent_rest_2",),
+    "Entrance Restriction - Other": ("ent_rest_3",),
+    "First Port of Entry": ("first_port",),
+    "Traffic Separation Scheme": ("tss",),
+    "Vessel Traffic Service": ("vts",),
+    "Pilotage - Compulsory": ("pilotage_c",),
+    "Pilotage - Available": ("pilotage_a",),
+    "Tugs - Assistance": ("tugs_assis",),
+    "Facilities - Wharves": ("fac_wharve",),
+    "Facilities - Anchorage": ("fac_anchor",),
+    "Facilities - Container": ("fac_contai",),
+    "Facilities - Oil Terminal": ("fac_oilter",),
+    "Facilities - LNG Terminal": ("fac_lngter",),
+}
+
 
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
@@ -278,9 +319,13 @@ def parse_number(value: str) -> tuple[float | None, str | None]:
 
 
 def find_field(headers: list[str], requested: str) -> str | None:
-    target = normalize_header(requested)
     exact = {normalize_header(h): h for h in headers}
-    return exact.get(target)
+    candidates = (requested, *CSV_HEADER_ALIASES.get(requested, ()))
+    for candidate in candidates:
+        match = exact.get(normalize_header(candidate))
+        if match is not None:
+            return match
+    return None
 
 
 def match_targets(main_name: str, alternate_name: str, unlocode: str) -> list[str]:
@@ -317,8 +362,12 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
     headers = reader.fieldnames or []
     if not headers:
         raise RuntimeError("WPI CSV has no header row.")
-    fields = {name: find_field(headers, name) for name in set(REQUIRED_COLUMNS) | set(ATTRIBUTE_FIELDS) | set(NUMERIC_FIELDS)}
+    requested_fields = set(REQUIRED_COLUMNS) | set(ATTRIBUTE_FIELDS) | set(NUMERIC_FIELDS)
+    fields = {name: find_field(headers, name) for name in requested_fields}
     missing_required = [name for name in REQUIRED_COLUMNS if fields.get(name) is None]
+    optional_fields_missing = sorted(
+        name for name in (set(ATTRIBUTE_FIELDS) | set(NUMERIC_FIELDS)) if fields.get(name) is None
+    )
     if missing_required:
         raise RuntimeError(
             "WPI CSV is missing required columns: " + ", ".join(missing_required)
@@ -429,7 +478,11 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
 
         # Country Code uses the GENC standard. Confirm using country name where
         # the file includes it, rather than silently assuming ISO semantics.
-        is_india = country_code in {"IN", "IND"} or normalize_text(country_name) == "india"
+        is_india = (
+            country_code in {"IN", "IND"}
+            or normalize_text(country_code) == "india"
+            or normalize_text(country_name) == "india"
+        )
         if not is_india:
             continue
 
@@ -611,6 +664,10 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
         "csv_headers": headers,
         "required_fields_present": [name for name in REQUIRED_COLUMNS if fields.get(name) is not None],
         "missing_required_fields": missing_required,
+        "optional_requested_fields_missing": optional_fields_missing,
+        "resolved_csv_headers": {
+            name: fields[name] for name in sorted(fields) if fields.get(name) is not None
+        },
         "rows_total": rows_total,
         "field_count_distribution": dict(sorted(field_count_distribution.items())),
         "global": {
