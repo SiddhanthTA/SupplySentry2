@@ -2,7 +2,7 @@
 
 **Date prepared:** 2026-12-25  
 **Research branch:** `phase-2/source-feasibility`  
-**Status:** Approved to proceed; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS bounded two-page audit completed; Geofabrik/OSM user-run technical screen complete with conditional static-reference pass; UN/LOCODE user-run bounded technical/data-quality screen complete with conditional location-reference pass; IPA five-report bounded user-run test complete with conditional technical pass; IMD marine access preflight complete with sample blocked pending provider clarification; remaining portfolio tests pending  
+**Status:** Approved to proceed; Ministry monthly cargo first user-run retrieval succeeded but initial table extraction failed completeness checks; parser v1.1.0 and offline regression tests committed, user retest pending; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS bounded two-page audit completed; Geofabrik/OSM and UN/LOCODE user-run technical screens reviewed; IPA five-report bounded user-run test complete with conditional technical pass; IMD marine access preflight complete with sample blocked pending provider clarification; remaining portfolio tests pending  
 **Portfolio:** 14 validation items + 1 conditional comparator
 
 ## 1. Objective
@@ -146,25 +146,32 @@ TomTom is tested only if a free user-owned key can be obtained without payment o
 
 Keep reference statistics separate from real-time event feeds. Prepare and run one source-specific experiment at a time; the reports and probes must not be merged into one script.
 
-#### 4.1 — Ministry of Ports monthly Major Ports cargo statistics (next runnable source)
+#### 4.1 — Ministry of Ports monthly Major Ports cargo statistics
 
-**Probe and report prepared; user-run test pending.**
+**First user-run retrieval succeeded; original parsing failed quality checks; parser v1.1.0 and offline regression tests committed; user retest pending.**
 
-- The current official TRW listing inspected on 2026-12-25 showed November 2026 and October 2026 as the latest two distinct Major Ports report periods.
-- The bounded probe retrieves the listing once and at most two PDFs (three sequential GETs total). It dynamically follows direct PDF links, excludes Non-Major Ports, does not paginate or inspect the archive, and saves all output locally.
-- It extracts Table 1 port-level cargo and Table 2 all-major-port commodity totals in layout and plain modes. It checks Chennai and Kamarajar separately; the SMP Kolkata = KDS + HDC hierarchy; the 12-major-port total; commodity totals; and TEUs separately from tonnes.
-- Table 1's current month is compared with the same month of the prior year; YTD values are cumulative April-to-current-month figures. Preserve Advance Estimates / Provisional status.
-- Table 2 has no port dimension. It cannot attribute aggregate commodity tonnes to Chennai or Kamarajar or identify a named battery metal by port.
-- Rights for accurate attributed reproduction are covered by the Ministry's copyright policy, except identified third-party material. Recurring automated access, storage and product display still require separate review. No integration approval is implied.
+- First run `20261225T112858Z` made exactly three sequential GETs. The official index returned HTTP 200 and selected the latest two distinct reports at that time: November 2026 and October 2026. Both 10-page PDFs returned HTTP 200, passed PDF-signature checks and had readable text in both `pypdf` extraction modes.
+- The original parser returned only 14/42 Table 1 port detail rows and 1/3 aggregate rows. Chennai and Kamarajar totals were therefore missing, and the Table 2 Container TEUs row was not extracted. The first run incorrectly reported zero warnings/errors because data-quality failures were not part of its exit gate.
+- Probe v1.1.0 now handles the real PDF text layouts: plain mode carries a port name across its three category rows; layout mode reads vertically merged port-name cells as three-row groups. It also handles the separate TEUs measure and the split Food Grains label.
+- The new fail-closed quality gate requires all 42 port-category rows, all three aggregate rows, separate Chennai/Kamarajar values, all 24 Table 1 hierarchy/authority arithmetic checks, all expected Table 2 labels, and a successful commodity-tonnage reconciliation. Failed quality checks are recorded as warnings and cause a non-zero exit code.
+- Offline replay of the corrected parser logic against the four original extracted-text variants (October/November in layout/plain modes) recovered 42/42 port rows, 3/3 totals, 24 matching Table 1 arithmetic checks, 22/22 commodity labels and a passing Table 2 tonnage reconciliation in each variant. This is offline parser validation, not a substitute for rerunning the committed probe.
+- The corrected pilot-port current-month totals recovered from the original text are October 2026: Chennai 5,063,260 tonnes and Kamarajar 4,704,450 tonnes; November 2026: Chennai 5,193,672 tonnes and Kamarajar 4,128,541 tonnes.
 
-Run from the repository root in Windows PowerShell after pulling the research branch:
+Run the offline regression suite first from the repository root in Windows PowerShell:
 
-```powershell
-py -3.12 -m pip install -r .\\experiments\\source-probes\\stage-c\\requirements-ministry-ports.txt
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_ministry_ports_monthly_cargo.py
-```
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\test_ministry_ports_monthly_cargo.py
+~~~
 
-Share the complete terminal output and `summary.json`. Attach a PDF only if the probe flags extraction or table-parsing problems. Full instructions are in the [Ministry monthly cargo Stage C report](reports/ministry-ports-monthly-cargo.md).
+Then run the bounded live probe:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_ministry_ports_monthly_cargo.py
+~~~
+
+Expected: the offline suite reports four passing tests; the bounded probe prints `Data quality gate: PASS` and exits with code 0. If the live gate fails, preserve the complete output and `summary.json` for review; do not treat a retrieval-only success as a data-quality pass.
+
+The probe still makes at most three sequential GETs (one official index plus up to two latest distinct Major Ports PDFs). It does not paginate, retry, use OCR, retrieve Non-Major Ports reports or modify the database. Keep the PDFs, extracted text and summaries local and do not commit them. Rights for recurring retrieval, persistent storage, derived analysis and dashboard display remain a separate review gate. Table 2 remains aggregate across all Major Ports and cannot allocate commodity tonnes to Chennai/Kamarajar.
 
 #### 4.2 — UN Comtrade (not yet prepared)
 
