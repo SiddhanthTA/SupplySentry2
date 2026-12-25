@@ -257,3 +257,6 @@ Stage C completion does not automatically select production sources. Stage D per
 
 
 **2026-12-25 IMD update:** Added `probe_imd_marine_products.py` and `test_imd_marine_products.py` (26 offline tests passed locally). The probe is fail-closed: without `--confirm-provider-authorized` it makes zero requests. Provider clarification is still required before any live v1 endpoint call. See `reports/imd-marine-products.md`.
+
+
+**IMD user-run verification — 2026-12-25:** The user ran the 26-test offline suite (26/26 passed), displayed the no-network plan, and ran the default probe. Run `20261225T130035Z` correctly stopped with `BLOCKED_PROVIDER_AUTHORIZATION_NOT_CONFIRMED`, zero requests and no errors. This verifies the package and access safeguard only; it is not an IMD endpoint test. Do not rerun. Await explicit provider clarification for the current v1 routes and limited test-use permissions. See `reports/imd-marine-products.md`.
