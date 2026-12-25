@@ -40,10 +40,10 @@ No WPI records were retrieved, so there is no data-quality or pilot-coverage res
 
 WPI may add port-specific reference attributes such as harbor characteristics, depths, vessel size limits, facilities, pilotage and VTS beyond UN/LOCODE/OSM. It does not provide live port operations. Revisit only if a concrete gap in those attributes remains after the core source set is evaluated. See [the NGA WPI Stage C report](../../docs/data-sources/stage-c/reports/nga-world-port-index.md).
 
-**Next source: OurAirports**, tested separately as an aviation reference dataset. Do not combine it with the deferred WPI work.
+**Completed next source: OurAirports**, tested separately as an aviation reference dataset. The test run and review are complete; it remains a conditional static-reference candidate.
 
 
-## Prepared source: OurAirports
+## Completed source: OurAirports
 
 The dedicated reference-data probe is:
 
@@ -57,7 +57,7 @@ py -3.12 .\\experiments\\source-probes\\stage-c\\probe_ourairports.py
 
 It downloads four official CSV files once each (airports, runways, countries and regions), sequentially. It uses Python's standard library, a 45-second timeout, a 35 MiB per-file cap and no automatic retries. It validates the CSV schemas, global/India airport records, code fields, coordinates, country/region crosswalks, runway foreign keys and selected airport/runway records for Chennai VOMM, Mumbai VABB, Visakhapatnam VOVZ, Kolkata VECC and Cochin VOCI.
 
-No key, account, pip package or database is needed. The CSV snapshots and `summary.json` are saved locally under `data/source-experiments/stage-c/ourairports/` and must not be committed. Share the terminal output and summary with the research conversation. See the [OurAirports Stage C report](../../docs/data-sources/stage-c/reports/ourairports.md).
+User-run batch `20261225T100403Z` completed: four HTTP 200 downloads, all four CSVs parsed, and independent SHA-256 checks matched the summary. India contained 661 airport/facility rows with valid coordinates; all region references resolved. There were 300 India landing surfaces and all runway-to-airport references resolved. Retain as a conditional static reference candidate, not a live operational source. The two Visakhapatnam records are INS Dega (VOVZ) and Bhogapuram (VOVI/VTZ), not duplicates. The probe was updated for this transition and for the `closed` / `closed_airport` dictionary mismatch; no rerun is needed. The CSV snapshots and `summary.json` remain local and must not be committed. See the [OurAirports Stage C report](../../docs/data-sources/stage-c/reports/ourairports.md).
 
 
 
