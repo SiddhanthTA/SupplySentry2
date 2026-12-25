@@ -24,9 +24,25 @@ The user-run UN/LOCODE batch `20261225T064619Z` completed. The 13.26 MB official
 
 The probe was refined after result review to parse the publication edition text correctly, distinguish historical `QQ`/`RR` status values from unknown statuses, treat `---` as an IATA placeholder, and emit all India duplicate keys. The original run remains the evidence record; these refinements do not imply it was re-run. No second ZIP download is required for this initial screen.
 
-## Next source: NGA World Port Index
+## Next source: NGA World Port Index (one complete batch)
 
-UN/LOCODE is complete. Prepare the World Port Index as a separate source batch. Do not run it until its own one-source probe and rights review are ready. Compare its port-specific attributes and coordinates against UN/LOCODE/OSM; do not retain it merely to add another dataset.
+The complete single-source probe and report are prepared. **The local test has not been run.**
+
+No installation is required. Run from the repository root in Windows PowerShell:
+
+```powershell
+py -3.12 .\\experiments\\source-probes\\stage-c\\probe_nga_world_port_index.py
+```
+
+The probe checks the official NGA UpdatedPub150.csv endpoint with one HEAD request, a 50 MB size cap and a disk-space preflight. It asks you to type `DOWNLOAD` before one CSV GET. It makes no automatic retries and uses no API key or account.
+
+The single batch verifies the CSV SHA-256, UTF-8/Windows-1252 parsing, the required WPI identifiers and coordinates, NGA's actual compact CSV aliases (for example `wpinumber`, `main_port_`, `alternate_`, `unlocode` and `countryCode`), global and India counts, duplicate WPI/UN/LOCODE identifiers, candidate port names, crosswalks to the seven pilot UN/LOCODEs, coordinate completeness and distances to Chennai/Kamarajar, and selected harbor/depth/vessel/facility/restriction fields.
+
+The output files are `summary.json`, `india_wpi_candidates.csv`, `india_attribute_coverage.csv`, `schema_anomalies_sample.csv` and the downloaded `UpdatedPub150.csv`. They are written under `data/source-experiments/stage-c/nga-world-port-index/run_<UTC>/` and excluded from Git. Share the terminal summary, JSON and three CSV outputs for review; do not upload the downloaded WPI CSV.
+
+WPI data are public domain per NGA/ArcGIS item metadata; retain NGA attribution and the no-endorsement/no-liability disclaimer. WPI provides static port-reference attributes, not live port operations, navigation conditions, vessel positions or closure status. Preserve blank, Unknown and zero values distinctly. See the [NGA WPI Stage C report](../../docs/data-sources/stage-c/reports/nga-world-port-index.md).
+
+After reviewing the complete WPI output, prepare OurAirports separately. Do not run multiple reference datasets in parallel.
 
 ## Run
 
