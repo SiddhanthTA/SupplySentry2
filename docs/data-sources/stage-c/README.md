@@ -336,3 +336,11 @@ The probe fetches the official reports index once and downloads at most five dis
 Output is saved under `data/source-experiments/stage-c/ipa-vessel-position/` (or a folder supplied using `--output-dir`). It contains `summary.json` and a `pdfs/` folder. Keep these outputs local and do not commit the downloaded reports. Share the complete terminal output and summary for review. See the [IPA Stage C report](reports/ipa-vessel-position.md).
 
 **User-run batch `20261225T105042Z` is complete.** Six sequential GETs succeeded (one index and five PDFs). All five one-page PDFs were parsed with no errors; Chennai and Kamarajar were separately present in every report; all 13 expected port rows parsed in both layout and plain modes; and all berth/anchorage totals matched. The report sequence was 24, 23, 22, 21 and 18 December, with two missing calendar dates between 21 and 18 December and listing delays of 0–4 days. Result: conditional technical pass for dated aggregate queue context only. Recurring automated-use and third-party-content rights remain open. Do not rerun this completed screen or commit its raw outputs; see the updated [IPA Stage C report](reports/ipa-vessel-position.md).
+
+
+### IMD Marine Products — bounded probe prepared (2026-12-25)
+
+- Three official v1 marine routes documented: Port Warning, Sea Area Bulletin and Coastal Bulletin.
+- Probe and 26 offline tests committed. Local test result: 26/26 passed.
+- Live access gate remains open. The probe requires explicit provider confirmation for the current v1 routes and this limited academic test; it makes zero requests by default and never saves raw response bodies or credential values.
+- See [IMD Marine Products report](reports/imd-marine-products.md).
