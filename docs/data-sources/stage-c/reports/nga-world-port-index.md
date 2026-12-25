@@ -6,7 +6,7 @@
 **Dataset:** World Port Index (WPI), Publication 150 — official \`UpdatedPub150.csv\`  
 **Source role:** Port reference attributes, coordinates and crosswalk validation  
 **Pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu  
-**Status:** **DIRECT CSV ENDPOINT RETURNED HTTP 503; OFFICIAL VIEWER-EXPORT FALLBACK PREPARED; DATA TEST PENDING**
+**Status:** **DIRECT CSV ENDPOINT HTTP 503; FEATURE SERVICE CONNECTION RESET WITH URLLIB; REQUESTS DIAGNOSTIC PREPARED; DATA TEST PENDING**
 
 **New primary access test:** NGA's WPI Viewer is backed by a separate public ArcGIS Feature Service. A dedicated direct-query probe is now available at `experiments/source-probes/stage-c/probe_nga_wpi_feature_service.py`. It checks service/layer metadata, field schema, record count, then retrieves the complete dataset in ordered pages (maximum 3,000 records per request; 50,000-record safety cap), validating stable ObjectIDs and saving local JSON/CSV plus a summary. It uses no API key, retries, paid service, database or production code. This is the preferred automation-feasibility test.
 
@@ -71,6 +71,32 @@ The official field guide includes the following classes of information (actual c
 The field guide says “Yes”, “No” and “Unknown” are distinct values. **Unknown means information is unavailable; it is not equivalent to No.** The test preserves the provider's raw values. Numeric zeros are also counted separately rather than silently rewritten as missing.
 
 The field guide describes WPI coordinates as the location of the port. They are a port reference point, not a berth polygon, terminal gate, channel geometry or proof of the exact location of every facility in the record.
+
+## Requests-based connectivity diagnostic
+
+The first user-run test of the separate Feature Service used Python's standard-library `urllib.request` and failed at the service-metadata request with Windows `WinError 10054` (remote host forcibly closed the connection). No HTTP status or JSON body was received. The script's local output therefore records a transport failure, not an ArcGIS response.
+
+A smaller diagnostic has now been added using the third-party `requests` library:
+
+`experiments/source-probes/stage-c/probe_nga_wpi_requests.py`
+
+It performs at most four GET requests: service metadata, layer metadata, count-only query and one sample feature. It uses TLS certificate verification, explicit connect/read timeouts, no configured retries, and records status/content type/redirect information and the exact exception if a connection fails. It deliberately does not download the full dataset.
+
+Run from the repository root:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_nga_wpi_requests.py
+~~~
+
+If the script reports that `requests` is not installed for Python 3.12, install it for that interpreter with:
+
+~~~powershell
+py -3.12 -m pip install requests
+~~~
+
+The diagnostic writes only `summary.json` under `data/source-experiments/stage-c/nga-wpi-requests-diagnostic/run_<UTC>/`. Share the terminal output and summary. If the Requests diagnostic succeeds, use the same client approach for a subsequent bounded full-data retrieval test. If it fails with the same reset, compare the error details and network/proxy environment before changing the API strategy.
+
+A separate attempt from the assistant's execution environment also could not resolve `vcps.nga.mil` through DNS. That environment's network restriction is not evidence that the user's Windows connection or NGA's public service is down. The web retrieval interface could read indexed service metadata but could not fetch the live REST response.
 
 ## Direct ArcGIS Feature Service test
 
