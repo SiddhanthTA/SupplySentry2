@@ -2,7 +2,7 @@
 
 **Research date:** 2026-12-25  
 **Branch:** `phase-2/source-feasibility`  
-**Status:** **APPROVED TO PROCEED — IN PROGRESS; MINISTRY MONTHLY CARGO CONFIGURED QUALITY GATE PASSED ON USER RETEST (ONE ALTERNATIVE-LAYOUT DIAGNOSTIC OPEN); UN COMTRADE LIVE USE RIGHTS-GATED; USGS MCS 2026 PROBE AND OFFLINE TESTS PREPARED; USER-RUN PENDING**
+**Status:** **APPROVED TO PROCEED — IN PROGRESS; MINISTRY MONTHLY CARGO CONFIGURED QUALITY GATE PASSED ON USER RETEST (ONE ALTERNATIVE-LAYOUT DIAGNOSTIC OPEN); UN COMTRADE LIVE USE RIGHTS-GATED; USGS MCS 2026 CSV RETRIEVED AND TARGET ROWS INSPECTED; OPTIONAL XML METADATA HTTP 502; UPDATED TESTS PENDING**
 **Portfolio:** 14 validation items + 1 conditional comparator  
 **Working pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu  
 **Fallback:** Mumbai–JNPA / Navi Mumbai
@@ -96,7 +96,7 @@ UN/LOCODE's user-run batch `20261225T064619Z` is complete. The 13.26 MB UNECE pr
 NGA World Port Index is deferred, not rejected. The publication CSV endpoint returned HTTP 503 (`20261225T070837Z`); the official ArcGIS Feature Service then failed with `WinError 10054` using `urllib` (`20261225T072038Z`) and a 12-second read timeout using `requests` (`20261225T072742Z`). No WPI records were retrieved, so data quality and pilot coverage remain unassessed. Repeated retries are paused. WPI's potential incremental value is port-specific reference attributes such as depths, vessel limits, facilities, pilotage and VTS beyond UN/LOCODE/OSM, not live operations. Revisit only if a concrete gap remains after evaluating the core sources. See the [NGA WPI Stage C report](reports/nga-world-port-index.md).
 - **Batch 2 — maritime and port sources, one source at a time:** IMF PortWatch's bounded user-run technical screen is complete with a conditional pass for weekly aggregate/historical port context; systematic-use rights remain open. IPA's five-report bounded user-run probe is complete with a conditional technical pass; recurring-use and third-party-content rights remain open. IMD's access preflight is complete: the current v1 Port Warning, Sea Area Bulletin and Coastal Bulletin routes are documented, but authentication/approval, quotas and reuse terms are not. No endpoint request was made. IMD is blocked pending provider clarification; see the [IMD access preflight](reports/imd-marine-products.md).
 - **Batch 3 — road traffic:** TomTom Orbis Traffic v2 only if a user-owned free-tier key is available; no paid billing or plan change.
-- **Batch 4 — benchmarks:** Ministry of Ports v1.1.1 user retest `20261225T115506Z` completed with 3/3 successful GETs and the configured quality gate PASS; an alternative-layout duplicate-label diagnostic remains to interpret and rights review is open. UN Comtrade's bounded probe and nine offline tests are prepared; live automated retrieval is gated pending written permission/provider clarification. USGS Mineral Commodity Summaries 2026 remains not started.
+- **Batch 4 — benchmarks:** Ministry of Ports v1.1.1 user retest `20261225T115506Z` completed with 3/3 successful GETs and the configured quality gate PASS; an alternative-layout duplicate-label diagnostic remains to interpret and rights review is open. UN Comtrade's bounded probe and nine offline tests are prepared; live automated retrieval is gated pending written permission/provider clarification. USGS MCS 2026 user-run retrieval `20261225T122542Z` completed: catalog/item/CSV requests returned HTTP 200; the 8,886-row CSV parsed and yielded 817 target rows across six mineral groups with no duplicate candidate keys. The original parser flagged 15 blank-unit rows, but inspection of the uploaded full CSV and selected subset confirmed all 817 target rows have all required dimensions; the 15 qualitative unitless price rows are unrelated Gemstones/Stone (Dimension) records. Parser v1.0.1 now scopes the required-dimension gate to target rows and preserves full-export missingness as a diagnostic. Optional XML metadata returned HTTP 502 and was not retried. The first 11/11 offline tests passed on v1.0.0; the expanded 13-test suite is pending. Do not repeat the live four-request probe just for this parser correction.
 - **Batch 5 — conditional comparison:** USGS earthquake feed against GDACS over a matched time window.
 
 Batch preparation may cover up to 2–3 independent sources at a time when useful. Each source keeps its own probe script, report and output folder. User execution remains sequential: run one source probe at a time, then review that source's complete terminal output and summary before running the next. Do not combine unrelated datasets into one mega-script, and do not rerun checks that have already passed. Keep access-gated sources out of a runnable batch until their prerequisites are satisfied.
@@ -181,6 +181,22 @@ py -3.12 .\experiments\source-probes\stage-c\probe_un_comtrade.py --run-live --c
 ~~~
 
 The live design is at most 11 sequential GETs: one annual release lookup and one product preview for each of ten candidate HS6 headings. It uses India annual imports and the no-key public preview only. It makes no retries, pagination, account/key use, Premium calls or bulk downloads; it stops on 401/403/429. The confirmation flag is an attestation, not permission. It saves only a compact summary.json; do not commit local outputs. See the [UN Comtrade Stage C report](reports/un-comtrade.md) for codes, data-quality checks and limitations.
+
+
+## USGS MCS 2026 local experiment
+
+The bounded user-run retrieval `20261225T122542Z` completed. The official ScienceBase item and `MCS2026_Commodities_Data.csv` were retrieved successfully; the attached XML metadata request returned HTTP 502. The 8,886-row, 12-column CSV produced 817 selected rows across lithium, nickel, cobalt, graphite, copper and rare earths. All six groups have country-level world-production/reserves rows, but the rare-earth country table is aggregated; individual magnet elements such as neodymium, praseodymium, dysprosium and terbium do not have separate country-level world production tables in this file.
+
+The uploaded CSV inspection showed that all 817 selected rows have all nine required dimensions. The 15 empty `Unit` cells in the complete export belong only to qualitative price rows in the unrelated Gemstones and Stone (Dimension) chapters. The probe's parser has therefore been corrected in v1.0.1 to gate on missing dimensions in selected target rows and retain full-export missingness as a diagnostic. Two regression tests were added.
+
+Run the updated offline suite from the repository root:
+
+~~~powershell
+py -3.12 .\\experiments\\source-probes\\stage-c\\test_usgs_mcs_2026.py
+~~~
+
+The previous 11/11 test run was against v1.0.0. The updated suite contains 13 tests and still needs a user-run verification. **Do not rerun the live probe just to test this parser-only correction.** The existing run output is local under `data/source-experiments/stage-c/usgs-mcs-2026/run_20261225T122542Z/`; do not commit downloaded data or generated outputs. See the [USGS MCS 2026 report](reports/usgs-mcs-2026.md) for request logs, source scope, country coverage and interpretation limits.
+
 
 ## Interpretation rules
 
