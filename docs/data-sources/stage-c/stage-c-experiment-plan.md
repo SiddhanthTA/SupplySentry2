@@ -213,9 +213,15 @@ If a live test is eventually permitted, preserve terminal output and summary.jso
 
 A separate official annual benchmark review will inspect only selected material chapters/tables, preserving country coverage, reporting years, units and the distinctions among production, reserves and resources. This is not a live monitoring source.
 
-### Batch 5 — Earthquake comparison
+### Batch 5 — Conditional USGS / GDACS earthquake comparison
 
-Run USGS and GDACS over a matched time window. Do not issue a second broad hazard-feed test if GDACS results already show the source adds no material value.
+The USGS ComCat comparator has a dedicated probe, report and 21-test offline suite:
+
+- Run the offline tests, then print the no-network plan, then execute the user-controlled bounded probe.
+- The probe issues two fixed-window (2026-12-10 through 2026-12-24 UTC) 250 km circle queries, one centred on Chennai Port and one on Kamarajar Port. It may inspect up to two event-detail GeoJSON documents, for a maximum of four sequential GETs.
+- The already-saved two-page GDACS sample is read locally; no second GDACS request is made. Both GDACS pages had reached their 100-record cap, so USGS additions are compared only with the retrieved sample. No fuzzy timestamp matching is attempted while GDACS timezone semantics are unresolved.
+- The result determines whether USGS adds material local event coverage, stable identifiers or event-detail products. Otherwise, mark it redundant; do not retain it merely to increase source count.
+- Probe: `experiments/source-probes/stage-c/probe_usgs_earthquake_feeds.py`; tests: `experiments/source-probes/stage-c/test_usgs_earthquake_feeds.py`; report: [USGS Earthquake / ComCat comparator](reports/usgs-earthquake-feeds.md). Keep raw outputs local and uncommitted.
 
 ## 6. Initial measurable checks
 
