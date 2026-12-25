@@ -2,7 +2,7 @@
 
 **Date prepared:** 2026-12-25  
 **Research branch:** `phase-2/source-feasibility`  
-**Status:** Approved to proceed; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS bounded two-page audit completed; Geofabrik/OSM user-run technical screen complete with conditional static-reference pass; UN/LOCODE single-source test plan and probe prepared, user-run test pending; remaining portfolio tests pending  
+**Status:** Approved to proceed; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS bounded two-page audit completed; Geofabrik/OSM user-run technical screen complete with conditional static-reference pass; UN/LOCODE user-run bounded technical/data-quality screen complete with conditional location-reference pass; remaining portfolio tests pending  
 **Portfolio:** 14 validation items + 1 conditional comparator
 
 ## 1. Objective
@@ -124,8 +124,8 @@ Do not treat GDACS alerts or impact estimates as confirmed transport disruption.
 Do not download or test the whole reference-data group in one batch. Finish and review one source before preparing the next:
 
 1. **OSM / Geofabrik:** user-run batch `20261224T132706Z` passed download integrity, full PBF parsing, pilot coverage and way-node location resolution. Retain as a static road-network/reference candidate. Attribute sparsity prevents standalone HGV suitability decisions; port way/relation geometries were not assembled in the asset CSV; ODbL intended-use review remains open. No additional PBF scan is needed for this initial screen. See [the Geofabrik/OSM report](reports/geofabrik-osm.md).
-2. **UN/LOCODE:** the one-batch probe is prepared in `experiments/source-probes/stage-c/probe_unlocode.py`; run it once after pulling the research branch. It uses Python 3.12 standard library only, downloads the latest pre-release ZIP after explicit `DOWNLOAD` confirmation, verifies CRC/SHA-256, parses code-list CSV parts and audits India/pilot place-name coverage. Keep all data and outputs local. The dataset-specific rights interpretation remains open; see [the UN/LOCODE report](reports/unlocode.md).
-3. **NGA World Port Index:** prepare its own download, schema, port-coordinate/attribute and overlap/crosswalk batch after UN/LOCODE is reviewed.
+2. **UN/LOCODE:** user-run batch `20261225T064619Z` is complete. The 13.26 MB UNECE pre-release ZIP passed CRC validation and its three CSV parts parsed into 116,476 global location rows. India coverage was 1,341 rows / 1,339 unique codes with 44 candidate name matches and 911 valid coordinates. Retain as a conditional multimodal location-reference candidate; it cannot provide exact terminal coordinates, and the data-specific reuse terms remain unresolved. The probe's metadata/status/IATA/duplicate reporting has been refined after reviewing the output; no second download is required for this initial screen. See [the UN/LOCODE report](reports/unlocode.md).
+3. **NGA World Port Index:** prepare its own download, schema, port-coordinate/attribute and overlap/crosswalk batch next. Compare only whether it contributes port-specific attributes or coordinates beyond UN/LOCODE and OSM; retain it only if complementary.
 4. **OurAirports:** prepare its own CSV, VOMM/MAA identity, runway-reference, completeness, update and licence batch after NGA WPI is reviewed.
 
 Check file size, release date and terms before each download. Avoid full-world data when one regional extract or a small filtered table is enough.
