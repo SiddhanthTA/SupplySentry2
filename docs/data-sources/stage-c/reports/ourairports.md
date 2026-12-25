@@ -36,7 +36,7 @@ The probe downloads these four small official CSV snapshots, sequentially:
 | `countries.csv` | Country-code lookup used by airport records |
 | `regions.csv` | Administrative-region lookup used by airport records |
 
-The probe intentionally does not download `airport-comments.csv`, `airport-frequencies.csv` or `navaids.csv\) in this first pass. They are not required to answer the initial airport-identity, pilot-coverage and runway-reference questions. Radio frequencies and navaid coverage can be considered later only if a concrete project requirement emerges.
+The probe intentionally does not download `airport-comments.csv`, `airport-frequencies.csv` or `navaids.csv` in this first pass. They are not required to answer the initial airport-identity, pilot-coverage and runway-reference questions. Radio frequencies and navaid coverage can be considered later only if a concrete project requirement emerges.
 
 Official direct CSV base URL:
 
@@ -136,13 +136,13 @@ git fetch origin
 git switch phase-2/source-feasibility
 git pull --ff-only origin phase-2/source-feasibility
 
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_ourairports.py
+py -3.12 .\experiments\source-probes\stage-c\probe_ourairports.py
 ```
 
 If the repository is on a drive with limited free space, use an external folder for the result:
 
 ```powershell
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_ourairports.py --output-dir "E:\\SupplySentry2-StageC\\ourairports"
+py -3.12 .\experiments\source-probes\stage-c\probe_ourairports.py --output-dir "E:\SupplySentry2-StageC\ourairports"
 ```
 
 Replace the example drive path with the actual destination. The script creates a timestamped run folder inside the selected output directory.
