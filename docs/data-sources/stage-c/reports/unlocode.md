@@ -1,11 +1,11 @@
-# Stage C — UN/LOCODE Feasibility Test Plan
+# Stage C — UN/LOCODE Feasibility Test Report
 
 **Research date:** 2026-12-25  
 **Branch:** \`phase-2/source-feasibility\`  
 **Source:** United Nations Code for Trade and Transport Locations (UN/LOCODE), maintained by UNECE / UN/CEFACT  
 **Source role:** Multimodal location identifiers and cross-source location reference  
 **Pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu  
-**Status:** **ONE-BATCH PROBE PREPARED; USER-RUN TEST PENDING; RIGHTS SCOPE UNRESOLVED**
+**Status:** **USER-RUN BOUNDED TECHNICAL AND DATA-QUALITY SCREEN COMPLETE; CONDITIONAL PASS FOR LOCATION REFERENCE; RIGHTS SCOPE UNRESOLVED**
 
 ## 1. Why this source
 
@@ -215,3 +215,86 @@ This batch does not test:
 - [UNECE Recommendation No. 16](https://unlocode.unece.org/recommendation16/)
 - [UNECE UN/LOCODE Terms and Conditions](https://unlocode.unece.org/terms/)
 - [UNECE UN/LOCODE overview](https://unece.org/trade/uncefact/unlocode)
+
+
+## 10. User-run results — 2026-12-25
+
+**Run ID:** \`20261225T064619Z\`  
+**Probe version:** \`1.0.0\`  
+**Outcome reported by probe:** \`ARCHIVE_VERIFIED_AND_CODE_LISTS_PARSED\`  
+**Total duration:** 16.931 seconds
+
+### F1/F2 — access and archive integrity: PASS
+
+- The official publications page returned HTTP 200 (11,337 bytes). The page text showed the official production edition as **2025-1** and the pre-release last-updated text as **November 5, 2026**.
+- The probe's \`production_edition_text\` field was null because its regular expression expected the spelling “UN/LOCODE Publication”, while the page's visible text says “UNLOCODE Publication”. The captured page excerpt nevertheless contains “UNLOCODE Publication - 2025-1”. This was a metadata extraction bug, not a provider or download failure; the probe regex has since been corrected.
+- The archive HEAD returned HTTP 200, ZIP content type and a length of 13,257,712 bytes.
+- The archive downloaded in 7.237 seconds. Download size matched the preflight Content-Length. SHA-256: \`387e0d18c574bc9114b525fc0315870ba8df32533861c695666f0f05ad3cd0bb\`.
+- ZIP CRC validation passed. The archive inventory contained three code-list CSV parts, plus the Access database, text, XML/RDF and subdivision reference files. The three CSV code-list parts were all decoded as UTF-8 with BOM support.
+- All 116,476 location rows parsed across the three CSV parts (54,895 + 27,664 + 33,917). Every nonempty code-list row had the expected 12 fields. The 249 country-header rows and 52 non-location support rows were counted separately from location records.
+
+### F3 — global schema and data-quality findings
+
+- **Code shape:** three records failed the published location-code rule because their three-character location element included the digit zero: \`DE 9B0\`, \`DE B90\` and \`IT 940\`. Recommendation 16 says numerals 2–9 may be used when letter combinations are exhausted; 0 and 1 should not be used. These are source-data anomalies, not parser failures.
+- **Function shape:** one record, Dubai (\`AE DXB\`), had \`1-345--6\`. The published function is an eight-position string with each function digit in its corresponding position; the 6 appears in position 8 rather than position 6. This is one source-data anomaly.
+- **IATA:** the single value flagged as malformed was \`---\` for McChord Air Force Base. It is a dash placeholder rather than a populated three-letter IATA code. The probe has been updated to count this separately as an unpopulated placeholder, not a malformed IATA value.
+- **Status:** the original probe counted 823 statuses as unknown: 815 \`QQ\` values and 8 \`UR\` values. Recommendation 16 (2020) lists current active statuses (\`AM\`, \`RL\`, \`RQ\`, \`XX\`) and its listed legacy statuses (\`AA\`, \`AC\`, \`AF\`, \`AI\`, \`AS\`, \`AQ\`, \`RN\`). The older UNECE column description documents \`QQ\` as “original entry not verified since date indicated”; it is therefore retained here as a historical code outside the 2020 Recommendation table, not conflated with \`UR\`. The 8 \`UR\` values remain unrecognized against the official status references checked and need manual review. The probe has been updated to separate current, listed-legacy, historical and unrecognized status values.
+- **Coordinates:** globally, 94,593 rows had a nonempty coordinate; 94,358 parsed and 235 did not.
+- **Duplicates:** 139 country/location keys occurred more than once globally. There were zero exact duplicate records by the probe's selected fields. India contained 1,341 rows but 1,339 unique country/location keys. The matched-row CSV shows \`INNSA\` twice with different name/change records. The submitted summary did not expose the complete India duplicate-key list, so the other excess occurrence cannot be identified from these outputs alone. The probe has been updated to emit all India duplicate keys separately rather than relying on a truncated global top-50 sample.
+- Date syntax had no invalid \`YYMM\` values. A valid YYMM value is a maintenance/reference date, not a full timestamp or proof that the location is currently operational.
+
+### F4/F5 — India and pilot usefulness
+
+- **India rows:** 1,341 across 1,339 unique country/location keys.
+- **Tamil Nadu rows:** 155. Ninety-five India rows had no subdivision value.
+- **India coordinates:** 918 records had a nonempty coordinate; 911 parsed and 7 did not. Thus 423 of 1,341 rows had no published coordinate, and only 67.9% of all India records had a parseable coordinate.
+- **Name search:** 44 candidate records matched all 11 configured target groups. This is intentionally a candidate search, not a count of 44 ports. It includes SEZs, postal facilities, logistics sites and other names containing a city term; each record must be interpreted using its code, function, status, subdivision, change indicator and remarks.
+- **Nearest coordinate-coded India locations:** \`INRYP\` Royapuram was nearest to the Chennai Port reference (1.462 km); \`INKAT\` Kattupalli was nearest to the Kamarajar reference (4.633 km). These are one-minute-resolution location points, not port gates or terminal coordinates.
+- **Chennai:** \`INMAA\` (Chennai, ex Madras) has maritime, rail, road, air and postal functions, status \`AA\`, and a coordinate 2.464 km from the Chennai Port reference. \`INRYP\` Royapuram is closer as a coordinate point, but its being nearest does not make it the Chennai Port identifier. \`INENR\` is not a Chennai alias; it is the separate Ennore location.
+- **Ennore / Kamarajar area:** \`INENR\` (Ennore) is marked with maritime function and status \`AA\`, which makes it a relevant area-level location reference. It has no published coordinates in this release. No row whose name is specifically “Kamarajar” was found in the 44 candidate matches.
+- **Kattupalli:** \`INKAT\` (Kattupalli) and \`INKTP\` (Kattupalli Port) are separate codes with coordinates about 4.633 km and 5.872 km from the Kamarajar reference. Do not substitute these Kattupalli records for Kamarajar Port.
+- **Other useful cross-reference examples:** \`INNSA\` identifies Jawaharlal Nehru / Nhava Sheva and appears twice in the candidate output with two name variants; \`INHAL\` identifies Haldia. Both maritime entries have no published coordinates in the matched records.
+
+### Function and status interpretation
+
+India's function-position counts are non-exclusive because one location may have several functions:
+
+| Function | Records | Share of 1,341 India rows |
+|---|---:|---:|
+| Maritime port (1) | 282 | 21.0% |
+| Rail terminal (2) | 125 | 9.3% |
+| Road terminal (3) | 612 | 45.6% |
+| Airport (4) | 135 | 10.1% |
+| Postal (5) | 10 | 0.7% |
+| Multimodal (6) | 444 | 33.1% |
+| Fixed transport installation (7) | 3 | 0.2% |
+| Historical border indicator (B) | 73 | 5.4% |
+
+The \`B\` indicator is a former border function, not a current transport mode. The most common India status was \`RL\` (690 rows, 51.5%). Recommendation 16 defines RL as a recognized location whose name/existence is confirmed, while relevance to international trade is not confirmed. A further 515 rows (38.4%) used legacy \`AA\`, meaning approved by a competent national government agency in the older status convention. Status codes must not be interpreted as real-time operational status.
+
+The India change field contained 1,330 blank values, six \`+\` additions, two \`#\` name changes, two \`|\` other changes and one \`X\` entry marked for deletion in the next issue. In the candidate output, \`INKOC\` (Kochi) carries \`X\`, so it should not be selected as a canonical location code. One \`INNSA\` row carries \`#\`, consistent with a location-name change. Preserve change records and do not deduplicate solely on the five-character code.
+
+### Final disposition
+
+**Conditional technical pass for a multimodal location-reference and cross-source matching role.** The publication and archive were reachable, the ZIP was intact, the three CSV parts parsed, and the release supplied 1,341 India records with usable names, codes, functions and subdivisions. It is worth retaining as a candidate cross-reference source.
+
+It is **not** sufficient for exact port/terminal mapping by itself. In the pilot:
+- Chennai can use \`INMAA\` as the broad city/trade-location reference, not a terminal identifier.
+- Ennore can use \`INENR\` as a broad maritime location reference, but its coordinate is absent.
+- Kattupalli has its own nearby codes and must remain distinct from Kamarajar Port.
+- Port-location coordinates are frequently absent and have one-minute resolution when present.
+
+The source adds standardized codes and multimodal context; it does not provide live operational events, terminal geometry, berth/gate positions or proof of port activity.
+
+**No production integration approval.** Dataset-specific rights for local/persistent storage, derived matching, dashboard display and redistribution remain unresolved. Preserve the release/version and attribution for research, and resolve the licensing scope before any integration or public output.
+
+### Post-run probe corrections (no second download required)
+
+The outputs have been reviewed against UNECE's current Data Attributes page and Recommendation 16. The following corrections have been committed to the probe for future reproducibility:
+1. Accept the publication page's visible “UNLOCODE Publication” spelling when extracting the production edition.
+2. Separate current status codes, listed legacy codes, historical \`QQ\`/\`RR\` codes and unrecognized values such as \`UR\`.
+3. Treat \`---\` in IATA as an empty placeholder rather than a malformed three-letter code.
+4. Emit the full India duplicate country/location-key list in the summary.
+5. Preserve the current run's findings as submitted; these code fixes do not silently rewrite or claim to regenerate the user's local output.
+
+Official interpretation references: [UNECE Data Attributes](https://unlocode.unece.org/docs/data-attributes/), [Recommendation 16](https://unlocode.unece.org/recommendation16/), and [UNECE legacy column description](https://service.unece.org/trade/locode/Service/LocodeColumn.htm).
