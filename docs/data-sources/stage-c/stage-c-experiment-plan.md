@@ -260,3 +260,12 @@ Stage C completion does not automatically select production sources. Stage D per
 
 
 **IMD user-run verification — 2026-12-25:** The user ran the 26-test offline suite (26/26 passed), displayed the no-network plan, and ran the default probe. Run `20261225T130035Z` correctly stopped with `BLOCKED_PROVIDER_AUTHORIZATION_NOT_CONFIRMED`, zero requests and no errors. This verifies the package and access safeguard only; it is not an IMD endpoint test. Do not rerun. Await explicit provider clarification for the current v1 routes and limited test-use permissions. See `reports/imd-marine-products.md`.
+
+
+### TomTom Traffic — bounded probe prepared
+
+- The user created a MyTomTom evaluation key with the Traffic API product selected. Keep it in the local `TOMTOM_API_KEY` environment variable; never paste or commit it.
+- The probe is capped at three sequential GETs: one Orbis v2 Incident Details bbox query and two legacy TomTom Maps v4 Flow Segment Data point queries near the Ennore and Kamarajar pilot areas.
+- Important distinction: current Orbis v2 documentation exposes incident details but documents flow as tiles; structured Flow Segment Data remains documented under Maps v4. Do not label the latter Orbis v2.
+- Run 11 offline tests, inspect `--show-plan`, then run the bounded probe. No retries, pagination, paid upgrades or key logging. Raw output stays local.
+- See `reports/tomtom-traffic.md`.
