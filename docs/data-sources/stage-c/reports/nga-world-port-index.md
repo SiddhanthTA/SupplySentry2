@@ -1,0 +1,203 @@
+# Stage C — NGA World Port Index (Pub. 150) Feasibility Test Plan
+
+**Research date:** 2026-12-25  
+**Branch:** \`phase-2/source-feasibility\`  
+**Source:** National Geospatial-Intelligence Agency (NGA), Maritime Safety Information  
+**Dataset:** World Port Index (WPI), Publication 150 — official \`UpdatedPub150.csv\`  
+**Source role:** Port reference attributes, coordinates and crosswalk validation  
+**Pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu  
+**Status:** **ONE-BATCH PROBE PREPARED; USER-RUN TEST PENDING**
+
+## 1. Why this source
+
+UN/LOCODE supplies standardized place identifiers and broad transport functions. The WPI may complement it with more detailed port reference information: port point coordinates, harbor type and size, port approach/depth characteristics, vessel size limits, facilities and services, and an explicit UN/LOCODE cross-reference where populated.
+
+The World Port Index is a **selected reference of major ports and shipping facilities**, not an exhaustive register of every coastal place, berth, terminal or inland freight site. It is maintained for maritime reference. It does not report live cargo volume, vessel positions, congestion, berth availability, port closures or real-time operating status.
+
+The WPI's main potential contribution to SupplySentry2 is a richer static maritime reference layer that can help describe and cross-reference port locations. The experiment must establish whether the current edition has useful, correctly located India records for Chennai, Ennore/Kamarajar and Kattupalli, and whether its port-specific attributes add enough beyond UN/LOCODE and OSM to justify retaining it.
+
+## 2. Official access route and publication format
+
+The selected route is the official NGA Maritime Safety Information download:
+
+- WPI publications/viewer page: [NGA World Port Index](https://msi.nga.mil/Publications/WPI)
+- Official current CSV download: [UpdatedPub150.csv](https://msi.nga.mil/api/publications/download?type=view&key=16920959%2FSFH00000%2FUpdatedPub150.csv)
+- Official field guide: [WPI Explanation of Data Fields](https://msi.nga.mil/api/publications/download?key=16920959%2FSFH00000%2FWPI_Explanation_of_Data_Fields.pdf&type=view)
+
+NGA's field guide describes the online viewer as replacing the previous WPI publication edition. It identifies the CSV as the official version of the WPI content and says the online content is updated monthly. The CSV is therefore selected instead of an old third-party archive or an older static shapefile.
+
+The exact live file size, Last-Modified, ETag and content type are **not assumed**. The probe checks these from the live download endpoint before fetching the file. It does not use an archived mirror or substitute an old copy when NGA is unavailable.
+
+## 3. What the WPI can contribute
+
+The official field guide includes the following classes of information (actual column labels are validated from the downloaded CSV):
+
+### Identity and location
+
+- World Port Index Number — the publisher's unique port/place identifier; the guide says WPI numbers remain consistent between updates.
+- Main Port Name and Alternate Port Name.
+- UN/LOCODE, where assigned.
+- Country Code.
+- Latitude and Longitude.
+- Region and water-body context.
+- Sailing Directions/publication and nautical chart references.
+
+### Harbor and vessel characteristics
+
+- Harbor size, type and use.
+- Shelter afforded.
+- Tidal range, entrance width and channel depth.
+- Anchorage depth and cargo-pier depth.
+- Oil-terminal and LNG-terminal depth.
+- Maximum vessel length, beam and draft.
+
+### Facilities, restrictions and services
+
+- Container, wharf, anchorage, oil and LNG terminal facilities.
+- Entrance restrictions such as tide, heavy swell, ice and other factors.
+- Pilotage, tug assistance and other port services.
+- Vessel Traffic Service and Traffic Separation Scheme fields.
+
+The field guide says “Yes”, “No” and “Unknown” are distinct values. **Unknown means information is unavailable; it is not equivalent to No.** The test preserves the provider's raw values. Numeric zeros are also counted separately rather than silently rewritten as missing.
+
+The field guide describes WPI coordinates as the location of the port. They are a port reference point, not a berth polygon, terminal gate, channel geometry or proof of the exact location of every facility in the record.
+
+## 4. Rights, attribution and disclaimer
+
+NGA/ArcGIS item metadata describes the WPI port data as **public domain**. The probe retains the source name, download URL, retrieval time and SHA-256. Include NGA attribution in research materials and retain the source disclaimer.
+
+The NGA metadata states that reproduction of NGA/NIMA/DMA products is not approved, authorized or endorsed by the U.S. Government, and that the government/NGA accepts no liability for accuracy or quality of the reproduction or use. This is not a warranty that individual fields are current, complete or operationally verified.
+
+The source is therefore suitable for local non-commercial academic feasibility testing without creating an account or obtaining editing access. This test does not grant permission to imply NGA endorsement or treat WPI data as a substitute for current official charts, Sailing Directions, Notices to Mariners or port-authority operational data.
+
+## 5. One consolidated local test batch
+
+A single Python 3.12 standard-library probe has been added:
+
+\`experiments/source-probes/stage-c/probe_nga_world_port_index.py\`
+
+It does not require an API key, free account, paid subscription or editor role. It does not access an authenticated editor service and does not modify PostgreSQL, production connectors, agents, frontend files or other application code.
+
+### F1 — official download access and metadata
+
+1. HEAD the official \`UpdatedPub150.csv\` endpoint once.
+2. Record HTTP status, content type, Content-Length, Content-Disposition, Last-Modified, ETag and final URL where exposed.
+3. Enforce a 50 MB file safety cap.
+4. Confirm disk space before download.
+5. Ask the user to type the exact word \`DOWNLOAD\` before one GET.
+
+No automatic retries are made. HTTP 401/403/429 are stop conditions. If HEAD is unsupported, the probe applies a conservative disk reserve and keeps the GET bounded by the 50 MB safety cap.
+
+### F2 — file integrity and CSV structure
+
+- Download the official CSV once, with a bounded timeout.
+- Record actual bytes, duration and SHA-256.
+- Decode UTF-8 with BOM support, or Windows-1252 if the file requires it.
+- Validate that the CSV has a header row and the required fields: WPI Number, Main Port Name, UN/LOCODE, Country Code, Latitude and Longitude.
+- Record the total number of columns, exact header names, row counts and row field-count distribution.
+- Detect rows containing extra CSV fields rather than silently ignoring them.
+
+The probe does not hard-code a fixed column count. NGA can extend the schema; the required fields and actual optional columns are reported separately.
+
+### F3 — global and India data quality
+
+Report:
+- global records and country-code/country-name distributions;
+- blank WPI IDs and UN/LOCODE values;
+- repeated WPI numbers and repeated UN/LOCODE values;
+- valid, missing/nonnumeric, out-of-range and zero/zero coordinates;
+- available attribute columns and field coverage.
+
+Filter India records using the WPI Country Code (GENC) and Country Name fields where present. Report India row count, unique WPI numbers, unique UN/LOCODEs, coordinate completeness, duplicate identifiers, and India distributions for the selected harbor/facility/restriction fields.
+
+Country Code is identified by the WPI field guide as GENC-based. Do not assume every country code is directly interchangeable with ISO values without validation.
+
+### F4 — pilot location search and UN/LOCODE crosswalk
+
+Search India main/alternate port names and WPI UN/LOCODE values for:
+- Chennai / Madras;
+- Ennore / Ennur / Kamarajar;
+- Kattupalli;
+- Royapuram;
+- Jawaharlal Nehru Port / Nhava Sheva / JNPT;
+- Haldia;
+- Tuticorin / Thoothukudi;
+- Kochi / Cochin;
+- Visakhapatnam / Vizag;
+- Mumbai and Kolkata.
+
+Also check the pilot UN/LOCODE candidates established in the completed UN/LOCODE experiment: \`INMAA\`, \`INENR\`, \`INKAT\`, \`INKTP\`, \`INNSA\`, \`INHAL\` and \`INRYP\`.
+
+A name match is a candidate only. A shared city name does not make two records the same port. A matched UN/LOCODE is a crosswalk signal, but still needs its name, country, coordinates and identifiers reviewed. Report multiple WPI rows sharing a UN/LOCODE instead of silently merging them.
+
+### F5 — coordinates and port attribute usefulness
+
+- Parse Latitude/Longitude as numeric decimal coordinates; validate latitude/longitude ranges.
+- Count missing, nonnumeric, out-of-range and (0,0) values separately.
+- Calculate approximate straight-line distance from each India WPI point to the two pilot port reference coordinates.
+- Identify the nearest India WPI point to Chennai and Kamarajar.
+- For candidate matches, preserve selected harbor type/size/use, channel and anchorage depths, cargo-pier depth, maximum vessel dimensions, container/oil/LNG facilities, entrance restrictions, pilotage and VTS/TSS values where those columns exist.
+- Report attribute completeness and observed value categories. Preserve Unknown, blank and zero distinctly.
+
+The distances are screening measures, not entrance or berth distances. Depths and vessel limits are reference attributes, not a live guarantee of safe draft, tide, channel clearance or current navigability. They must not be treated as operational authorization for a vessel movement.
+
+### F6 — local outputs
+
+The probe writes under:
+
+\`data/source-experiments/stage-c/nga-world-port-index/run_<UTC>/\`
+
+- \`summary.json\` — access metadata, integrity, schema, global/India counts, duplicate and coordinate diagnostics, India crosswalk/search candidates and selected attribute distributions.
+- \`india_wpi_candidates.csv\` — India rows matched by pilot names or the selected UN/LOCODE crosswalk list, with selected reference attributes and distance calculations.
+- \`india_attribute_coverage.csv\` — field population and observed value counts for selected WPI attributes.
+- \`schema_anomalies_sample.csv\` — bounded sample of structural/coordinate anomalies.
+- \`UpdatedPub150.csv\` — the downloaded source file.
+
+All outputs remain local and are excluded from Git. Do not commit or upload the CSV.
+
+## 6. Commands
+
+No installation step is required. Run from the repository root in Windows PowerShell:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_nga_world_port_index.py
+~~~
+
+Optional external-drive output (replace the example path with the actual mounted drive):
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_nga_world_port_index.py --output-dir "E:\SupplySentry2-StageC\nga-world-port-index"
+~~~
+
+The script checks the live file size and available disk space, then asks for \`DOWNLOAD\`. Docker and PostgreSQL are not required. No installation or credentials are required.
+
+## 7. Review and disposition criteria
+
+- **Access/integrity pass:** the official endpoint responds, the file downloads within the safety cap, SHA-256 is recorded and the CSV parses.
+- **Schema pass:** key fields exist and row structure is consistent; unexpected fields or format changes are reported.
+- **India coverage pass:** India port rows and useful names/coordinates can be identified without filtering out relevant records because of a country-code assumption.
+- **Crosswalk usefulness:** WPI UN/LOCODE values match meaningful India entries, including pilot candidates, with no unresolved high-impact duplication.
+- **Port-attribute usefulness:** WPI adds material port-specific attributes (for example, harbor characteristics, depths, vessel limits, facilities or approach restrictions) beyond UN/LOCODE and OSM.
+- **Conditional:** source parses, but pilot locations, coordinates, key attributes or identifiers are incomplete, duplicate or semantically uncertain.
+- **Fail for the intended role:** official access fails, schema is unusable, or WPI contributes no reliable port-reference information for the pilot.
+
+Do not retain WPI merely because it contains many columns. Stage D should quantify what it adds to the existing location and infrastructure references. No production integration approval is granted by this test.
+
+## 8. Explicit non-goals
+
+This batch does not test:
+- live vessel traffic, arrivals/departures, cargo throughput, berth occupancy or congestion;
+- port closures, current channel depth, dredging, tide windows or operational restrictions;
+- terminal polygons, berth-level coordinates or gate-level geometry;
+- vessel-routing or port-call planning;
+- authenticated WPI editing, data maintenance requests or account creation;
+- comparison against current nautical charts or port-authority operating notices;
+- a production database, port API, dashboard or monitoring connector.
+
+## 9. Official references
+
+- [NGA World Port Index (Pub. 150)](https://msi.nga.mil/Publications/WPI)
+- [Official WPI CSV download](https://msi.nga.mil/api/publications/download?type=view&key=16920959%2FSFH00000%2FUpdatedPub150.csv)
+- [WPI Explanation of Data Fields](https://msi.nga.mil/api/publications/download?key=16920959%2FSFH00000%2FWPI_Explanation_of_Data_Fields.pdf&type=view)
+- [NGA WPI Web Applications FAQ](https://msi.nga.mil/api/publications/download?key=16920959%2FSFH00000%2FWPIFAQ.pdf&type=view)
+- [NGA World Port Index viewer metadata and public-domain statement](https://www.arcgis.com/home/item.html?id=b04b76b94059436e93757c301c10026c)
