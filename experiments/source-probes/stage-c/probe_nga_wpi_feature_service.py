@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded live-query feasibility test for NGA's WPI ArcGIS Feature Service.
+r"""Bounded live-query feasibility test for NGA's WPI ArcGIS Feature Service.
 
 Run from the repository root:
     py -3.12 .\experiments\source-probes\stage-c\probe_nga_wpi_feature_service.py
