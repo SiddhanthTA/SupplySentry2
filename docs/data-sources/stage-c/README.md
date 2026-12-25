@@ -64,6 +64,7 @@ Google News RSS remains on hold pending a rights/automated-use clarification. UK
 - [NGA World Port Index Stage C test plan](reports/nga-world-port-index.md)
 - [OurAirports Stage C validation plan](reports/ourairports.md)
 - [IMF PortWatch Stage C validation plan](reports/imf-portwatch.md)
+- [IPA vessel-position Stage C validation plan](reports/ipa-vessel-position.md)
 - [Stage B2 candidate reconciliation matrix](../stage-b2/candidate-reconciliation-matrix.md)
 - [Stage B2 access and usage-rights register](../stage-b2/access-and-usage-rights-register.md)
 - [Stage B2 candidate report index](../stage-b2/candidate-reports/README.md)
@@ -91,7 +92,7 @@ The initial Stage C baseline is documentation-verified from Stage B2. Historical
 UN/LOCODE's user-run batch `20261225T064619Z` is complete. The 13.26 MB UNECE pre-release ZIP passed CRC validation and its three CSV parts parsed into 116,476 global location rows. India coverage was 1,341 rows / 1,339 unique codes, 44 candidate name matches and 911 parseable coordinates. Retain it as a conditional multimodal location-reference candidate, not terminal-level geocoding. Missing coordinates, duplicate/change records, historical statuses and unresolved dataset-specific usage terms are documented in the [UN/LOCODE Stage C validation report](reports/unlocode.md). The probe's metadata/status/IATA/duplicate handling has been refined from the review; no second download is required.
 
 NGA World Port Index is deferred, not rejected. The publication CSV endpoint returned HTTP 503 (`20261225T070837Z`); the official ArcGIS Feature Service then failed with `WinError 10054` using `urllib` (`20261225T072038Z`) and a 12-second read timeout using `requests` (`20261225T072742Z`). No WPI records were retrieved, so data quality and pilot coverage remain unassessed. Repeated retries are paused. WPI's potential incremental value is port-specific reference attributes such as depths, vessel limits, facilities, pilotage and VTS beyond UN/LOCODE/OSM, not live operations. Revisit only if a concrete gap remains after evaluating the core sources. See the [NGA WPI Stage C report](reports/nga-world-port-index.md).
-- **Batch 2 — maritime and port sources, one source at a time:** IMF PortWatch's bounded user-run technical screen is complete with a conditional pass for weekly aggregate/historical port context; the systematic-use rights gate remains open. Next is the IPA vessel-position report availability/continuity test. IMD marine products remain access/approval-gated.
+- **Batch 2 — maritime and port sources, one source at a time:** IMF PortWatch's bounded user-run technical screen is complete with a conditional pass for weekly aggregate/historical port context; the systematic-use rights gate remains open. The IPA dedicated report-index/PDF probe is prepared and its user-run test is next. IMD marine products remain access/approval-gated after IPA review.
 - **Batch 3 — road traffic:** TomTom Orbis Traffic v2 only if a user-owned free-tier key is available; no paid billing or plan change.
 - **Batch 4 — benchmarks:** Ministry of Ports statistics, UN Comtrade and USGS Mineral Commodity Summaries 2026.
 - **Batch 5 — conditional comparison:** USGS earthquake feed against GDACS over a matched time window.
@@ -214,3 +215,25 @@ The probe checks the current PortWatch port-reference layer and daily activity t
 
 The compact output is saved under `data/source-experiments/stage-c/imf-portwatch/` (or a folder supplied with `--output-dir`). It contains `summary.json` only; do not commit the experiment output. Share the complete terminal output and summary for review. The older Stage B2 multi-source `probe_pilot_region.ps1` and generic `probe_public_sources.ps1` are not the probes to run for this Stage C task. See the [IMF PortWatch Stage C report](reports/imf-portwatch.md).
 
+
+## IPA vessel-position reports local experiment
+
+A dedicated Stage C probe is prepared:
+
+`experiments/source-probes/stage-c/probe_ipa_vessel_position.py`
+
+Install the pinned PDF text-extraction dependency for Python 3.12:
+
+~~~powershell
+py -3.12 -m pip install -r .\experiments\source-probes\stage-c\requirements-ipa.txt
+~~~
+
+Run from the repository root in Windows PowerShell:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_ipa_vessel_position.py
+~~~
+
+The probe fetches the official reports index once and downloads at most five distinct dated PDFs, for a maximum of six sequential GET requests. It records the report `as on` date separately from the index listing date; saves original PDFs locally; checks PDF signatures, hashes and page counts; and extracts the text table using `pypdf` in layout/plain modes. It compares Chennai and Kamarajar berth/anchorage counts and remarks, inspects all expected port labels and the published TOTAL row, and reports date gaps and listing delays. No OCR, retries, pagination, bulk archive download or database changes are performed.
+
+Output is saved under `data/source-experiments/stage-c/ipa-vessel-position/` (or a folder supplied using `--output-dir`). It contains `summary.json` and a `pdfs/` folder. Keep these outputs local and do not commit the downloaded reports. Share the complete terminal output and summary for review. See the [IPA Stage C report](reports/ipa-vessel-position.md).
