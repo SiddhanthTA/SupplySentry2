@@ -1,8 +1,8 @@
 # Stage C — Practical Source Feasibility Experiment Plan
 
-**Date prepared:** 2026-12-24  
+**Date prepared:** 2026-12-25  
 **Research branch:** `phase-2/source-feasibility`  
-**Status:** Approved to proceed; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS bounded two-page audit completed; Geofabrik/OSM single-source test plan and probe prepared but not yet run; remaining portfolio tests pending  
+**Status:** Approved to proceed; Open-Meteo and AviationWeather.gov initial technical screens reviewed; GDACS bounded two-page audit completed; Geofabrik/OSM user-run technical screen complete with conditional static-reference pass; UN/LOCODE single-source test plan and probe prepared, user-run test pending; remaining portfolio tests pending  
 **Portfolio:** 14 validation items + 1 conditional comparator
 
 ## 1. Objective
