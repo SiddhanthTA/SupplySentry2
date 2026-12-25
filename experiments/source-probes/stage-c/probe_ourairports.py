@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded OurAirports reference-data snapshot and validation probe.
+r"""Bounded OurAirports reference-data snapshot and validation probe.
 
 Run from the repository root:
     py -3.12 .\experiments\source-probes\stage-c\probe_ourairports.py
@@ -54,7 +54,12 @@ DATASETS = {
 TARGET_AIRPORTS = {
     "Chennai": {"codes": ["VOMM", "MAA"], "role": "pilot airport"},
     "Mumbai": {"codes": ["VABB", "BOM"], "role": "fallback-region comparator"},
-    "Visakhapatnam": {"codes": ["VOVZ", "VTZ"], "role": "India coverage comparator"},
+    # The 2026 IATA-code transfer means these are two separate aerodromes, not duplicate airport records.
+    "Visakhapatnam — INS Dega (VOVZ)": {"codes": ["VOVZ"], "role": "legacy civil enclave / non-scheduled and military-use reference"},
+    "Bhogapuram — Alluri Sitarama Raju International Airport (VOVI / VTZ)": {
+        "codes": ["VOVI", "VTZ"],
+        "role": "current scheduled-commercial airport serving the Visakhapatnam region",
+    },
     "Kolkata": {"codes": ["VECC", "CCU"], "role": "India coverage comparator"},
     "Cochin": {"codes": ["VOCI", "COK"], "role": "India coverage comparator"},
 }
@@ -391,10 +396,17 @@ def main() -> int:
             "unexpected_airport_type_values": sorted({
                 row.get("type", "") for row in airports
                 if row.get("type", "") and row.get("type", "") not in {
-                    "balloonport", "closed_airport", "heliport", "large_airport",
+                    "balloonport", "closed", "closed_airport", "heliport", "large_airport",
                     "medium_airport", "seaplane_base", "small_airport"
                 }
             }),
+            "airport_type_dictionary_csv_mismatch": {
+                "documented_closed_value": "closed_airport",
+                "observed_csv_closed_value": "closed",
+                "observed_closed_rows": global_types.get("closed", 0),
+                "mismatch_present": global_types.get("closed", 0) > 0,
+                "note": "The OurAirports data dictionary lists closed_airport, while the downloaded CSV uses closed. This known provider-side documentation/data mismatch is recorded separately, not treated as corrupt data.",
+            },
             "unexpected_scheduled_service_values": sorted({
                 row.get("scheduled_service", "") for row in airports
                 if row.get("scheduled_service", "") and row.get("scheduled_service", "") not in {"yes", "no"}
