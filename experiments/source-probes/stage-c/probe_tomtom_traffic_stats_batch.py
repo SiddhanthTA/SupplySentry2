@@ -354,19 +354,6 @@ def run_inventory() -> int:
     if not expiry["read_permission_advertised"]:
         print("WARNING: token does not advertise read permission; listing may work, but a later file read may not.")
     print("SAS credential accepted for local use; value will not be printed or saved.")
-    del token
-
-    # Re-read the secret only inside this function, so it is never serialized.
-    token = getpass.getpass("Enter the same SAS token again to authorize the two bounded listings (input hidden): ")
-    try:
-        token = normalize_sas_token(token)
-    except ValueError as exc:
-        print(f"BLOCKED: {exc}")
-        return 2
-    expiry = sas_expiry_status(token)
-    if expiry["expired"]:
-        print("BLOCKED: the SAS token appears expired. No network requests made.")
-        return 2
 
     started = utc_now()
     results = []
