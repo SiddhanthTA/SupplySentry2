@@ -2,7 +2,7 @@
 
 **Research date:** 2026-12-25  
 **Branch:** `phase-2/source-feasibility`  
-**Status:** **APPROVED TO PROCEED — IN PROGRESS; MINISTRY MONTHLY CARGO CONFIGURED QUALITY GATE PASSED ON USER RETEST (ONE ALTERNATIVE-LAYOUT DIAGNOSTIC OPEN); UN COMTRADE LIVE USE RIGHTS-GATED; USGS MCS 2026 CSV RETRIEVED AND TARGET ROWS INSPECTED; OPTIONAL XML METADATA HTTP 502; UPDATED TESTS PENDING**
+**Status:** **APPROVED TO PROCEED — IN PROGRESS; MINISTRY MONTHLY CARGO CONFIGURED QUALITY GATE PASSED ON USER RETEST (ONE ALTERNATIVE-LAYOUT DIAGNOSTIC OPEN); UN COMTRADE LIVE USE RIGHTS-GATED; USGS MCS 2026 CSV RETRIEVED AND TARGET ROWS INSPECTED; OPTIONAL XML METADATA HTTP 502; UPDATED TESTS PASSED 13/13**
 **Portfolio:** 14 validation items + 1 conditional comparator  
 **Working pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu  
 **Fallback:** Mumbai–JNPA / Navi Mumbai
@@ -195,7 +195,7 @@ Run the updated offline suite from the repository root:
 py -3.12 .\experiments\source-probes\stage-c\test_usgs_mcs_2026.py
 ~~~
 
-The previous 11/11 test run was against v1.0.0. The updated suite contains 13 tests and still needs a user-run verification. **Do not rerun the live probe just to test this parser-only correction.** The existing run output is local under `data/source-experiments/stage-c/usgs-mcs-2026/run_20261225T122542Z/`; do not commit downloaded data or generated outputs. See the [USGS MCS 2026 report](reports/usgs-mcs-2026.md) for request logs, source scope, country coverage and interpretation limits.
+The user subsequently ran the updated v1.0.1 suite: **13/13 tests passed**. **Do not rerun the live probe just to test this parser-only correction.** The existing run output is local under `data/source-experiments/stage-c/usgs-mcs-2026/run_20261225T122542Z/`; do not commit downloaded data or generated outputs. See the [USGS MCS 2026 report](reports/usgs-mcs-2026.md) for request logs, source scope, country coverage and interpretation limits.
 
 
 ## Interpretation rules
