@@ -345,3 +345,17 @@ Output is saved under `data/source-experiments/stage-c/ipa-vessel-position/` (or
 - User-run plan mode made zero requests. Default probe run `20261225T130035Z` correctly stopped at `BLOCKED_PROVIDER_AUTHORIZATION_NOT_CONFIRMED` with 0/3 requests and no errors. This verifies the probe's fail-closed safeguard only, not the IMD endpoints.
 - Live access gate remains open. The probe requires explicit provider confirmation for the current v1 routes and this limited academic test; it makes zero requests by default and never saves raw response bodies or credential values.
 - See [IMD Marine Products report](reports/imd-marine-products.md).
+
+
+## TomTom Traffic Stage C experiment
+
+A bounded probe and 11 offline tests are prepared for the user-created evaluation key. The test makes at most three sequential GETs: one Orbis v2 Incident Details query covering the Chennai–Ennore–Kamarajar pilot bbox, plus two candidate Maps v4 Flow Segment Data point queries. Current Orbis v2 docs describe flow tiles, while structured segment data remains documented under Maps v4; the report keeps these API generations separate. Run from repository root:
+
+~~~powershell
+$env:TOMTOM_API_KEY = Get-Clipboard
+py -3.12 .\\experiments\\source-probes\\stage-c\\test_tomtom_traffic.py
+py -3.12 .\\experiments\\source-probes\\stage-c\\probe_tomtom_traffic.py --show-plan
+py -3.12 .\\experiments\\source-probes\\stage-c\\probe_tomtom_traffic.py
+~~~
+
+The clipboard command is only needed if this PowerShell session was restarted. Do not print, paste into chat, or commit the key. Keep the generated `summary.json` and raw JSON outputs local; send only terminal output and `summary.json` for review. See [TomTom Traffic Stage C report](reports/tomtom-traffic.md).
