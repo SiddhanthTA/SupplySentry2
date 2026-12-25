@@ -66,6 +66,14 @@ Table 2 lists all-major-port cargo by commodity category, including POL crude/pr
 
 The Table 2 page does not contain a port identifier or a port dimension. Its commodity totals cannot be joined to the Chennai/Kamarajar rows in Table 1. Generic labels such as “Other Ores” do not identify a specific mineral and must not be interpreted as lithium, nickel, cobalt, graphite, copper or rare-earth cargo.
 
+## 2A. Live publication-index and current-layout recheck — 2026-12-25
+
+The official [TRW publication index](https://shipmin.gov.in/node/2017) was rechecked during preparation of the user-run batch. It currently lists the November 2026 Major Ports report and the October 2026 Major report as the two latest distinct Major Ports periods. The October entry omits the words “Ports” in its description, confirming why the probe must exclude Non-Major entries without requiring one exact title string.
+
+The official [November 2026 PDF](https://shipmin.gov.in/sites/default/files/Cargo%20handled%20at%20Major%20Ports%20November%202026.pdf) has 10 pages. Its title period is on page 1, Table 1 is on page 9 and Table 2 is on page 10. The prepared probe's heading-based page detection is the primary method; its bounded ten-page fallback uses zero-based page indexes 8 and 9. The report's Table 1 contains separate Chennai and Kamarajar rows, and Table 2 keeps container tonnes and TEUs as different measures. The official PDF's text layer confirms the table labels and current-month/yield-to-date field layout used by the parser.
+
+This was a documentation and parser-design recheck only. **No live probe request or local execution was performed as part of this recheck.** The user-run probe remains pending. The latest report periods are discovered dynamically at execution time, so the user should rely on the run's own `summary.json`, not assume November/October will still be the latest when they run it.
+
 ## 3. Usage terms and interpretation
 
 ### Copyright
