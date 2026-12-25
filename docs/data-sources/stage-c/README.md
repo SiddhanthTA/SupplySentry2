@@ -200,15 +200,15 @@ The probe downloads four official UTF-8 CSV snapshots once each (airports, runwa
 
 The dedicated single-source probe is:
 
-\`experiments/source-probes/stage-c/probe_imf_portwatch.py\`
+`experiments/source-probes/stage-c/probe_imf_portwatch.py`
 
 Run it from the repository root in Windows PowerShell:
 
 ~~~powershell
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_imf_portwatch.py
+py -3.12 .\experiments\source-probes\stage-c\probe_imf_portwatch.py
 ~~~
 
 The probe checks the current PortWatch port-reference layer and daily activity table, searches only Indian Chennai/Madras/Kamarajar/Ennore-name candidates, then retrieves a count, oldest record and up to five latest daily rows for at most three candidate Port IDs. It makes at most 12 sequential GET requests, has no automatic retries, and does not bulk-download the historical series. An Ennore-only name is explicitly kept as an identity-review candidate, not automatically treated as Kamarajar Port.
 
-The compact output is saved under \`data/source-experiments/stage-c/imf-portwatch/\` (or a folder supplied with \`--output-dir\`). It contains \`summary.json\` only; do not commit the experiment output. Share the complete terminal output and summary for review. The older Stage B2 multi-source \`probe_pilot_region.ps1\` and generic \`probe_public_sources.ps1\` are not the probes to run for this Stage C task. See the [IMF PortWatch Stage C report](reports/imf-portwatch.md).
+The compact output is saved under `data/source-experiments/stage-c/imf-portwatch/` (or a folder supplied with `--output-dir`). It contains `summary.json` only; do not commit the experiment output. Share the complete terminal output and summary for review. The older Stage B2 multi-source `probe_pilot_region.ps1` and generic `probe_public_sources.ps1` are not the probes to run for this Stage C task. See the [IMF PortWatch Stage C report](reports/imf-portwatch.md).
 
