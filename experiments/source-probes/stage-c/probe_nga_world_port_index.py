@@ -93,6 +93,8 @@ ATTRIBUTE_FIELDS = (
     "Harbor Type",
     "Harbor Use",
     "Shelter Afforded",
+    "Tidal Range (m)",
+    "Entrance Width (m)",
     "Channel Depth (m)",
     "Anchorage Depth (m)",
     "Cargo Pier Depth (m)",
@@ -132,8 +134,6 @@ NUMERIC_FIELDS = (
     "Maximum Vessel Beam (m)",
     "Maximum Vessel Draft (m)",
 )
-
-YES_NO_UNKNOWN = {"YES", "NO", "UNKNOWN", "Y", "N", "U"}
 
 # NGA's Explanation of Data Fields lists human-readable field names first and
 # the actual downloaded CSV aliases in brackets. Resolve both forms instead
@@ -384,7 +384,6 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
     lon_field = fields["Longitude"]
 
     rows_total = 0
-    india_rows = []
     india_count = 0
     country_code_counts = Counter()
     country_name_counts = Counter()
@@ -406,10 +405,12 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
     unlocode_crosswalk = Counter()
     india_valid_coordinates = 0
     india_missing_coordinates = 0
+    india_nonnumeric_coordinates = 0
     india_invalid_coordinates = 0
     india_zero_coordinates = 0
     global_valid_coordinates = 0
     global_missing_coordinates = 0
+    global_nonnumeric_coordinates = 0
     global_invalid_coordinates = 0
     global_zero_coordinates = 0
 
@@ -465,9 +466,12 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
         lat, lat_error = parse_number(record.get(lat_field) or "")
         lon, lon_error = parse_number(record.get(lon_field) or "")
         coord_error = None
-        if lat is None or lon is None:
-            coord_error = "MISSING_OR_NON_NUMERIC"
+        if lat_error == "BLANK" or lon_error == "BLANK":
+            coord_error = "MISSING"
             global_missing_coordinates += 1
+        elif lat_error or lon_error:
+            coord_error = "NON_NUMERIC_OR_NON_FINITE"
+            global_nonnumeric_coordinates += 1
         elif not (-90 <= lat <= 90 and -180 <= lon <= 180):
             coord_error = "OUT_OF_RANGE"
             global_invalid_coordinates += 1
@@ -494,8 +498,10 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
         if unlocode:
             india_unlocodes[unlocode] += 1
 
-        if coord_error == "MISSING_OR_NON_NUMERIC":
+        if coord_error == "MISSING":
             india_missing_coordinates += 1
+        elif coord_error == "NON_NUMERIC_OR_NON_FINITE":
+            india_nonnumeric_coordinates += 1
         elif coord_error == "OUT_OF_RANGE":
             india_invalid_coordinates += 1
             if len(anomalies) < max_anomalies:
@@ -636,14 +642,7 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
         "latitude_decimal", "longitude_decimal", "coordinate_issue",
         "km_to_chennai_reference", "km_to_kamarajar_reference",
         "matched_target_groups",
-        *[name for name in ATTRIBUTE_FIELDS if name in (
-            "Harbor Size", "Harbor Type", "Harbor Use", "Channel Depth (m)",
-            "Anchorage Depth (m)", "Cargo Pier Depth (m)", "Maximum Vessel Draft (m)",
-            "Facilities - Container", "Facilities - Oil Terminal", "Facilities - LNG Terminal",
-            "Facilities - Wharves", "Facilities - Anchorage",
-            "Entrance Restriction - Tide", "Entrance Restriction - Heavy Swell",
-            "First Port of Entry", "Vessel Traffic Service",
-        )],
+        *ATTRIBUTE_FIELDS,
         *[name for name in NUMERIC_FIELDS if name not in {"Latitude", "Longitude"}],
     ]))
     write_csv(run_dir / "india_wpi_candidates.csv", candidate_rows, candidate_fields)
@@ -676,7 +675,8 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
             "records_with_blank_wpi_number": blank_wpi_ids,
             "records_with_blank_unlocode": blank_unlocodes,
             "records_with_valid_coordinates": global_valid_coordinates,
-            "records_with_missing_or_nonnumeric_coordinates": global_missing_coordinates,
+            "records_with_missing_coordinates": global_missing_coordinates,
+            "records_with_nonnumeric_or_nonfinite_coordinates": global_nonnumeric_coordinates,
             "records_with_out_of_range_coordinates": global_invalid_coordinates,
             "records_with_zero_zero_coordinates": global_zero_coordinates,
             "duplicate_wpi_number_keys": len(duplicate_wpi_ids),
@@ -691,7 +691,8 @@ def analyze_csv(csv_path: Path, run_dir: Path) -> dict:
             "unique_unlocodes": len(india_unlocodes),
             "country_codes_observed": dict(sorted(india_country_codes.items())),
             "records_with_valid_coordinates": india_valid_coordinates,
-            "records_with_missing_or_nonnumeric_coordinates": india_missing_coordinates,
+            "records_with_missing_coordinates": india_missing_coordinates,
+            "records_with_nonnumeric_or_nonfinite_coordinates": india_nonnumeric_coordinates,
             "records_with_out_of_range_coordinates": india_invalid_coordinates,
             "records_with_zero_zero_coordinates": india_zero_coordinates,
             "duplicate_wpi_number_keys": duplicate_india_wpi_ids,
@@ -814,8 +815,10 @@ def main() -> int:
         print(f"Rows: {analysis['rows_total']} | headers: {analysis['csv_header_count']}")
         print(f"India rows: {india_data['records']}")
         print(f"Candidate rows: {india_data['candidate_records']}")
-        print(f"India valid/missing/invalid coordinates: {india_data['records_with_valid_coordinates']}/"
-              f"{india_data['records_with_missing_or_nonnumeric_coordinates']}/"
+        print(f"India valid/missing/nonnumeric/out-of-range coordinates: "
+              f"{india_data['records_with_valid_coordinates']}/"
+              f"{india_data['records_with_missing_coordinates']}/"
+              f"{india_data['records_with_nonnumeric_or_nonfinite_coordinates']}/"
               f"{india_data['records_with_out_of_range_coordinates']}")
         print(f"Duplicate India WPI numbers: {len(india_data['duplicate_wpi_number_keys'])}")
         print(f"Duplicate India UN/LOCODEs: {len(india_data['duplicate_unlocode_keys'])}")
