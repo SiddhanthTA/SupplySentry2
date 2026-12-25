@@ -28,7 +28,7 @@ The probe was refined after result review to parse the publication edition text 
 
 The consolidated WPI probe and report are prepared. The first user-run direct CSV endpoint attempt, `20261225T070837Z`, received HTTP 503 during its one HEAD preflight. It stopped before downloading any WPI data. This is an endpoint-availability result only; schema and data quality remain untested.
 
-NGA's [official WPI Viewer](https://fgmod.nga.mil/apps/WPI-Viewer/) provides a second official delivery route. Download/export the **complete WPI dataset as CSV** from that Viewer. Do not filter the map or export only selected India records, because the probe also checks global structure and country coverage.
+NGA's [official WPI Viewer](https://fgmod.nga.mil/apps/WPI-Viewer/) provides a second official delivery route. In the Viewer, open the **WPI Data Download** tool, set **File Format** to **CSV**, leave the filter and area-of-interest options unused, and start the download. This exports the full dataset. Do not filter the map or export only selected India records, because the probe also checks global structure and country coverage.
 
 Then parse the local export with the updated probe:
 
