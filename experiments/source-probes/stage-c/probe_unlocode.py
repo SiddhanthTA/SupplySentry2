@@ -344,6 +344,7 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
     invalid_date_count = 0
     function_status_swaps = 0
     records_with_extra_fields = 0
+    short_support_rows_skipped = 0
     coordinate_nonempty = 0
     coordinate_valid = 0
     coordinate_invalid = 0
@@ -401,6 +402,19 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
                     continue
 
                 if len(row) < 12:
+                    is_country_support_row = (
+                        len(row) == 2
+                        and (
+                            row[0].strip().casefold() in {"country", "country code"}
+                            or (
+                                re.fullmatch(r"[A-Za-z]{2}", row[0].strip()) is not None
+                                and bool(row[1].strip())
+                            )
+                        )
+                    )
+                    if is_country_support_row:
+                        short_support_rows_skipped += 1
+                        continue
                     if len(anomaly_rows) < max_anomaly_rows:
                         anomaly_rows.append({
                             "source_file": member_name,
@@ -631,6 +645,7 @@ def parse_code_lists(archive_path: Path, run_dir: Path) -> dict:
             "records_with_invalid_yymm_date": invalid_date_count,
             "records_with_function_status_columns_swapped": function_status_swaps,
             "records_with_extra_fields_beyond_12": records_with_extra_fields,
+            "short_country_support_rows_skipped": short_support_rows_skipped,
             "records_with_coordinates": coordinate_nonempty,
             "coordinates_parsed": coordinate_valid,
             "coordinates_unparsed_or_invalid": coordinate_invalid,
