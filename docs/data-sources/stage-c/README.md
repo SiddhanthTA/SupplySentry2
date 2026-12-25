@@ -1,6 +1,6 @@
 # Stage C — Practical Source Feasibility Experiments
 
-**Research date:** 2026-12-24  
+**Research date:** 2026-12-25  
 **Branch:** `phase-2/source-feasibility`  
 **Status:** **APPROVED TO PROCEED — IN PROGRESS**  
 **Portfolio:** 14 validation items + 1 conditional comparator  
