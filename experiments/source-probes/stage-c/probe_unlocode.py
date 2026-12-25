@@ -77,7 +77,7 @@ FUNCTION_ALLOWED = (
 )
 KNOWN_STATUSES = {
     "AM", "RL", "RQ", "XX",
-    "AA", "AC", "AF", "AI", "AS", "AQ", "RN", "RR", "QQ",
+    "AA", "AC", "AF", "AI", "AS", "AQ", "RN",
 }
 KNOWN_CHANGE_INDICATORS = {"", "+", "#", "X", "|", "=", "!"}
 COORDINATE_RE = re.compile(r"^(\d{2})(\d{2})([NS])\s+(\d{3})(\d{2})([EW])$")
