@@ -28,6 +28,8 @@ NGA's field guide describes the online viewer as replacing the previous WPI publ
 
 The exact live file size, Last-Modified, ETag and content type are **not assumed**. The probe checks these from the live download endpoint before fetching the file. It does not use an archived mirror or substitute an old copy when NGA is unavailable.
 
+**CSV schema note:** NGA's PDF field guide shows a plain-language field label followed by the actual exported CSV name in brackets. For example, WPI Number is `wpinumber`, Main Port Name is `main_port_`, Alternate Port Name is `alternate_`, UN/LOCODE is `unlocode` and Country Code is `countryCode`. Latitude and Longitude retain those exact names. The probe maps the field-guide labels to these real CSV aliases and records the resolved headers in `summary.json`. This avoids treating the PDF's explanatory labels as literal CSV column names.
+
 ## 3. What the WPI can contribute
 
 The official field guide includes the following classes of information (actual column labels are validated from the downloaded CSV):
