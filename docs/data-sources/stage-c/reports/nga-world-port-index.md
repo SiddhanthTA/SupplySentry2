@@ -8,6 +8,8 @@
 **Pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu  
 **Status:** **DIRECT CSV ENDPOINT RETURNED HTTP 503; OFFICIAL VIEWER-EXPORT FALLBACK PREPARED; DATA TEST PENDING**
 
+**New primary access test:** NGA's WPI Viewer is backed by a separate public ArcGIS Feature Service. A dedicated direct-query probe is now available at `experiments/source-probes/stage-c/probe_nga_wpi_feature_service.py`. It checks service/layer metadata, field schema, record count, then retrieves the complete dataset in ordered pages (maximum 3,000 records per request; 50,000-record safety cap), validating stable ObjectIDs and saving local JSON/CSV plus a summary. It uses no API key, retries, paid service, database or production code. This is the preferred automation-feasibility test.
+
 ## 1. Why this source
 
 UN/LOCODE supplies standardized place identifiers and broad transport functions. The WPI may complement it with more detailed port reference information: port point coordinates, harbor type and size, port approach/depth characteristics, vessel size limits, facilities and services, and an explicit UN/LOCODE cross-reference where populated.
@@ -69,6 +71,31 @@ The official field guide includes the following classes of information (actual c
 The field guide says “Yes”, “No” and “Unknown” are distinct values. **Unknown means information is unavailable; it is not equivalent to No.** The test preserves the provider's raw values. Numeric zeros are also counted separately rather than silently rewritten as missing.
 
 The field guide describes WPI coordinates as the location of the port. They are a port reference point, not a berth polygon, terminal gate, channel geometry or proof of the exact location of every facility in the record.
+
+## Direct ArcGIS Feature Service test
+
+The official WPI Viewer exposes a separate ArcGIS Feature Service endpoint:
+
+`https://vcps.nga.mil/nauticalpubs-feature/rest/services/WPI/World_Port_Index_Viewer/FeatureServer`
+
+The dedicated probe tests this service directly rather than relying on the publication CSV download URL. It performs:
+
+1. Service metadata request and layer discovery.
+2. Layer schema, ObjectID, geometry and query-capability inspection.
+3. A count-only query.
+4. Complete ordered retrieval in pages of at most 3,000 records, subject to a 50,000-record safety cap.
+5. ObjectID completeness/uniqueness checks.
+6. Local JSON and CSV output with SHA-256 for the retrieved JSON.
+
+Run from the repository root:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\probe_nga_wpi_feature_service.py
+~~~
+
+Expected outputs are under `data/source-experiments/stage-c/nga-wpi-feature-service/run_<UTC>/`: `summary.json`, `features.json`, and `features.csv`. Share the terminal output and `summary.json`; share `features.csv` only if requested for deeper content analysis. Do not commit raw service output.
+
+This probe is deliberately a feasibility test, not a production connector. A successful query proves technical access only. Before automation approval, also review service update cadence, request limits, data attribution/reuse rights, and whether full-dataset polling is preferable to incremental queries. The probe does not assume the service supports change tracking.
 
 ## 4. Rights, attribution and disclaimer
 
