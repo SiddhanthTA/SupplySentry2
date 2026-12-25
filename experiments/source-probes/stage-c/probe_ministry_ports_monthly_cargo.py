@@ -469,12 +469,15 @@ def parse_commodity_table(text: str) -> dict:
             candidate = " ".join(candidate_lines)
             if not candidate:
                 continue
-            previous_line = lines[start - 1].strip().casefold() if start > 0 else ""
+            previous_line = next(
+                (lines[index].strip().casefold() for index in range(start - 1, -1, -1) if lines[index].strip()),
+                "",
+            )
             # In the source table "Food Grains excluding Pulses" may wrap so
             # that "Pulses" starts the numeric continuation line. Do not parse
             # that continuation as the separate Pulses commodity row.
             if (
-                re.match(r"^Pulses\\s+[-+]?\\d", candidate_lines[0], re.IGNORECASE)
+                re.match(r"^Pulses\s+[-+]?\d", candidate_lines[0], re.IGNORECASE)
                 and previous_line.endswith("excluding")
             ):
                 continue
