@@ -238,6 +238,10 @@ def request_one(spec: dict, opener=None, previous_vomm_timestamp=None) -> dict:
             result["outcome"] = "UNEXPECTED_HTTP_STATUS"
             result["error"] = f"Expected HTTP 200 or valid HTTP 204, received {result['http_status']}."
             return result
+        if not body:
+            result["outcome"] = "HTTP_200_EMPTY_BODY"
+            return result
+
         try:
             payload = json.loads(body.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
