@@ -4,7 +4,7 @@
 **Branch:** `phase-2/source-feasibility`  
 **Pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu, India  
 **Decision:** **TomTom deselected. Evaluate Reclaim.city as the first alternative traffic feed; retain OSM/GCC as road-network references; assess Chennai trajectory datasets for offline research only.**  
-**Stage status:** Reclaim.city official documentation and city-catalogue coverage verified; bounded probe v1.0.0 and 36 offline tests prepared; user-run endpoint/data-quality validation pending.
+**Stage status:** Reclaim.city documentation and catalogue verified; bounded probe v1.0.0 user-run on 2026-12-26 (8/8 HTTP 200); technical retrieval/parser screen passed, but corridor coverage/data utility remain conditional; v1.0.1 offline test rerun pending.
 
 ---
 
@@ -146,7 +146,7 @@ py -3.12 .\experiments\source-probes\stage-c\probe_reclaim_city_traffic.py
 
 The offline tests and plan mode make no network requests. The live run uses no API key/account, retries, pagination, paid access or database changes. It stops on access/rate-limit responses. Keep generated output local under `data/source-experiments/stage-c/reclaim-city-traffic/`; do not commit it. Share the complete terminal output, `summary.json` and `bus_speeds.csv` if produced for review.
 
-The package is prepared but has **not** been user-run. No live speed, active-alert or history request has been made yet. Do not call Reclaim.city a technical pass until actual response quality, freshness and both port corridors have been reviewed. A city-wide median is not a substitute for corridor coverage.
+The package was user-run as `20261226T074158Z`. All eight requests returned HTTP 200. The speed queries returned 250 Chennai Port and 13 Kamarajar Port valid LineStrings (263 unique road IDs); Chennai reached the 250-feature cap. Both active-alert queries were empty; the 30-day history returned one Chennai scheduled diversion with geometry 4,799.9 m from the Chennai Port reference point and no Kamarajar record. The `/chennai` summary endpoint returned 200 but its fields were not recognized by the compact parser. The retrieval/parser screen therefore passes for the returned sample, while completeness, currentness and port-corridor usefulness remain conditional. The first offline test run produced 35 passes and one assertion error caused by an incorrect test reference to the plan dictionary; v1.0.1 fixes it and removes a non-fatal docstring warning. Rerun only the offline suite; do not repeat live retrieval. A city-wide median is not a substitute for corridor coverage.
 
 ---
 
@@ -447,4 +447,4 @@ If no candidate passes these gates, retain road geometry and source-backed alert
 
 ---
 
-**Evidence accounting:** This report contains documentation-based alternative-source research and records the new Reclaim.city probe/test preparation. During this preparation, only the public city catalogue was queried to verify current Chennai flags and bbox; no `/speeds`, `/alerts` or `/alerts/history` endpoint was called and no dataset was downloaded. Reclaim.city user-run Stage C validation is pending. SPT, IHMCL, IUDX, GCC KML and supplementary crash data remain to be tested or rights-checked as stated above.
+**Evidence accounting:** This report includes documentation research and the user-run Reclaim.city Stage C sample described in Section 3.5. The eight API requests were executed by the user; no further requests were made during the report update. The uploaded bus-speed GeoJSON and CSV were inspected; police alert content was not retained. SPT, IHMCL, IUDX, GCC KML and supplementary crash data remain to be tested or rights-checked as stated above.
