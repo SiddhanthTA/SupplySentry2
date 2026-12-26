@@ -3,7 +3,7 @@
 **Branch:** `phase-2/source-feasibility`  
 **Working pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu  
 **Mandatory modes:** Maritime, Road and Air; rail remains optional  
-**Current phase:** D1 — evidence consolidation
+**Current phase:** D1 complete; D2 is next
 
 ## Purpose
 
@@ -11,7 +11,7 @@ Stage D converts the Stage C feasibility record into a reconciled, source-by-sou
 
 | Substage | Purpose | Status |
 |---|---|---|
-| D1 | Reconcile Stage C findings, evidence provenance, source semantics, limitations and open gates | **In progress / evidence register drafted** |
+| D1 | Reconcile Stage C findings, evidence provenance, source semantics, limitations and open gates | **Complete — evidence register committed; report-sync and Stage C close-out items carried forward** |
 | D2 | Evaluate each source individually against agreed criteria | Not started |
 | D3 | Compare complementary combinations and overlap | Not started |
 | D4 | Identify the smallest viable source portfolio covering Maritime, Road and Air | Not started |
