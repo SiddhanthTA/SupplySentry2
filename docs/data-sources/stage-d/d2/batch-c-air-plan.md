@@ -118,7 +118,7 @@ The `--confirm-bounded-test` switch is an explicit local operator gate before th
 - A TAF segment count or a field-presence check is not forecast-accuracy validation.
 - A weather observation or forecast is not proof of flight delay, cancellation, closure, runway restriction or cargo disruption.
 - A station-ID mismatch is flagged and not attributed to the requested airport.
-- HTTP 204, HTTP errors, empty JSON, malformed JSON, API error objects and unexpected response shapes remain separate outcomes.
+- HTTP 204, unexpected HTTP statuses, an empty HTTP-200 body, malformed JSON, valid JSON with zero records, API error objects and unexpected response shapes remain separate outcomes.
 - One D2 snapshot across six stations does not establish repeatability at the five non-VOMM airports. Only VOMM has a prior Stage C sample for a qualitative progression comparison.
 
 ## 4. OurAirports — offline reuse and integrity checks
