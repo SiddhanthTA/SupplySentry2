@@ -73,8 +73,17 @@ The comprehensive Stage A–D4 report is prepared after D4 and covers discovery,
 
 D1 remains the consolidated Stage C evidence baseline. Stage C is not formally closed; outstanding permission and evidence-synchronization items remain visible. D2 does not silently close Stage C or approve sources for production integration.
 
-## Completed batch
+## Batch plans and completion records
+
+### D2-A — Maritime
 
 - [D2-A maritime batch plan and runbook](batch-a-maritime-plan.md)
 - [D2-A maritime individual source evaluations](batch-a-evaluation.md)
-- [D2 progress matrix](d2-progress-matrix.md)
+- D2-A completed as an individual evaluation batch; outcomes remain provisional until D3/D4.
+
+### D2-B — Road
+
+- [D2-B road batch plan and runbook](batch-b-road-plan.md)
+- D2-B preparation is committed. It includes offline tests and analysis for the existing OSM/Reclaim evidence, a two-request Reclaim city bus-speed follow-up, and reuse of the already tested Mappls result. **Awaiting user-run outputs; no D2-B source evaluation is marked complete yet.**
+
+See [D2 progress matrix](d2-progress-matrix.md) for batch status.
