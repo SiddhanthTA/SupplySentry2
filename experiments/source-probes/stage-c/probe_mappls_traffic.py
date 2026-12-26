@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Permission-aware, bounded Mappls World traffic feasibility probe.
+r"""Permission-aware, bounded Mappls World traffic feasibility probe.
 
 Run from repository root:
     py -3.12 .\experiments\source-probes\stage-c\probe_mappls_traffic.py --show-plan

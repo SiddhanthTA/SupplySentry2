@@ -3,8 +3,8 @@
 **Research date:** 2026-12-26  
 **Branch:** `phase-2/source-feasibility`  
 **Pilot:** Chennai Port and Kamarajar Port, Tamil Nadu, India  
-**Evidence state:** **DOCUMENTATION_VERIFIED; OFFLINE_PROBE_AND_TESTS_PREPARED; NO LIVE REQUESTS MADE**  
-**Decision:** Proceed only with the five-request, no-retention technical screen after the operator has reviewed the Mappls World terms and confirmed the specific test is permitted. Do not approve integration on the basis of this screen.
+**Evidence state:** **DOCUMENTATION_VERIFIED; OFFLINE_TESTS_USER_RUN_PASS_18_OF_18; LIVE_COVERAGE_REQUEST_HTTP_401; PORT FLOW/INCIDENT ENDPOINTS NOT CALLED**  
+**Decision:** The offline test package passes, but the live screen is currently blocked by HTTP 401 at the first coverage request. Do not retry until the exposed credential has been revoked/rotated and the account's Mappls World product entitlement/key configuration has been checked. Do not approve integration on the basis of this screen.
 
 ---
 
@@ -133,3 +133,12 @@ Even a measured-live result is not enough for production selection. We would sti
 ## 7. Evidence accounting
 
 This report is based on official documentation and repository-level probe preparation on 2026-12-26. **No Mappls API key was used and no Mappls live API request was made by this research.** All location and request envelopes are project-defined test inputs, not provider coverage claims.
+
+
+## 9. User-run result — 2026-12-26
+
+The user ran the offline suite successfully: **18/18 passed**. The `--show-plan` output confirmed five maximum sequential requests and zero plan-mode network calls. The first live attempt without an environment key correctly returned `BLOCKED_MISSING_API_KEY` without a request. After an API key was supplied, the probe made exactly one request to `/v1/coverage`; the server returned **HTTP 401**, and the probe stopped with `BLOCKED_ACCESS_OR_RATE_LIMIT`. No flow or incident endpoint was called for either port. The authentication/entitlement cause is not established from the status code alone. Do not infer that Chennai/Kamarajar coverage is absent.
+
+The user pasted the API key in the conversation output. Treat it as compromised: revoke or rotate it before any further use. Then check in the Mappls account that the replacement credential belongs to the Mappls World Platform project, is active, and is entitled to the documented provisioned-data endpoints. Do not repeat the live request until the account/key configuration is verified. Do not paste the replacement key into chat.
+
+The user also reported a non-fatal Python `SyntaxWarning` caused by the Windows command path in the module docstring. The module docstring is now raw (`r"""..."""`) to prevent the invalid-escape warning. The 18/18 test result remains valid; rerun the offline suite after pulling the docstring-only correction if desired.

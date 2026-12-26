@@ -476,3 +476,12 @@ See [ArcGIS Traffic Map Service Stage C report](arcgis-traffic-service.md). No t
 3. Run the ArcGIS offline suite and show-plan only. A live screen is not authorized by this research; obtain written Esri approval and suitable output-analysis rights first.
 
 The expected comparison is not "which provider has traffic data somewhere". It is whether a legally usable source returns sufficiently fresh, measured traffic or incidents within each pilot port approach, at a cost and usage level this student project can sustain. If neither external provider clears the access and rights gates, retain Reclaim.city as a bus-speed context proxy and explicitly document the missing general/freight traffic layer instead of stretching a weak signal into a truck-traffic claim.
+
+
+## 16. User-run result — Mappls and ArcGIS (2026-12-26)
+
+All offline tests passed: Reclaim.city 36/36, Mappls World 18/18 and ArcGIS Traffic Map Service 14/14. Both new `--show-plan` commands confirmed zero plan-mode network requests and the intended request caps (five Mappls, three ArcGIS).
+
+Mappls live test: first attempt without `MAPPLS_WORLD_API_KEY` correctly made no request. After a key was supplied, `/v1/coverage` returned HTTP 401. The probe stopped after one request; no flow or incident requests were made. The cause is not known from this response. The credential was pasted in the conversation output and must be revoked/rotated. Verify Mappls World project/key activation and endpoint entitlement before any retry. No port-area traffic coverage conclusion can be drawn.
+
+ArcGIS: only offline tests and `--show-plan` were run. No live request was made, appropriately, because the written permission and analytical-use rights gate remains open.
