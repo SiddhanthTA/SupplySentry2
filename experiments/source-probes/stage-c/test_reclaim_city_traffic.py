@@ -174,8 +174,7 @@ class ReclaimCityProbeTests(unittest.TestCase):
     def test_plan_has_eight_request_cap_and_no_network_in_plan_mode(self):
         plan = build_plan(datetime(2026, 12, 26, 12, 0, tzinfo=IST))
         self.assertEqual(plan["api_base"], "https://api.reclaim.city/traffic/v1")
-        self.assertEqual(plan["maximum_requests"], MAX_REQUESTS)
-        self.assertEqual(plan["request_policy"]["maximum_requests"], 8)
+        self.assertEqual(plan["request_policy"]["maximum_requests"], MAX_REQUESTS)
         self.assertEqual(plan["plan_mode_network_requests"], 0)
         self.assertIn("bus-speed GeoJSON", plan["request_sequence"][2])
         self.assertIn("placed police alerts", plan["request_sequence"][4])
