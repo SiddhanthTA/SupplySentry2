@@ -4,7 +4,7 @@
 **Branch:** `phase-2/source-feasibility`  
 **Pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu, India  
 **Decision:** **TomTom deselected. Evaluate Reclaim.city as the first alternative traffic feed; retain OSM/GCC as road-network references; assess Chennai trajectory datasets for offline research only.**  
-**Stage status:** Alternatives are documentation-researched, not yet Stage C endpoint/data-quality passes.
+**Stage status:** Reclaim.city official documentation and city-catalogue coverage verified; bounded probe v1.0.0 and 36 offline tests prepared; user-run endpoint/data-quality validation pending.
 
 ---
 
@@ -115,19 +115,38 @@ The provider documentation says:
 
 The bus-speed licence is promising for the project's use. It does not grant rights to the underlying raw AVL positions or police content. Confirm exact attribution and permitted retention/display for each signal before implementation. Respect cache headers and do not poll in a tight loop; contact the operator before higher-volume use.
 
-### 3.5 Recommended bounded Stage C validation
+### 3.5 Bounded Stage C validation package prepared
 
-This source should be tested before any TomTom revisit. A future bounded probe should:
-1. Read the city catalogue and Chennai summary once.
-2. Query a small geographic window around **Chennai Port** and a separate window around **Kamarajar Port / Ennore**.
-3. Retrieve the measured bus-speed lines with a `min_buses=3` filter; record any lower-count roads separately rather than treating them as reliable.
-4. Record road IDs, stop endpoints, geometry, speed units, last-hour window, typical-hour window, number of buses, free-flow value, freshness metadata and null/missing values.
-5. Check whether each stop-to-stop geometry actually overlaps or connects to the road approach being evaluated. Do not count a nearby road as port access without network-connectivity evidence.
-6. Retrieve only a small page of recent Chennai alert history, preserving original time, source URL, text, type, location match and uncertainty.
-7. Test pagination and time semantics only if the first response shows useful pilot-area records.
-8. Verify that no source-owner terms are being bypassed and ask Reclaim.city before sustained collection.
+The current user-run package is committed on `phase-2/source-feasibility`:
 
-Do not call the source a technical pass until live responses, data quality, freshness and both port corridors are checked. A city-wide median is not a substitute for corridor coverage.
+- Probe: `experiments/source-probes/stage-c/probe_reclaim_city_traffic.py`
+- Offline tests: `experiments/source-probes/stage-c/test_reclaim_city_traffic.py` (36 tests)
+- Detailed experiment report: [Reclaim.city Stage C report](reports/reclaim-city-traffic.md)
+
+The probe makes at most eight sequential GET requests:
+1. Read the city catalogue once and verify Chennai dataset flags and published bbox.
+2. Read the Chennai summary once for aggregate counts and source freshness.
+3–4. Read current bus-speed GeoJSON separately within 5 km of Chennai Port and Kamarajar Port using `when=now`, `min_buses=3` and `profile=1`.
+5–6. Read active police alerts separately within each port circle.
+7–8. Read the first page of the preceding 30 inclusive IST calendar dates of placed police alerts separately for each port.
+
+It checks response status/content type/size/cache metadata, JSON/GeoJSON schema, road LineString geometry, IDs, stop endpoints, units, current/typical/free-flow speeds, bus count, 24-hour typical profile, freshness, missingness, duplicates, radius and feature cap. Alert data are checked for feature geometry, type/kind/status, severity, start/end ordering, place/source presence, freshness and history pagination.
+
+The probe saves bus-speed GeoJSON with the required CC BY 4.0 attribution. Police alerts are analysed in memory only: raw alert bodies, IDs, text and source-post URLs are not saved. It does not query official congestion hotspots or cameras because Chennai's city catalogue marks those datasets unavailable.
+
+**Geography caveat:** The published Chennai bbox is `[79.95, 12.75, 80.35, 13.35]`. The Kamarajar Port project reference longitude is exactly `80.35`, on the eastern bbox edge; the 5 km circle extends beyond the published catalogue extent. The probe flags this explicitly. An empty Kamarajar result must be interpreted in light of this boundary.
+
+Run the tests, plan and live probe from the repository root in Windows PowerShell:
+
+~~~powershell
+py -3.12 .\experiments\source-probes\stage-c\test_reclaim_city_traffic.py
+py -3.12 .\experiments\source-probes\stage-c\probe_reclaim_city_traffic.py --show-plan
+py -3.12 .\experiments\source-probes\stage-c\probe_reclaim_city_traffic.py
+~~~
+
+The offline tests and plan mode make no network requests. The live run uses no API key/account, retries, pagination, paid access or database changes. It stops on access/rate-limit responses. Keep generated output local under `data/source-experiments/stage-c/reclaim-city-traffic/`; do not commit it. Share the complete terminal output, `summary.json` and `bus_speeds.csv` if produced for review.
+
+The package is prepared but has **not** been user-run. No live speed, active-alert or history request has been made yet. Do not call Reclaim.city a technical pass until actual response quality, freshness and both port corridors have been reviewed. A city-wide median is not a substitute for corridor coverage.
 
 ---
 
@@ -428,4 +447,4 @@ If no candidate passes these gates, retain road geometry and source-backed alert
 
 ---
 
-**Evidence accounting:** This report is a documentation-based alternative-source assessment. It includes no new Stage C network calls, no new downloaded datasets, and no production integration. Reclaim.city, SPT, IHMCL, IUDX, GCC KML and the supplementary crash dataset remain to be tested or rights-checked as stated above.
+**Evidence accounting:** This report contains documentation-based alternative-source research and records the new Reclaim.city probe/test preparation. During this preparation, only the public city catalogue was queried to verify current Chennai flags and bbox; no `/speeds`, `/alerts` or `/alerts/history` endpoint was called and no dataset was downloaded. Reclaim.city user-run Stage C validation is pending. SPT, IHMCL, IUDX, GCC KML and supplementary crash data remain to be tested or rights-checked as stated above.
