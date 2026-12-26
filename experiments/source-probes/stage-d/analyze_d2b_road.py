@@ -206,6 +206,8 @@ def summarize_reclaim_stage_c(summary: dict, speed_rows: list[dict]) -> tuple[di
         "coverage_status": summary.get("coverage_status"),
         "overall_status": summary.get("overall_status"),
         "city_catalogue_status": (summary.get("city_catalogue") or {}).get("status"),
+        "city_catalogue_bbox": (summary.get("city_catalogue") or {}).get("bbox"),
+        "city_catalogue_warnings": (summary.get("city_catalogue") or {}).get("warnings", []),
         "city_summary_status": (summary.get("city_summary") or {}).get("status"),
         "speed_csv_rows": len(speed_rows),
         "unique_road_id_count": len(set(ids)),
@@ -214,6 +216,7 @@ def summarize_reclaim_stage_c(summary: dict, speed_rows: list[dict]) -> tuple[di
         "road_ids_matching_both_port_query_circles": overlap,
         "per_port": per_port,
         "interpretation": "MTC bus-speed observations include stop/signal time and are not freight-truck speed or truck travel-time measurements.",
+        "geographic_caveat": "The Stage C Chennai catalogue bbox ends at the Kamarajar reference longitude; its 5 km query circle extends beyond that advertised bbox. Do not interpret the circle as complete geographic coverage.",
         "alert_summary": "Counts/status only; this analyzer does not retain police-alert text, IDs or source-post URLs.",
     }, metrics, alerts)
 

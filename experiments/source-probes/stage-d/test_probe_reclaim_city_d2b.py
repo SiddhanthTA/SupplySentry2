@@ -47,6 +47,7 @@ class ReclaimD2BProbeTests(unittest.TestCase):
         self.assertFalse(plan["request_policy"]["police_alert_endpoints_requested"])
         self.assertFalse(plan["request_policy"]["automatic_retries"])
         self.assertFalse(plan["request_policy"]["pagination"])
+        self.assertTrue(any("Kamarajar" in note and "catalogue bbox" in note for note in plan["interpretation_guardrails"]))
 
     def test_plan_queries_both_port_reference_points_separately(self):
         names = [item["name"] for item in build_plan()["requests"]]

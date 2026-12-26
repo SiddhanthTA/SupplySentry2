@@ -74,6 +74,7 @@ class D2BRoadAnalyzerTests(unittest.TestCase):
         summary = {"speed_queries": {"Chennai Port": {}, "Kamarajar Port": {}}}
         result, _, _ = summarize_reclaim_stage_c(summary, [])
         self.assertIn("not freight-truck", result["interpretation"])
+        self.assertIn("Kamarajar reference longitude", result["geographic_caveat"])
 
     def test_geometry_distance_for_line_crossing_reference_point_is_near_zero(self):
         geometry = {"type": "LineString", "coordinates": [[80.29, 13.10], [80.31, 13.10]]}

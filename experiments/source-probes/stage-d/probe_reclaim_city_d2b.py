@@ -108,6 +108,7 @@ def build_plan() -> dict:
             "If exactly 5,000 features are returned, completeness remains unknown because this probe does not paginate.",
             "min_buses=3 follows the provider's recommendation for a firmer estimate; it excludes roads with fewer observations.",
             "The 5 km circles are centred on project reference coordinates, not verified port gates or truck routes.",
+            "The existing Chennai catalogue bbox ends at the Kamarajar reference longitude; the Kamarajar 5 km query circle extends beyond that advertised bbox, so do not treat the circle as complete coverage.",
             "Roads near a reference point are not proven to connect to a port gate or carry freight.",
             "Only bus-speed records are saved; no raw positions, police alerts, alert IDs, text or source-post URLs are requested or saved.",
             "Provider documentation contains different cache descriptions; this is one bounded retrieval, not a polling loop.",

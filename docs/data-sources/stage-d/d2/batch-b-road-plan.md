@@ -37,6 +37,8 @@ OpenStreetMap data is licensed under ODbL 1.0. Attribution to OpenStreetMap and 
 
 The confirmed REST resource is `GET https://api.reclaim.city/traffic/v1/chennai/speeds`. The official documentation describes one GeoJSON line per stop-to-stop road; last-hour speed is calculated from buses that crossed the road in the last hour, typical speed is based on historical hourly medians over the prior seven days, and free-flow speed is a 90th-percentile measure when enough hours are available. Bus stop and traffic signal delays are included. The documentation recommends `min_buses` of 3 or more for a firmer estimate, describes `profile=1` as providing a 24-value hourly profile, sets the radius limit at 5,000 m, and gives `limit` a default of 5,000. [Official Traffic API documentation](https://api.reclaim.city/docs/#traffic) · [Traffic OpenAPI](https://api.reclaim.city/traffic/v1/openapi.json)
 
+The existing Stage C city-catalogue result places the Kamarajar reference longitude at the eastern edge of the advertised Chennai bbox; the 5 km query circle extends beyond that bbox. This is carried forward as a coverage caveat, not assumed to be a hard query cutoff. The returned local feature count must be interpreted with that geographic uncertainty visible.
+
 The provider states that its own bus-speed measurements are CC BY 4.0 and may be saved/republished with attribution to the operator and Reclaim.city. Raw positions and police alerts are separate owner material. Therefore this follow-up requests only bus-speed observations; it does not call alert routes, request raw vehicle positions or persist police content. [Reclaim.city terms and fair-use section](https://api.reclaim.city/docs/)
 
 The documentation describes traffic responses as cached for 30 seconds in the endpoint section and also includes a general read-cache note of 5 minutes. This discrepancy is not resolved here. The planned activity is a one-time two-request snapshot, not a polling loop; the script records the actual response cache header for each request.
@@ -88,6 +90,7 @@ The analyzer is `experiments/source-probes/stage-d/analyze_d2b_road.py`. It make
 - Analyze follow-up GeoJSON separately by port: feature and unique road-ID counts, valid line geometry, minimum line distance to project reference point, features within 1/5 km, median current bus speed and bus count, and whether the query limit was reached.
 - Preserve alert status/count-only summaries from the already completed Stage C run. Police-alert text, IDs and source URLs are not copied into D2 output.
 - Explicitly retain the distinction between observed MTC bus movement and freight-truck movement. A bus speed is not a freight speed, and a line within 5 km of a port point is not proof of gate access.
+- Carry forward the Stage C catalogue bbox caveat: Kamarajar's reference longitude lies at the advertised Chennai bbox eastern edge, and its 5 km query circle extends beyond it. Do not claim complete geographic coverage of the whole circle.
 
 ### 5.3 Mappls World
 
