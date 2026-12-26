@@ -25,7 +25,7 @@ from typing import Any
 
 BASE_URL = "https://earthquake.usgs.gov/fdsnws/event/1/query"
 USER_AGENT = "SupplySentry2-StageC-USGS-Earthquake-Research/1.0 (bounded academic feasibility test)"
-SCRIPT_VERSION = "1.0.0"
+SCRIPT_VERSION = "1.0.1"
 WINDOW_START = "2026-12-10T00:00:00"
 WINDOW_END = "2026-12-24T23:59:59"
 RADIUS_KM = 250.0
@@ -57,11 +57,27 @@ def utc_now() -> str:
 
 
 def allowed_usgs_url(url: str) -> bool:
+    """Accept HTTPS URLs on genuine USGS domains only."""
     try:
-        host = (urlparse(url).hostname or "").lower()
+        parsed = urlparse(url)
+        host = (parsed.hostname or "").lower()
     except ValueError:
         return False
-    return host in ALLOWED_HOSTS or host.endswith(".usgs.gov")
+    return parsed.scheme.lower() == "https" and (
+        host in ALLOWED_HOSTS or host == "usgs.gov" or host.endswith(".usgs.gov")
+    )
+
+
+def is_json_content_type(content_type: Any) -> bool:
+    """Accept documented JSON media types, ignoring optional charset parameters."""
+    if not isinstance(content_type, str):
+        return False
+    media_type = content_type.split(";", 1)[0].strip().lower()
+    return media_type in {
+        "application/json",
+        "application/geo+json",
+        "application/vnd.geo+json",
+    }
 
 
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -123,6 +139,7 @@ def analyse_geojson(payload: Any, port_name: str, http_status: int = 200) -> dic
             "quality_issues": [],
             "warnings": ["USGS returned the documented no-data HTTP 204 response for this query."],
             "metadata": None,
+            "query_completeness_known": True,
         }
     if http_status != 200:
         return {
@@ -132,6 +149,7 @@ def analyse_geojson(payload: Any, port_name: str, http_status: int = 200) -> dic
             "quality_issues": [f"Unexpected HTTP status {http_status}."],
             "warnings": [],
             "metadata": None,
+            "query_completeness_known": False,
         }
     if not isinstance(payload, dict) or payload.get("type") != "FeatureCollection":
         return {
@@ -141,6 +159,7 @@ def analyse_geojson(payload: Any, port_name: str, http_status: int = 200) -> dic
             "quality_issues": ["Response root is not a GeoJSON FeatureCollection."],
             "warnings": [],
             "metadata": None,
+            "query_completeness_known": False,
         }
     features = payload.get("features")
     metadata = payload.get("metadata")
@@ -152,16 +171,22 @@ def analyse_geojson(payload: Any, port_name: str, http_status: int = 200) -> dic
             "quality_issues": ["FeatureCollection has no features array."],
             "warnings": [],
             "metadata": metadata if isinstance(metadata, dict) else None,
+            "query_completeness_known": False,
         }
     if not isinstance(metadata, dict):
         metadata = {}
     issues: list[str] = []
     warnings: list[str] = []
-    if isinstance(metadata.get("count"), int) and metadata["count"] != len(features):
+    if (
+        isinstance(metadata.get("count"), int)
+        and not isinstance(metadata.get("count"), bool)
+        and metadata["count"] != len(features)
+    ):
         issues.append(
             f"GeoJSON metadata count {metadata['count']} does not match {len(features)} returned features."
         )
-    if len(features) >= MAX_RECORDS_PER_QUERY:
+    cap_reached = len(features) >= MAX_RECORDS_PER_QUERY
+    if cap_reached:
         warnings.append(
             f"Query reached the configured {MAX_RECORDS_PER_QUERY}-record cap; result completeness is unknown."
         )
@@ -226,7 +251,12 @@ def analyse_geojson(payload: Any, port_name: str, http_status: int = 200) -> dic
         magnitude = _number(props.get("mag"))
         if props.get("mag") is not None and magnitude is None:
             warnings.append(f"Feature {event_id or index} has a non-numeric magnitude value.")
-        for field in ("mag", "magType", "place", "updated", "status", "net", "code", "sig", "alert", "tsunami"):
+        for field in (
+            "mag", "magType", "place", "updated", "status", "net", "code",
+            "sig", "alert", "tsunami", "felt", "cdi", "mmi", "nst", "dmin",
+            "rms", "gap", "horizontalError", "depthError", "locationSource",
+            "magSource", "magError", "magNst",
+        ):
             if props.get(field) in (None, ""):
                 missing_optional[field] += 1
         if props.get("type") not in (None, "", "earthquake"):
@@ -253,6 +283,19 @@ def analyse_geojson(payload: Any, port_name: str, http_status: int = 200) -> dic
             "sig": props.get("sig"),
             "tsunami": props.get("tsunami"),
             "event_type": props.get("type"),
+            "felt": props.get("felt"),
+            "cdi": props.get("cdi"),
+            "mmi": props.get("mmi"),
+            "nst": props.get("nst"),
+            "dmin": props.get("dmin"),
+            "rms": props.get("rms"),
+            "gap": props.get("gap"),
+            "horizontalError": props.get("horizontalError"),
+            "depthError": props.get("depthError"),
+            "locationSource": props.get("locationSource"),
+            "magSource": props.get("magSource"),
+            "magError": props.get("magError"),
+            "magNst": props.get("magNst"),
             "longitude": lon,
             "latitude": lat,
             "depth_km": depth,
@@ -285,6 +328,8 @@ def analyse_geojson(payload: Any, port_name: str, http_status: int = 200) -> dic
         "events": events,
         "quality_issues": issues,
         "warnings": warnings,
+        "query_completeness_known": not cap_reached,
+        "record_cap_reached": cap_reached,
         "metadata": {
             "generated": _epoch_ms_to_utc(metadata.get("generated")),
             "generated_epoch_ms": metadata.get("generated"),
@@ -406,7 +451,9 @@ def analyse_gdacs_saved_sample(run_dir: Path, usgs_events: list[dict[str, Any]])
 
 
 def build_comparator_assessment(
-    usgs_events: list[dict[str, Any]], gdacs_result: dict[str, Any] | None
+    usgs_events: list[dict[str, Any]],
+    gdacs_result: dict[str, Any] | None,
+    query_results_complete: bool = True,
 ) -> dict[str, Any]:
     usgs_within = {
         name: sum(
@@ -423,7 +470,14 @@ def build_comparator_assessment(
         "exact_identifier_match_count": len((gdacs_result or {}).get("exact_identifier_matches", [])),
         "exact_identifier_matches": (gdacs_result or {}).get("exact_identifier_matches", []),
     }
-    if not usgs_events:
+    if not query_results_complete:
+        result["assessment"] = "USGS_QUERY_RESULTS_INCOMPLETE"
+        result["interpretation"] = (
+            "At least one port query failed validation, failed retrieval, or reached its record cap. "
+            "The returned records are partial evidence; do not infer that no local events exist or "
+            "make a source-retention decision from this run."
+        )
+    elif not usgs_events:
         result["assessment"] = "NO_USGS_EARTHQUAKE_RECORDS_IN_THE_TESTED_PORT_RADII_AND_WINDOW"
         result["interpretation"] = (
             "This fixed sample provides no local records to add to the saved GDACS sample; "
@@ -517,7 +571,7 @@ def analyse_event_detail(payload: Any, expected_event_id: str) -> dict[str, Any]
 def get_bytes(url: str, max_bytes: int, purpose: str) -> tuple[int | None, bytes | None, dict[str, Any]]:
     started = time.monotonic()
     log: dict[str, Any] = {
-        "purpose": purpose, "url": url, "http_status": None,
+        "purpose": purpose, "url": url, "final_url": None, "http_status": None,
         "content_type": None, "content_length_header": None,
         "bytes_received": 0, "duration_ms": None, "error": None,
     }
@@ -528,6 +582,7 @@ def get_bytes(url: str, max_bytes: int, purpose: str) -> tuple[int | None, bytes
     try:
         with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
             final_url = response.geturl()
+            log["final_url"] = final_url
             if not allowed_usgs_url(final_url):
                 log["error"] = f"Redirected outside the USGS host allowlist: {urlparse(final_url).hostname}"
                 return None, None, log
@@ -655,6 +710,7 @@ def main() -> int:
         "comparison_window_utc": {"start": WINDOW_START, "end": WINDOW_END},
         "request_policy": build_plan()["limits"],
         "requests": [],
+        "query_results_complete": True,
         "port_queries": {},
         "events": [],
         "event_details": [],
@@ -681,33 +737,51 @@ def main() -> int:
             stopped = True
             summary["errors"].append(f"Stopped on HTTP {status}; no retries or bypass.")
             summary["overall_technical_status"] = "BLOCKED_ACCESS_OR_RATE_LIMIT"
+            summary["query_results_complete"] = False
             break
         if status == 204:
             analysis = analyse_geojson(None, port_name, http_status=204)
         elif status == 200 and body is not None:
             raw_path = run_dir / f"raw_response_{'chennai' if port_name == 'Chennai Port' else 'kamarajar'}.geojson"
             raw_path.write_bytes(body)
-            try:
-                payload = json.loads(body.decode("utf-8-sig"))
-            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            if not is_json_content_type(log.get("content_type")):
                 analysis = {
                     "status": "FAIL", "feature_count": 0, "events": [],
-                    "quality_issues": [f"Invalid JSON: {type(exc).__name__}: {exc}"],
+                    "quality_issues": [
+                        f"Expected a JSON media type but received {log.get('content_type')!r}."
+                    ],
                     "warnings": [], "metadata": None,
+                    "query_completeness_known": False,
                 }
             else:
-                analysis = analyse_geojson(payload, port_name, http_status=200)
+                try:
+                    payload = json.loads(body.decode("utf-8-sig"))
+                except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                    analysis = {
+                        "status": "FAIL", "feature_count": 0, "events": [],
+                        "quality_issues": [f"Invalid JSON: {type(exc).__name__}: {exc}"],
+                        "warnings": [], "metadata": None,
+                        "query_completeness_known": False,
+                    }
+                else:
+                    analysis = analyse_geojson(payload, port_name, http_status=200)
             summary.setdefault("raw_responses", []).append({
                 "port": port_name, "path": str(raw_path), "bytes": len(body),
                 "sha256": hashlib.sha256(body).hexdigest(),
             })
         else:
             query_failed = True
+            summary["query_results_complete"] = False
             analysis = {
                 "status": "REQUEST_FAILED", "feature_count": 0, "events": [],
                 "quality_issues": [log.get("error") or f"Unexpected HTTP status {status}."],
                 "warnings": [], "metadata": None,
+                "query_completeness_known": False,
             }
+        if analysis.get("status") == "FAIL" or not analysis.get("query_completeness_known", False):
+            summary["query_results_complete"] = False
+            if analysis.get("status") == "FAIL":
+                query_failed = True
         summary["port_queries"][port_name] = {
             key: value for key, value in analysis.items() if key != "events"
         }
@@ -739,11 +813,17 @@ def main() -> int:
                 continue
             detail_path = run_dir / f"detail_{event['id'].replace('/', '_')}.geojson"
             detail_path.write_bytes(body)
-            try:
-                detail_payload = json.loads(body.decode("utf-8-sig"))
-                detail_result = analyse_event_detail(detail_payload, str(event["id"]))
-            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-                detail_result = {"status": "FAIL", "issues": [f"Invalid detail JSON: {type(exc).__name__}: {exc}"]}
+            if not is_json_content_type(log.get("content_type")):
+                detail_result = {
+                    "status": "FAIL",
+                    "issues": [f"Expected a JSON media type but received {log.get('content_type')!r}."],
+                }
+            else:
+                try:
+                    detail_payload = json.loads(body.decode("utf-8-sig"))
+                    detail_result = analyse_event_detail(detail_payload, str(event["id"]))
+                except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                    detail_result = {"status": "FAIL", "issues": [f"Invalid detail JSON: {type(exc).__name__}: {exc}"]}
             detail_result.update({"path": str(detail_path), "bytes": len(body)})
             summary["event_details"].append(detail_result)
             if detail_result.get("status") != "PASS":
@@ -756,7 +836,9 @@ def main() -> int:
         elif summary["gdacs_comparison"].get("status") == "UNAVAILABLE":
             summary["warnings"].append("Saved GDACS sample comparison unavailable; USGS query results remain recorded.")
     summary["comparator_assessment"] = build_comparator_assessment(
-        summary["events"], summary.get("gdacs_comparison")
+        summary["events"],
+        summary.get("gdacs_comparison"),
+        query_results_complete=summary["query_results_complete"],
     )
 
     if summary["events"]:
@@ -791,6 +873,7 @@ def main() -> int:
     for port_name, result in summary["port_queries"].items():
         print(f"{port_name}: HTTP result={result.get('status')} | features={result.get('feature_count', 0)} | valid={result.get('valid_event_count', 0)}")
     print(f"Unique USGS events after cross-port deduplication: {summary['unique_usgs_event_count']}")
+    print(f"Both port queries complete below cap: {summary['query_results_complete']}")
     for detail in summary["event_details"]:
         print(f"Detail {detail.get('event_id')}: {detail.get('status')} | products={detail.get('product_type_counts', {})}")
     if summary.get("gdacs_comparison"):
