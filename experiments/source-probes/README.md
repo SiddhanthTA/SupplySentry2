@@ -175,3 +175,26 @@ The UKMTO URL is explicitly treated as an **unverified legacy endpoint**, not as
 ## Tests deliberately deferred
 
 HERE, TomTom, NASA FIRMS and OpenSky require API keys, account access or a licensing/permission review for the intended usage. FAA NOTAM machine-to-machine access requires registration and a service agreement. Do not create credentials or accept paid terms just for this first test round.
+
+
+## Road traffic alternatives — Mappls World and ArcGIS Traffic Map Service
+
+The Reclaim.city v1.0.1 correction is already in the research branch. Rerun only its offline suite; do not repeat the completed eight-request live run.
+
+### Mappls World
+
+```powershell
+py -3.12 .\experiments\source-probes\stage-c\test_mappls_traffic.py
+py -3.12 .\experiments\source-probes\stage-c\probe_mappls_traffic.py --show-plan
+```
+
+Live mode is a separate five-request cap and requires a Mappls World key plus reviewed transient-test terms. The script writes no API response or derived records because the current traffic flow and incident API references say the answer is not cacheable. See [Mappls World Stage C report](../../docs/data-sources/stage-c/reports/mappls-traffic.md).
+
+### ArcGIS Traffic Map Service
+
+```powershell
+py -3.12 .\experiments\source-probes\stage-c\test_arcgis_traffic.py
+py -3.12 .\experiments\source-probes\stage-c\probe_arcgis_traffic.py --show-plan
+```
+
+**Do not run ArcGIS live mode without written Esri permission for the benchmark/identify test, explicit rights for the intended processing of Resultant Output, and account billing review.** The probe's three confirmation switches do not replace a written agreement. See [ArcGIS Traffic Map Service Stage C report](../../docs/data-sources/stage-c/reports/arcgis-traffic-service.md).

@@ -3,8 +3,8 @@
 **Research date:** 2026-12-26  
 **Branch:** `phase-2/source-feasibility`  
 **Pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu, India  
-**Decision:** **TomTom deselected. Evaluate Reclaim.city as the first alternative traffic feed; retain OSM/GCC as road-network references; assess Chennai trajectory datasets for offline research only.**  
-**Stage status:** Reclaim.city documentation and catalogue verified; bounded probe v1.0.0 user-run on 2026-12-26 (8/8 HTTP 200); technical retrieval/parser screen passed, but corridor coverage/data utility remain conditional; v1.0.1 offline test rerun pending.
+**Decision:** **TomTom deselected. Reclaim.city remains a conditional MTC bus-speed proxy. Mappls World is the next measured-versus-estimated traffic candidate; ArcGIS is permission-gated. Retain OSM/GCC as road-network references and Chennai trajectories for offline research only.**  
+**Stage status:** Reclaim.city documentation and catalogue verified; bounded probe v1.0.0 user-run on 2026-12-26 (8/8 HTTP 200); coverage/data utility remain conditional; v1.0.1 offline retest pending. Mappls World and ArcGIS documentation checks and offline probe packages prepared 2026-12-26; neither provider has been called.
 
 ---
 
@@ -448,3 +448,31 @@ If no candidate passes these gates, retain road geometry and source-backed alert
 ---
 
 **Evidence accounting:** This report includes documentation research and the user-run Reclaim.city Stage C sample described in Section 3.5. The eight API requests were executed by the user; no further requests were made during the report update. The uploaded bus-speed GeoJSON and CSV were inspected; police alert content was not retained. SPT, IHMCL, IUDX, GCC KML and supplementary crash data remain to be tested or rights-checked as stated above.
+
+## 15. Mappls World and ArcGIS Traffic Map Service — 2026-12-26 follow-up
+
+The first Reclaim.city test package is not the final road-source decision. Two targeted external candidates have now been assessed from their current official documentation and separate offline probe/test packages have been prepared.
+
+### 15.1 Mappls World Platform — candidate, subject to data-use terms
+
+Mappls World exposes `GET /v1/live/traffic/flow`, `GET /v1/live/incidents` and `GET /v1/coverage` on `https://api.mappls.world`. This is distinct from the legacy Mappls India Maps SDK/route ETA product. The flow API's shared status vocabulary distinguishes live, stale, estimated, scheduled and unavailable. Only `status=live` with `estimated=false` is treated as a measured-live candidate; modelled typical traffic is not accepted as observed speed. The current public documentation illustrates `traffic.speeds` as `estimated`, but that example does not establish Chennai availability.
+
+The prepared test is capped at five sequential requests: coverage once, flow and incident checks separately for each port. It writes no response or derived record to disk. This is necessary because the current flow and incident endpoint references say they send no Cache-Control header, and the acceptable-use terms do not permit retaining answers beyond the response cache period. The broader terms also restrict redistribution and using API data to make/improve another map/search/routing product. Written clarification for SupplySentry's intended persistent risk-analysis use is required before integration. The current free plan documents 50,000 requests/month per project and 60 requests/minute/key; this small test would be far below those limits, but quota availability is not licence permission.
+
+See [Mappls World Stage C report](mappls-traffic.md). No key was used and no API request was made during probe preparation.
+
+### 15.2 Esri ArcGIS Traffic Map Service — conditional and permission-gated
+
+The official Traffic Map Service is a dynamic map service for traffic speeds and incidents, refreshed on a five-minute cadence according to Esri's documentation. For India, the region-specific query should use Asia Pacific layers 42 (Live Traffic), 43 (Traffic), 48 (Traffic Incidents Detailed) and 63 (Road Closures Detailed); Esri says not to use India duplicate IDs 34/35. The identify operation requires Query capability and returns geometry and attributes, so the test is not a map-image-only rendering.
+
+The prepared offline-first test is bounded to three requests: MapServer metadata and one identify call around each port. However, the ArcGIS Location Platform Agreement revised 21 November 2025 requires prior written permission for benchmark tests and limits Resultant Output to visualization within Customer Applications, with extraction/cache/storage restrictions. This is a material fit concern for a backend that would analyse structured traffic attributes. A valid token does not waive contract conditions. The probe therefore blocks live mode unless the operator confirms written Esri benchmark permission, the applicable analytical-use right and billing review. Do not run it live until Esri has confirmed those points in writing or a different signed agreement expressly permits them.
+
+See [ArcGIS Traffic Map Service Stage C report](arcgis-traffic-service.md). No token was used and no API request was made during probe preparation.
+
+### 15.3 Immediate test sequence and decision
+
+1. Rerun the existing Reclaim.city 36-test offline suite only; the previous live eight-request run is complete and must not be repeated.
+2. Run the Mappls offline test suite and show-plan. Run its five-request live screen only after confirming the exact Mappls World terms permit this transient test.
+3. Run the ArcGIS offline suite and show-plan only. A live screen is not authorized by this research; obtain written Esri approval and suitable output-analysis rights first.
+
+The expected comparison is not "which provider has traffic data somewhere". It is whether a legally usable source returns sufficiently fresh, measured traffic or incidents within each pilot port approach, at a cost and usage level this student project can sustain. If neither external provider clears the access and rights gates, retain Reclaim.city as a bus-speed context proxy and explicitly document the missing general/freight traffic layer instead of stretching a weak signal into a truck-traffic claim.

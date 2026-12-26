@@ -57,6 +57,8 @@ Google News RSS remains on hold pending a rights/automated-use clarification. UK
 - [Stage C experiment plan](stage-c-experiment-plan.md) - [USGS Earthquake / ComCat comparator report](reports/usgs-earthquake-feeds.md)
 - [Stage C progress matrix](stage-c-progress-matrix.md)
 - [Reclaim.city Chennai traffic Stage C probe and report](reports/reclaim-city-traffic.md)
+- [Mappls World traffic Stage C probe and report](reports/mappls-traffic.md)
+- [ArcGIS Traffic Map Service Stage C probe and report](reports/arcgis-traffic-service.md)
 - [Open-Meteo Marine Stage C report](reports/open-meteo-marine.md)
 - [AviationWeather.gov Stage C report](reports/aviationweather.md)
 - [GDACS Stage C report](reports/gdacs.md)
@@ -383,3 +385,23 @@ The offline suite contains 36 tests and makes no network requests; the first use
 
 Output is saved locally under `data/source-experiments/stage-c/reclaim-city-traffic/run_<UTC timestamp>/`. Keep it uncommitted. Share the complete terminal output, `summary.json`, and `bus_speeds.csv` if generated. Raw alert content, alert IDs and source-post URLs are not written. Raw bus-speed GeoJSON is retained with CC BY 4.0 attribution.
 
+
+
+## Mappls World traffic — documentation screen and bounded probe prepared
+
+- Probe: `experiments/source-probes/stage-c/probe_mappls_traffic.py`
+- Offline suite: `experiments/source-probes/stage-c/test_mappls_traffic.py`
+- Report: [Mappls World Traffic](reports/mappls-traffic.md)
+- The probe makes at most five sequential requests: one coverage check, then flow and incident checks separately for Chennai Port and Kamarajar Port.
+- Flow results are classified as measured live, stale measured, estimated/modelled, scheduled or unavailable. Do not treat an estimated value as an observation.
+- The probe writes no response or derived records because the documented flow and incident endpoints set no Cache-Control header. It requires `MAPPLS_WORLD_API_KEY` and an explicit transient-test terms confirmation for live mode.
+- No provider request has been made. Run the offline tests and `--show-plan` first. Do not treat the test as integration approval; retention/analytics/display rights need written clarification.
+
+## ArcGIS Traffic Map Service — documentation screen and permission-gated probe prepared
+
+- Probe: `experiments/source-probes/stage-c/probe_arcgis_traffic.py`
+- Offline suite: `experiments/source-probes/stage-c/test_arcgis_traffic.py`
+- Report: [ArcGIS Traffic Map Service](reports/arcgis-traffic-service.md)
+- Planned maximum: three sequential requests (MapServer metadata and one identify request for each port area), using Asia Pacific layer IDs 42, 43, 48 and 63. India duplicate layer IDs 34/35 are not used.
+- The ArcGIS Location Platform Agreement has restrictions on benchmarking, extraction and use of Resultant Output. Live mode is blocked unless written Esri permission, analytical-use rights and billing review are all confirmed. A token alone is not permission.
+- No provider request has been made. Run offline tests and `--show-plan` only unless the documented permissions have been obtained.
