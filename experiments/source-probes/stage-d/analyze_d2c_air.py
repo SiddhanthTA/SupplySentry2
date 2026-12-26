@@ -287,6 +287,7 @@ def analyze_ourairports(summary_path: Path) -> dict:
         "runway_linkage": {
             "global_landing_surface_rows": len(runways),
             "india_landing_surface_rows": len(india_runways),
+            "duplicate_landing_surface_ids": count_duplicate_values(runways, "id"),
             "airport_ref_blank": missing_ref,
             "airport_ident_blank": missing_ident,
             "airport_ref_unresolved": unresolved_ref,
