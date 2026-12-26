@@ -38,7 +38,7 @@ API_HOST = "api.reclaim.city"
 BASE_URL = f"https://{API_HOST}/traffic/v1"
 CITIES_URL = f"{BASE_URL}/cities"
 CITY_ID = "chennai"
-SCRIPT_VERSION = "1.0.0"
+SCRIPT_VERSION = "1.0.1"
 
 # Project pilot reference points. These are not verified truck gates or access roads.
 PORTS = {
