@@ -1,9 +1,9 @@
 # TomTom Traffic Stage C Report
 
 **Branch:** `phase-2/source-feasibility`  
-**Last researched:** 2026-12-25  
-**Decision:** **Do not pursue the current real-time Traffic API for the Chennai pilot at this stage. Retain TomTom Traffic Stats as a historical-data research candidate only, subject to trial access, Chennai-level coverage confirmation, and written data-use rights.**  
-**Evidence status:** Current real-time API access was user-tested and rejected with HTTP 401 twice. Historical Traffic Stats and Batch are documented in detail but have NOT been accessed or tested by this project.
+**Last reviewed:** 2026-12-26  
+**Decision:** **DESELECTED for SupplySentry. Do not pursue further TomTom real-time, Traffic Stats API or Traffic Stats Batch evaluation/testing.** The real-time request returned HTTP 401 in two independent clients; the exact authentication/entitlement cause is unresolved. Historical products were researched, but Chennai coverage and downstream rights were not established, and the user chose not to invest further effort in a commercial/evaluation workflow. See [Road Traffic Alternatives — Stage C Research Report](road-traffic-alternatives.md).  
+**Evidence status:** Real-time HTTP 401 confirmed twice. The Batch offline test suite passed 13/13 in the user's environment and plan mode showed a two-request metadata-only design with zero network calls. No Batch evaluation was activated, no inventory request was made, no files were downloaded and no Avro data was parsed.
 
 ## 1. Executive assessment
 
@@ -17,10 +17,11 @@ TomTom offers several distinct traffic products. They must not be treated as one
 The current key is marked **Evaluation**. TomTom defines this as billing under an evaluation agreement for contracted customers. It is not the same billing type as self-service **Freemium**. However, this does not establish that every TomTom traffic product is paid-only: TomTom currently advertises free monthly allowances for some APIs, a 30-day Traffic Stats evaluation, and a 60-day Traffic Stats Batch evaluation.
 
 For this project, the practical conclusion is:
-- Stop spending effort on the current real-time endpoint/key issue unless a no-cost, correctly entitled path is confirmed.
-- Historical Traffic Stats is potentially more useful for an academic feasibility demonstration because it can provide actual past road-segment speed distributions and travel-time statistics.
-- Do not claim TomTom is a usable Chennai source yet. India appears in the Traffic Stats market list from 2015, but the page warns that coverage in listed countries may be limited to selected cities and directs users to TomTom for specific coverage. Chennai/Ennore/Kamarajar coverage is therefore **not confirmed**.
-- A free evaluation is for evaluation/testing, not automatically permission to publish the data, embed it in a public project, redistribute it, or use it operationally. The surfaced online evaluation agreement grants a limited royalty-free license for internal evaluation/testing and prohibits commercial/revenue-generating use and sharing with third parties. Obtain explicit written permission before any external demo, publication, repository sample, or derived-data sharing.
+- Stop all further TomTom experimentation. The user does not want to activate or troubleshoot additional commercial/evaluation workflows.
+- Historical Traffic Stats may be analytically useful in principle, but usefulness does not overcome the unknown Chennai coverage, access conditions and downstream rights.
+- Do not describe TomTom as a technically validated or approved Chennai source. India appears in the historical market list from 2015, but the provider warns that market coverage can be limited to selected cities; Chennai Port and Kamarajar/Ennore approaches remain unconfirmed.
+- TomTom's evaluation products are not open datasets. Do not assume a free evaluation grants academic publication, public-demo, redistribution or persistent-storage rights.
+- Use the alternative-source assessment in [road-traffic-alternatives.md](road-traffic-alternatives.md) for the next road-data work. The existing Batch probe is archived for traceability only; it is not a next action.
 
 ## 2. Products and access model
 
@@ -265,95 +266,46 @@ The separate Online Evaluation Agreement linked in earlier research may apply to
 - Route Analysis is capped at 200 km and requires route via points for route fidelity.
 - Batch level-8 tile geography is coarse for the small Chennai port pilot; Area Analysis is more appropriate for targeted pilot polygons if trial access and coverage are confirmed.
 
-## 9. Recommended Stage C decision and next actions
+## 9. Final Stage C decision — DESELECTED
 
-### Current real-time endpoint
-**DEFER / STOP LIVE TESTING.** The tested Orbis v2 endpoint returned 401 in both the original probe and independent `requests` test. Do not repeat requests, rotate keys, enable paid services or alter account billing to force access. If revisited, first ask TomTom Support to confirm the exact key ID's entitlement to Orbis v2 Incident Details and Maps v4 Flow Segment Data. Provide the request Tracking-ID from the user-run test through TomTom's private support channel only.
+**Final decision: DESELECT TomTom from the SupplySentry road-data shortlist.** No additional real-time requests, Traffic Stats API trial, Batch evaluation activation, account troubleshooting, key rotation or billing changes are planned.
 
-### Historical Traffic Stats
-**CONDITIONAL DOCUMENTATION CANDIDATE; NOT YET TECHNICALLY TESTED.**
+Reasons:
+1. The tested Orbis v2 Incident Details request returned HTTP 401 in both the original probe and independent Python \`requests\` diagnostic. The exact authentication/entitlement cause was not established, and the result does not prove that all TomTom products are paid-only or that Chennai coverage is absent.
+2. The historical Traffic Stats API and Batch products are separate from the tested endpoint. Their documentation was reviewed, but this project did not retrieve historical results or files.
+3. India appears in the historical market-coverage table from 2015, but selected-city coverage is explicitly qualified. Chennai Port, Kamarajar Port and their approach roads were never confirmed.
+4. Trial/evaluation access does not automatically grant the rights needed for academic publication, public demonstrations, persistent storage, derived-data display or redistribution.
+5. Continuing would require more account/product access work with uncertain coverage and rights. The user has chosen not to invest further effort in this path.
 
-A small, separate historical feasibility check is justified only if it remains free and the user explicitly chooses to activate the trial:
-1. Inspect whether Traffic Stats API (30-day) or Traffic Stats Batch (60-day) can be activated without payment details or a paid commitment.
-2. For Batch, inspect the offered sample dataset region/date metadata before downloading. Do not assume Chennai is included.
-3. If a suitable sample is available, download a minimal sample locally and inspect Avro schema, join integrity, timestamp/hour semantics, speed units, missing intervals, geometry and map-version matching. Keep files out of Git.
-4. For Chennai-specific validation, use the Traffic Stats API trial only after confirming that a bounded polygon/route around the separate Chennai Port and Kamarajar approaches is covered and allowed.
-5. Stop if activation requires a payment commitment, paid plan, unclear contract or rights inconsistent with the intended academic/public project.
-6. Obtain written permission for any public demonstration or publication using trial-derived data.
+### Evidence accounting
 
-### Do not count historical documentation as a technical pass
+- The original real-time probe and its 11 offline tests were run earlier by the user. The live incident request returned HTTP 401 and the probe stopped before the planned Maps v4 flow requests.
+- A separate one-request Python \`requests\` diagnostic returned HTTP 401.
+- The user subsequently ran the Traffic Stats Batch offline suite: **13/13 tests passed**.
+- The user displayed \`--show-plan\`: it described no more than two metadata-only requests, and reported **zero network requests in plan mode**.
+- No Batch evaluation was activated, no \`--inventory\` command was run, no Azure listing request was made, no sample data was downloaded, no Avro file was parsed, and no Chennai geography/coverage check was performed.
 
-Until an actual sample or API result is retrieved and validated:
-- no data-quality pass;
-- no Chennai endpoint/segment coverage pass;
-- no freshness/completeness pass;
-- no production integration approval.
+The offline tests establish local probe behaviour only. They do not establish that TomTom's service is accessible, that the evaluation is free for this account, that data is available for Chennai, or that data can be used in the public/academic project.
 
-The defensible report statement is: **TomTom documents historical road-segment speed statistics and lists India in its Traffic Stats market coverage from 2015; the public documentation does not establish Chennai-specific coverage. A no-cost evaluation exists, but trial data use is restricted to evaluation/testing unless broader rights are granted.**
+### What is retained from this research
 
+The product and field review remains useful as a reference for good traffic-data handling: preserve map version and segment identity, distinguish observed and free-flow speeds, retain timezone and observation windows, treat missing segment-hour data as missing rather than zero, and use actual geometry rather than tile IDs to establish geographic coverage.
 
-## 10. Stage C — Traffic Stats Batch inventory preflight
+Proceed with the alternative-source research in [Road Traffic Alternatives — Stage C Research Report](road-traffic-alternatives.md). The first alternative to validate is Reclaim.city's documented Chennai MTC bus-speed and traffic-police-alert feed, with static road geometry handled separately by the existing OSM/Geofabrik layer and a GCC road-centerline comparison.
 
-### Current test objective
+## 10. Prepared Batch inventory probe — archived, do not run
 
-The next Stage C action is a metadata-only inventory of the sample delivery exposed after the user starts the Traffic Stats Batch 60-day evaluation in MyTomTom and chooses one ready-to-download sample area. The objective is to discover which sample files, map versions, level-8 tile IDs, dates and file sizes are actually available before downloading anything.
+The Batch metadata-inventory probe and 13-test offline suite were prepared while evaluating whether a no-cost historical sample could be inspected safely. The user ran the suite and plan display successfully on 2026-12-26, after which the project decision was to stop pursuing TomTom.
 
-The sample selection label must be recorded separately from the blob paths. Tile IDs are only storage partitions and do not identify geography; no Chennai coverage claim can be made from a tile number.
+**Do not activate Traffic Stats Batch, do not run the \`--inventory\` mode, and do not perform any further TomTom experiment.** This section records what was prepared and what the checks mean; it is not an instruction to continue.
 
-### Why this is staged
+Prepared files:
+- Probe: \`experiments/source-probes/stage-c/probe_tomtom_traffic_stats_batch.py\`
+- Offline tests: \`experiments/source-probes/stage-c/test_tomtom_traffic_stats_batch.py\`
 
-TomTom states that Batch uses level-8 Morton tiles and is not intended for small, precise geographies. Its FAQ gives an indicative sample workload of approximately 17 million rows and 5.6 GB in-memory for one tile over seven days. The actual size varies by density and period. Therefore, the first user-run step deliberately downloads zero Avro files. We will inspect the inventory, select a same-map-version/same-tile/specific-date candidate, review file sizes, and only then prepare a tightly bounded file download and streaming parse. Do not recursively download the whole container.
+The 13 tests cover the local request-plan cap, allowed Azure prefixes, storage-name validation, SAS shape/permissions/expiry handling without exposing credentials, blob-path classification, XML listing parsing, continuation-marker handling, and matching files by map-version/tile/date. The user-run result was **13/13 passed**. The plan display described at most two sequential metadata-list requests for \`segmentsV6/\` and \`all/\`, no pagination, no retries, zero file downloads and zero Avro parsing. Plan mode made zero network requests.
 
-### Delivery details and credential safety
-
-TomTom provides a storage account name, container name and time-limited Azure SAS query string. The documented permission is read/list. The inventory script asks for the account and container interactively and obtains the SAS token through a hidden prompt. It:
-- never accepts the SAS token on the command line;
-- never prints, writes or includes the SAS token in a summary or URL log;
-- does not persist the account/container names;
-- makes at most two sequential Azure List Blobs GETs, one for the segmentsV6/ prefix and one for the all/ prefix;
-- requests at most 5,000 blob entries per prefix and does not follow continuation markers;
-- stops on 401, 403 or 429 and does not retry;
-- performs no file download and no Avro parsing.
-
-Outputs are a local summary.json and blob_inventory.csv under data/source-experiments/stage-c/tomtom-traffic-stats-batch/. Keep both local and uncommitted. The manifest contains blob paths and file metadata only; it must not contain credentials.
-
-### Prepared files
-
-- Probe: experiments/source-probes/stage-c/probe_tomtom_traffic_stats_batch.py
-- Offline tests: experiments/source-probes/stage-c/test_tomtom_traffic_stats_batch.py
-
-The 13 offline tests cover request-plan limits, allowed prefixes, account/container validation, SAS shape and list permission, SAS expiry/permission metadata without token leakage, expected road-network and traffic path layouts, invalid path rejection, Azure XML listing parsing, continuation-marker handling, matched map-version/tile/date candidates, network shards and unmatched-tile rejection. Tests make no network requests and require only the Python standard library.
-
-### User commands
-
-From the repository root in Windows PowerShell, first pull the research branch and run:
-
-~~~powershell
-git pull origin phase-2/source-feasibility
-py -3.12 .\experiments\source-probes\stage-c\test_tomtom_traffic_stats_batch.py
-py -3.12 .\experiments\source-probes\stage-c\probe_tomtom_traffic_stats_batch.py --show-plan
-~~~
-
-Only after the user has independently started the Batch evaluation, selected a sample area, received the Azure delivery details, and checked that the portal did not require payment details or a paid commitment, run:
-
-~~~powershell
-py -3.12 .\experiments\source-probes\stage-c\probe_tomtom_traffic_stats_batch.py --inventory
-~~~
-
-The user should type the sample area label, storage account and container, then paste the SAS query string into the hidden prompt. Do not paste the SAS token into chat, .env, a command argument, a screenshot or GitHub. If the portal requires payment details, upgrade, purchase or a paid commitment, stop and report that screen instead of proceeding.
-
-### Follow-up tests after inventory review
-
-No download or Avro parser is included in this first pass. The inventory determines whether a sample is small enough and whether a complete pair can be selected. After reviewing the manifest and sample-area label, prepare the next bounded step to:
-1. Download only the selected Road Network and one dated Traffic Stats file set for the same OPEN_DSEG map version and tile; impose explicit per-file and total-byte caps before transfer.
-2. Verify storage transfer completion, declared versus received bytes and SHA-256; do not commit files.
-3. Parse the gzip-wrapped Avro streams incrementally, validating the Road Network and hourly Traffic Stats schemas without loading a multi-million-row week into memory.
-4. Check dsegId integrity, same-version join coverage, duplicate IDs/segment-hour keys, geometry/WKT coordinate validity, FRC and verified speed-limit semantics, time-zone metadata, UTC hour range, missing hourly observations, finite/non-negative speed metrics and the 19-percentile array (or documented empty case).
-5. Convert m/h to km/h only in derived analysis while preserving raw values. Treat absent segment-hour rows as no observed data, never as zero traffic or closure.
-6. Use segment geometry, not tile IDs, to test for Chennai Port and Kamarajar Port geography separately. If the sample is from another city, it can validate the file schema and processing approach only; it cannot demonstrate Chennai pilot coverage.
-7. Record the path-derived date, map version and identifier type as provenance because those values are not stored inside each Avro record. Join only files with the same map version and dsegId.
-
-No technical or geographic pass is claimed until actual downloaded data is inspected. Even a technically valid sample from another city is not evidence that TomTom has road coverage around Chennai/Ennore/Kamarajar.
+No Batch inventory or data-quality result exists. No sample area was selected, no access token was used, no listing was retrieved, and no downloaded geometry can establish Chennai coverage. Keep any local experiment outputs uncommitted. The probe and tests remain in the research branch solely as an audit record of the abandoned evaluation path.
 
 ## 11. Sources
 
@@ -384,4 +336,4 @@ No technical or geographic pass is claimed until actual downloaded data is inspe
 
 ---
 
-**Stage C evidence accounting:** The existing 11 offline tests passed in the user's environment. The original live probe returned HTTP 401 on the first Orbis v2 request and stopped as designed. The independent `requests` diagnostic also returned HTTP 401. No Traffic Stats API or Batch request, download, sample inspection or Chennai coverage test has been performed.
+**Stage C evidence accounting (updated 2026-12-26):** The original real-time probe's 11 offline tests passed and its live Orbis v2 request returned HTTP 401; an independent `requests` diagnostic also returned HTTP 401. The user then ran the separate Batch offline suite and reported 13/13 tests passed; the `--show-plan` output reported zero network requests. No Traffic Stats API request, Batch inventory/listing, download, Avro inspection or Chennai coverage test was performed. Final decision: TomTom DESELECTED. See [road-traffic-alternatives.md](road-traffic-alternatives.md).
