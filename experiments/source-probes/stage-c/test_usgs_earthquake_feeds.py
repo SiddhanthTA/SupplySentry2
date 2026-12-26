@@ -347,8 +347,10 @@ class UsgsEarthquakeProbeTests(unittest.TestCase):
                 row = next(csv.DictReader(handle))
         self.assertEqual(row["matched_query_ports"], "Chennai Port;Kamarajar Port")
 
-    def test_plan_has_four_request_cap_and_no_network_in_plan_mode(self):
+    def test_plan_has_official_endpoint_four_request_cap_and_no_network_in_plan_mode(self):
         plan = build_plan()
+        self.assertEqual(plan["api"], "https://earthquake.usgs.gov/fdsnws/event/1/query")
+        self.assertEqual(plan["official_documentation"], "https://earthquake.usgs.gov/fdsnws/event/1/")
         self.assertEqual(plan["maximum_requests"], 4)
         self.assertEqual(plan["plan_mode_network_requests"], 0)
         self.assertEqual(plan["limits"]["retries"], 0)
