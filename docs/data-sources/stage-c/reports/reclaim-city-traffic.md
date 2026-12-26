@@ -5,7 +5,7 @@
 **Portfolio item:** 4 of 15 — road traffic alternatives  
 **Candidate:** Reclaim.city Traffic API  
 **Pilot:** Chennai Port and Kamarajar Port, Tamil Nadu  
-**Status:** Official documentation and current city catalogue reviewed; probe v1.0.0 user-run retrieval completed (8/8 HTTP 200); v1.0.1 test/docstring correction committed; offline test rerun pending
+**Status:** Documentation and city catalogue reviewed; user-run v1.0.0 live retrieval completed (8/8 HTTP 200); v1.0.1 parser-test assertion and docstring correction completed; user-run v1.0.1 offline retest passed **36/36**. The bounded Stage C screen is complete, with Reclaim.city retained as a **conditional MTC bus-speed proxy**; coverage, city-summary parsing and police-alert rights limitations remain documented.
 
 ## 1. Decision question
 
@@ -185,117 +185,6 @@ Probe:
 Offline tests:
 \`experiments/source-probes/stage-c/test_reclaim_city_traffic.py\`
 
-The offline suite contains **36 tests** and makes no network requests. The first user run executed all 36: 35 passed and one test errored because it looked for `maximum_requests` at the top level of the plan, while the implementation correctly stores it under `request_policy.maximum_requests`. The test was corrected to assert the nested field. The probe's Windows-path module docstring was also made raw to remove a non-fatal `SyntaxWarning`. These two corrections are committed as package v1.0.1. The live run used v1.0.0; the live probe does not need to be repeated for these test/docstring-only changes. Rerun only the offline test command to verify the corrected suite.
+The offline suite contains **36 tests** and makes no network requests. The first user run executed all 36 tests: 35 passed and one test errored because it looked for `maximum_requests` at the top level of the plan, while the implementation correctly stores it under `request_policy.maximum_requests`. The assertion was corrected to check the nested field. The Windows-path module docstring was also made raw to remove a non-fatal `SyntaxWarning`. These changes were committed as package v1.0.1.
 
-From the repository root in Windows PowerShell:
-
-\`\`\`powershell
-py -3.12 .\experiments\source-probes\stage-c\test_reclaim_city_traffic.py
-py -3.12 .\experiments\source-probes\stage-c\probe_reclaim_city_traffic.py --show-plan
-py -3.12 .\experiments\source-probes\stage-c\probe_reclaim_city_traffic.py
-\`\`\`
-
-Expected output directory:
-\`data/source-experiments/stage-c/reclaim-city-traffic/run_<UTC timestamp>/\`
-
-Expected files:
-- \`summary.json\`
-- \`city_catalogue_chennai.json\`
-- \`city_summary.json\`
-- \`raw_speed_chennai.geojson\` and \`raw_speed_kamarajar.geojson\`, only when valid speed payloads are returned
-- \`bus_speeds.csv\`, when speed rows are returned
-
-No raw police-alert payload is written. Do not commit any generated run folder. Share the complete terminal output, \`summary.json\`, and \`bus_speeds.csv\` if generated for review. Raw speed files can be supplied later if an independent geometry/field audit is needed.
-
-## 9. Decision criteria
-
-A **useful technical screen** requires:
-- The city catalogue confirms Chennai alerts and speeds are available.
-- Both port queries return valid speed GeoJSON, with road geometry and enough observations to interpret.
-- Road segments are geographically relevant to the port reference circles and the returned speed, typical, free-flow and bus-count fields are usable.
-- Source freshness is visible and not reporting a stale last-good copy.
-- The active/history alert endpoints return valid schemas and usable place/time/type information, or valid empty results that are correctly interpreted as empty samples.
-- Any cap, missing fields, source-refresh failure or city-bbox edge limitation remains visible.
-
-Even a technical pass does **not** approve production integration. The next decision depends on whether MTC road segments actually cover the road approaches we need, whether bus speeds add meaningful road-risk context, and whether police-alert reuse is permitted. Static OSM/GCC geometry may later be used to check network connectivity, but that is a separate comparison; proximity to a port coordinate alone is not enough.
-
-## 10. Current state
-
-**Current state:** \`DOCUMENTATION_VERIFIED; USER_RUN_V1.0.0_COMPLETE; TECHNICAL_SCREEN_PASS; CONDITIONAL_COVERAGE_AND_DATA_QUALITY; V1.0.1_OFFLINE_RETEST_PENDING\`.
-
-The user-run live sample completed 2026-12-26 in run \`20261226T074158Z\`: all eight requests returned HTTP 200 and parsed as JSON. Both port queries returned valid MTC bus-speed LineStrings. Chennai reached its 250-feature cap; Kamarajar returned 13 features. Active-alert queries returned zero near both ports; 30-day history returned one Chennai Port record and zero Kamarajar records. See Section 11. Reclaim.city remains a conditional candidate, not an approved integration source.
-
-The assistant reviewed the official traffic documentation, OpenAPI endpoint definitions and current Chennai city catalogue while preparing this test. No bus-speed, active-alert or historical-alert endpoint was queried as part of the Stage C probe preparation. The user-run retrieval is pending. Reclaim.city remains a candidate, not an approved integration source.
-
-## 11. User-run results — 2026-12-26
-
-**Run ID:** `20261226T074158Z`  
-**Probe version used:** 1.0.0  
-**Python:** 3.12.10  
-**History window:** 2026-11-27 through 2026-12-26 IST, inclusive  
-**Requests:** 8/8; all returned HTTP 200, JSON content type, and `JSON_PARSED`. No request errors, retries or cap violations. The user supplied the terminal log, parsed summary, both raw speed GeoJSON files and the merged CSV.
-
-### Retrieval and bus-speed coverage
-
-| Measure | Chennai Port query | Kamarajar Port query |
-|---|---:|---:|
-| Features returned | 250 | 13 |
-| Valid LineString features | 250 | 13 |
-| Duplicate road IDs within query | 0 | 0 |
-| Outside-radius geometry flags | 0 | 0 |
-| Below requested 3-bus threshold | 0 | 0 |
-| Missing `from_stop` labels | 4 | 0 |
-| Missing `to_stop` labels | 7 | 0 |
-| Feature cap reached | **Yes (250)** | No |
-| Query result completeness known | No | Yes, for this request |
-
-The merged `bus_speeds.csv` contains **263 rows and 263 distinct road IDs**: 250 from the Chennai Port query and 13 from the Kamarajar query. No cross-query duplicate road ID was found.
-
-All 263 features have valid LineString geometries and populated current speed, typical speed, free-flow speed, congestion and last-hour bus-count fields. All meet `min_buses=3`. Each feature has a 24-position `typical_kmph_by_hour` array. The arrays contain missing hours: Chennai has 1,309 null profile cells out of 6,000 (21.8%); Kamarajar has 83 out of 312 (26.6%). This is expected to be represented as missing data, not imputed.
-
-The current-speed medians across returned road features are 16.75 km/h for the Chennai query and 19.5 km/h for the Kamarajar query. These are unweighted descriptive medians of one snapshot's road features; do not treat them as truck travel speeds or comparable port-wide traffic indices.
-
-### Geographic relevance
-
-- Chennai Port query road features are 245–4,994 m from the project reference point (median 3,210 m).
-- Kamarajar query road features are 4,250–4,906 m away (median 4,514 m), all near the outside edge of the 5 km circle.
-- The 13 Kamarajar features form a connected stop-name graph in the returned sample, but the queried sample does not establish connection to a port gate or that freight vehicles use those roads.
-- Kamarajar's reference longitude is on the eastern edge of the published Chennai catalogue bbox. Its query circle extends outside the published city extent, so the 13-feature result is bounded by both the query radius and the provider's city coverage geometry.
-
-**Interpretation:** Reclaim.city demonstrates some MTC bus-road coverage near both port reference points, but the evidence is materially stronger for broad nearby Chennai coverage than for Kamarajar port-approach coverage. Chennai's result is truncated by the feature cap. Neither sample establishes truck-route coverage.
-
-### Freshness
-
-Both bus-speed responses reported the underlying source update at `2026-12-26T07:32:12Z`, while the response was fetched at approximately `07:42:00Z`. This is about **9 minutes 48 seconds old**. The probe's 30-minute warning threshold did not fire, but the provider documentation describes bus-speed updates as occurring every few minutes. Treat this as evidence of some lag in this snapshot, not proof of a guaranteed refresh interval.
-
-Active-alert source freshness was approximately 3 minutes old. The alert-history source timestamp was approximately 12 hours 21 minutes old. Those freshness timestamps are different from the event start/end times.
-
-### Police-alert results
-
-| Alert query | Records |
-|---|---:|
-| Active alerts near Chennai Port | 0 |
-| Active alerts near Kamarajar Port | 0 |
-| 30-day history near Chennai Port | 1 |
-| 30-day history near Kamarajar Port | 0 |
-
-The one Chennai Port history record was classified as a scheduled diversion, with event start `2026-12-12T07:30:00Z` and end `2026-12-12T13:00:00Z`. Its mapped geometry was **4,799.9 m** from the Chennai Port reference point, only 0.1 m inside the requested radius. Treat this as a marginal spatial match, not a confirmed port-approach disruption. The history response reported no next page. Raw alert text, ID and source URL were not saved, as intended.
-
-The current active-alert result is a valid empty sample for the two queried circles; it does not mean Chennai has no traffic alerts. The 30-day history provides only one spatially marginal record for Chennai and none for Kamarajar, so this sample does not establish a dependable port-alert signal.
-
-### City summary endpoint parsing gap
-
-The `/chennai` summary request returned HTTP 200 and 829 response bytes. However, the probe's compact parser did not recognize any of its expected aggregate fields or freshness fields. The supplied `city_summary.json` is the parser's diagnostic output, **not the original 829-byte API response**. Therefore the city-wide summary schema remains unverified from this run. This is a parser/data-capture gap, not an HTTP failure, and should not be silently described as a valid summary.
-
-### Overall result and disposition
-
-- **Retrieval:** PASS — 8/8 successful HTTP 200 JSON responses.
-- **Bus-speed parsing:** PASS for all 263 returned features; no invalid geometries or duplicate road IDs.
-- **Coverage:** CONDITIONAL — both port circles returned bus speeds, but Chennai hit the 250-feature cap and Kamarajar's 13 roads are all close to the outer radius.
-- **Alert evidence:** WEAK / CONDITIONAL — no active alerts, one borderline historical Chennai match, no Kamarajar history record.
-- **City summary:** CONDITIONAL — endpoint responded, but summary fields were not captured by the parser.
-- **Usage rights:** bus-speed measurements may be retained under the provider's stated CC BY 4.0 terms with attribution; police-alert reuse remains separately rights-gated.
-
-**Stage C decision:** retain Reclaim.city as a promising source for an MTC bus-speed *contextual proxy* during the road-source comparison, but do not approve it for integration yet. Do not use it as truck-speed data. Before promotion, obtain more complete Chennai query coverage (the 250-record cap must be addressed without an unbounded scrape), verify whether any Kamarajar observations correspond to actual freight/port approaches, and clarify whether police-alert-derived summaries may be stored or displayed. A second, time-separated speed snapshot may be justified later to assess refresh behaviour, but no immediate repeat of the eight-request probe is needed.
-
-**Next user action:** pull the v1.0.1 test/docstring correction and rerun only the 36-test offline suite. The live data run is complete and should not be repeated for this correction.
+After pulling v1.0.1, the user reran the offline suite and confirmed **36/36 tests passed**. This closes the one-test failure: it was a test assertion-path defect, not a production probe failure. The live run used v1.0.0, but the changes were limited to the test assertion and docstring, so the eight-request live experiment does not need to be repeated.
