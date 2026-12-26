@@ -84,6 +84,7 @@ D1 remains the consolidated Stage C evidence baseline. Stage C is not formally c
 ### D2-B — Road
 
 - [D2-B road batch plan and runbook](batch-b-road-plan.md)
-- D2-B preparation is committed. It includes offline tests and analysis for the existing OSM/Reclaim evidence, a two-request Reclaim city bus-speed follow-up, and reuse of the already tested Mappls result. **Awaiting user-run outputs; no D2-B source evaluation is marked complete yet.**
+- [D2-B road source individual practical evaluations](batch-b-evaluation.md)
+- D2-B completed as an individual evaluation batch: OSM/Geofabrik is a Core candidate for static road reference; Reclaim.city is a Supporting candidate for MTC bus-speed context only; Mappls World Traffic is Deferred. D3/D4 still decide the final portfolio.
 
 See [D2 progress matrix](d2-progress-matrix.md) for batch status.

@@ -11,9 +11,9 @@
 | D2-A | IPA vessel-position | Six requests; five dated PDFs parsed; 13/13 port rows per report; berth/anchorage totals reconciled | As-on/listing dates, lag, gaps, separate port counts, parser checks and reuse limits documented | **Evaluated — Supporting candidate; reuse rights conditional** |
 | D2-A | Ministry monthly cargo | Three requests; two monthly PDFs; 42 port-detail rows and 21 commodity rows per report; November quality gate and reconciliation passed | Monthly port-level totals, all-major-port commodity scope, hierarchy, time bases and reuse limitations documented | **Evaluated — Supporting candidate; reuse rights conditional** |
 | D2-A | IMD Marine Products | 26 offline tests passed; live probe made zero requests and failed closed on authorization gate | Documentation-only evaluation; current v1 access, quota, timestamps and reuse conditions recorded | **Evaluated — Conditional candidate; live access blocked** |
-| D2-B | OSM / Geofabrik | Stage C network extract and data checks completed: 288,514 pilot highway ways; 2,388,052/2,388,052 way-node references resolved; 274,961 vehicle-road-class candidates | Reuse local summary/CSV; audit classes, tag density, HGV/access missingness, candidate assets and reference-point proximity; do not redownload PBF | **Prepared — awaiting user-run offline analysis** |
-| D2-B | Reclaim.city | Eight Stage C HTTP 200 requests; 263 distinct road IDs; Chennai reached the project-side 250-feature cap; 36 Stage C offline tests passed | Reuse Stage C CSV/summary; plan two new speed-only requests at the documented 5,000 default limit; analyze bus metrics, query-circle overlap, freshness and coverage | **Prepared — awaiting 2-request follow-up and offline analysis** |
-| D2-B | Mappls World Traffic | Five Stage C HTTP 200 requests; estimated flow only; 25 valid speed/location samples per port; no road IDs/item timestamps; incident feed unavailable; flow/incident Cache-Control absent | Carry forward the user-run Stage C terminal result with provenance; no new requests or response persistence | **Prepared — awaiting individual evaluation** |
+| D2-B | OSM / Geofabrik | Stage C extract integrity-verified; 288,514 pilot highway ways; 2,388,052/2,388,052 way-node references resolved; 274,961 analyzer-defined vehicle-road-class candidates | Reused local artifacts; reviewed classes, tags, HGV/access missingness, assets and port-reference proximity | **Evaluated — Core candidate for static road reference** |
+| D2-B | Reclaim.city | Stage C: 263 unique road IDs, with Chennai's local 250-feature cap reached. D2-B follow-up: 524 Chennai and 14 Kamarajar features; both HTTP 200, valid geometry and unique IDs | 19 probe tests and 12 analyzer tests passed; two bounded requests; offline analysis; bus semantics, freshness and separate port coverage evaluated | **Evaluated — Supporting candidate; contextual bus-speed signal only** |
+| D2-B | Mappls World Traffic | Prior Stage C: five HTTP 200 requests; estimated flow samples only; 25 samples per port; no road IDs/item timestamps; incident feed unavailable; Cache-Control absent | Reused prior user-supplied terminal evidence; no new requests; assessed utility and retention constraints | **Evaluated — Deferred pending access/retention and better signal identity** |
 | D2-C | AviationWeather.gov | Initial VOMM METAR/TAF screen completed | Assess observation vs forecast, station coverage, fields, cadence and terms | Not started |
 | D2-C | OurAirports | Four reference CSVs validated | Assess airport/surface reference value, identifier quality, freshness and public-domain status | Not started |
 | D2-D | GDACS | Bounded event sample and spatial/temporal audit completed | Assess hazard relevance, completeness cap, timestamp semantics and local value | Not started |
@@ -34,19 +34,24 @@ Accepted offline analysis:
 
 D2-A is complete as an **individual evaluation batch**, not as a final portfolio decision. D3/D4 remain separate. Open-Meteo and IMF remain conditional on terms; IPA and Ministry remain conditional on reuse rights; IMD remains live-access blocked. These are not production approvals.
 
-## D2-B preparation record
+## D2-B completion record
 
-The coordinated batch plan and scripts are documented in [D2-B Road Batch Plan and Runbook](batch-b-road-plan.md).
+D2-B individual evaluations are documented in [D2-B Road Source Individual Practical Evaluations](batch-b-evaluation.md), with the coordinated [D2-B Road Batch Plan and Runbook](batch-b-road-plan.md).
 
-Prepared items:
-- `probe_reclaim_city_d2b.py`: two sequential Reclaim.city bus-speed requests only, one per pilot port, explicit terms confirmation, no alert endpoints, no retries/pagination, no database connection.
-- `analyze_d2b_road.py`: offline analysis of the existing OSM and Reclaim Stage C artifacts, optional new Reclaim result, and the prior Mappls terminal evidence note.
-- Offline regression suites: `test_probe_reclaim_city_d2b.py` and `test_analyze_d2b_road.py`.
+Accepted user-run validation (Python 3.12):
+- `test_probe_reclaim_city_d2b.py`: **19 passed**
+- `test_analyze_d2b_road.py`: **12 passed**
+- Total: **31 passed**
+- Reclaim follow-up run: `20261226T150749Z`; exactly two sequential GET requests; both HTTP 200; 524 Chennai features and 14 Kamarajar features; neither reached the configured 5,000 query limit.
+- Analyzer run: `20261226T150808Z`; all required input groups found; offline analysis completed with zero network requests and zero database connections.
 
-Preparation validation in the maintainer's test environment: Python compilation succeeded; 31 offline tests passed. This is not a user-run validation of the repository checkout and does not mark D2-B evaluations complete. New provider requests planned: **two Reclaim.city reads only**. OSM and Mappls are not re-probed.
+D2-B outcomes:
+- OSM/Geofabrik: **Core candidate** for static road reference; HGV/access coverage and port-gate connectivity remain major limitations.
+- Reclaim.city: **Supporting candidate** for observed MTC bus-speed context only; not freight-truck speeds; Kamarajar coverage is weak.
+- Mappls World Traffic: **Deferred**; existing evidence showed estimated samples without road-segment IDs/item timestamps, unavailable incidents and no Cache-Control on tested responses.
 
-D2-B remains open until the user runs the commands and supplies the terminal output plus analyzer summary for source-by-source review.
+D2-B is complete as an **individual evaluation batch**, not as a final road-source selection. D3/D4 remain separate. No Stage C closure or production integration is implied.
 
 ## D2-A completion rule
 
-All five D2-A sources have individually reviewed evidence and written evaluations. A passing offline test or shared analyzer run does not automatically pass a source. Rights/access gates remain explicit. D2-A does not select the final maritime portfolio; D3 and D4 do that.
+All five D2-A sources have individually reviewed evidence and written evaluations. A passing offline test or shared analyzer run does not automatically pass every source. Rights/access gates remain explicit. D2-A does not select the final maritime portfolio; D3 and D4 do that.
