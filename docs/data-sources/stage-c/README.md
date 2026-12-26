@@ -58,7 +58,8 @@ Google News RSS remains on hold pending a rights/automated-use clarification. UK
 
 ## Research records
 
-- [Stage C experiment plan](stage-c-experiment-plan.md) - [USGS Earthquake / ComCat comparator report](reports/usgs-earthquake-feeds.md)
+- [Stage C experiment plan](stage-c-experiment-plan.md)
+- [USGS Earthquake / ComCat comparator report](reports/usgs-earthquake-feeds.md)
 - [Stage C progress matrix](stage-c-progress-matrix.md)
 - [Reclaim.city Chennai traffic Stage C probe and report](reports/reclaim-city-traffic.md)
 - [Mappls World traffic Stage C probe and report](reports/mappls-traffic.md)
@@ -72,7 +73,8 @@ Google News RSS remains on hold pending a rights/automated-use clarification. UK
 - [OurAirports Stage C validation plan](reports/ourairports.md)
 - [IMF PortWatch Stage C validation plan](reports/imf-portwatch.md)
 - [IPA vessel-position Stage C validation plan](reports/ipa-vessel-position.md)
-- [Ministry monthly Major Ports cargo Stage C report and test plan](reports/ministry-ports-monthly-cargo.md)\n- [USGS Mineral Commodity Summaries 2026 Stage C report and test plan](reports/usgs-mcs-2026.md)
+- [Ministry monthly Major Ports cargo Stage C report and test plan](reports/ministry-ports-monthly-cargo.md)
+- [USGS Mineral Commodity Summaries 2026 Stage C report and test plan](reports/usgs-mcs-2026.md)
 - [IMD Marine Products access preflight](reports/imd-marine-products.md)
 - [Stage B2 candidate reconciliation matrix](../stage-b2/candidate-reconciliation-matrix.md)
 - [Stage B2 access and usage-rights register](../stage-b2/access-and-usage-rights-register.md)
