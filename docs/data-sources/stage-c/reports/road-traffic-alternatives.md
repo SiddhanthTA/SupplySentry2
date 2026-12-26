@@ -1,7 +1,7 @@
 # Road Traffic Data Alternatives — Stage C Research Report
 
 **Research date:** 2026-12-26  
-**Branch:** \`phase-2/source-feasibility\`  
+**Branch:** `phase-2/source-feasibility`  
 **Pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu, India  
 **Decision:** **TomTom deselected. Evaluate Reclaim.city as the first alternative traffic feed; retain OSM/GCC as road-network references; assess Chennai trajectory datasets for offline research only.**  
 **Stage status:** Alternatives are documentation-researched, not yet Stage C endpoint/data-quality passes.
@@ -29,7 +29,7 @@ Do not fill the gap by copying arbitrary Kaggle/GitHub uploads into the applicat
 ### 2.1 Real-time Traffic API
 
 - The Orbis v2 Incident Details request returned HTTP 401 in the bounded probe.
-- An independent one-request Python \`requests\` diagnostic returned HTTP 401 with the same authentication message.
+- An independent one-request Python `requests` diagnostic returned HTTP 401 with the same authentication message.
 - The environment variable was confirmed loaded by the user. The exact entitlement/configuration cause was not established.
 - The original probe stopped after the incident request. Neither of the two planned Maps v4 Flow Segment Data requests was made.
 - The project must not describe the test as proof that Chennai data is absent, that the key is invalid, or that all TomTom APIs require payment.
@@ -44,7 +44,7 @@ The Traffic Stats API documentation describes a 30-day evaluation. Batch documen
 
 Project evidence on 2026-12-26:
 - User-run offline Batch suite: **13/13 tests passed**.
-- \`--show-plan\`: produced an inventory-only plan capped at two sequential Azure List Blobs requests, one for \`segmentsV6/\` and one for \`all/\`.
+- `--show-plan`: produced an inventory-only plan capped at two sequential Azure List Blobs requests, one for `segmentsV6/` and one for `all/`.
 - Plan mode made **zero network requests**.
 - No account activation, inventory request, sample download, Avro parsing or Chennai geography check occurred.
 
@@ -75,7 +75,7 @@ Official API documentation: [Reclaim.city public APIs](https://api.reclaim.city/
 ### 3.1 Chennai coverage described by the provider
 
 The documentation lists the following for Chennai:
-- **Police alerts:** Greater Chennai Traffic Police, including its \`@ChennaiTraffic\` posts.
+- **Police alerts:** Greater Chennai Traffic Police, including its `@ChennaiTraffic` posts.
 - **Observed bus speeds:** MTC buses.
 - **Official congestion places:** none listed for Chennai in the current city table.
 
@@ -85,14 +85,14 @@ This is more geographically relevant than a California benchmark, but the existe
 
 ### 3.2 Bus-speed semantics
 
-The documented \`/{city}/speeds\` response is GeoJSON with one line per stop-to-stop road. It provides:
+The documented `/{city}/speeds` response is GeoJSON with one line per stop-to-stop road. It provides:
 - median speed from buses that crossed the road in the last hour;
 - typical speed for the chosen hour, based on the recent seven-day window;
 - a free-flow reference defined as the 90th percentile of hourly medians, when at least six hours are known;
-- a congestion ratio defined by the service as \`1 - speed / free_flow\`;
+- a congestion ratio defined by the service as `1 - speed / free_flow`;
 - the number of buses observed in the last hour.
 
-The endpoint allows a \`min_buses\` filter; the documentation recommends three or more buses for a firmer number. A single bus observation is explicitly possible and is weak evidence. The measurements include dwell time at stops and waiting at signals, so they are not equivalent to private-car or freight-truck speed.
+The endpoint allows a `min_buses` filter; the documentation recommends three or more buses for a firmer number. A single bus observation is explicitly possible and is weak evidence. The measurements include dwell time at stops and waiting at signals, so they are not equivalent to private-car or freight-truck speed.
 
 The service documents the city-wide speed summary as the median of buses and describes a road with one bus in an hour as one observation. The report must preserve that denominator and not label bus-speed observations as general vehicle speed or truck travel time.
 
@@ -120,7 +120,7 @@ The bus-speed licence is promising for the project's use. It does not grant righ
 This source should be tested before any TomTom revisit. A future bounded probe should:
 1. Read the city catalogue and Chennai summary once.
 2. Query a small geographic window around **Chennai Port** and a separate window around **Kamarajar Port / Ennore**.
-3. Retrieve the measured bus-speed lines with a \`min_buses=3\` filter; record any lower-count roads separately rather than treating them as reliable.
+3. Retrieve the measured bus-speed lines with a `min_buses=3` filter; record any lower-count roads separately rather than treating them as reliable.
 4. Record road IDs, stop endpoints, geometry, speed units, last-hour window, typical-hour window, number of buses, free-flow value, freshness metadata and null/missing values.
 5. Check whether each stop-to-stop geometry actually overlaps or connects to the road approach being evaluated. Do not count a nearby road as port access without network-connectivity evidence.
 6. Retrieve only a small page of recent Chennai alert history, preserving original time, source URL, text, type, location match and uncertainty.
@@ -336,17 +336,17 @@ PeMS is a fallback benchmark if the team needs a conventional detector time-seri
 
 ## 12. Data semantics and system-design rules
 
-Do not collapse all signals into a generic \`traffic_status\` field. Keep at least these categories separate:
+Do not collapse all signals into a generic `traffic_status` field. Keep at least these categories separate:
 
 | Signal | Meaning | Unsafe interpretation |
 |---|---|---|
-| \`observed_bus_speed\` | Median of MTC bus observations on a stop-to-stop road during the stated window | All-vehicle or truck speed |
-| \`typical_bus_speed\` | Recent baseline for a road and hour, computed from the service's stated seven-day window | Long-term seasonal baseline |
-| \`bus_observation_count\` | Number of bus observations supporting that road/hour | Number of all vehicles |
-| \`police_traffic_alert\` | Published traffic-police communication, geolocated by the service | Independently confirmed closure or verified incident location |
-| \`road_centerline\` | Static map geometry and tags | Current congestion or passability |
-| \`historical_vehicle_trajectory\` | Finite research observation of individual vehicle movement | Continuous regional history or current traffic |
-| \`classified_traffic_count\` | Survey count by vehicle class at a specified station/window | Vehicle speed or live queue |
+| `observed_bus_speed` | Median of MTC bus observations on a stop-to-stop road during the stated window | All-vehicle or truck speed |
+| `typical_bus_speed` | Recent baseline for a road and hour, computed from the service's stated seven-day window | Long-term seasonal baseline |
+| `bus_observation_count` | Number of bus observations supporting that road/hour | Number of all vehicles |
+| `police_traffic_alert` | Published traffic-police communication, geolocated by the service | Independently confirmed closure or verified incident location |
+| `road_centerline` | Static map geometry and tags | Current congestion or passability |
+| `historical_vehicle_trajectory` | Finite research observation of individual vehicle movement | Continuous regional history or current traffic |
+| `classified_traffic_count` | Survey count by vehicle class at a specified station/window | Vehicle speed or live queue |
 
 Every observation should preserve:
 - provider and source record ID;
@@ -366,7 +366,7 @@ Stage C remains open. Deselecting TomTom does not complete the road-traffic sour
 
 Recommended order, subject to the existing Stage C authorization and source-specific rights:
 
-1. **Reclaim.city bounded validation:** inspect Chennai catalogue/summary, sample both port areas separately, test bus-road coverage with \`min_buses >= 3\`, inspect recent alert history, timestamps, freshness, missingness and exact GeoJSON geometry. Keep the request count low and respect caching.
+1. **Reclaim.city bounded validation:** inspect Chennai catalogue/summary, sample both port areas separately, test bus-road coverage with `min_buses >= 3`, inspect recent alert history, timestamps, freshness, missingness and exact GeoJSON geometry. Keep the request count low and respect caching.
 2. **GCC KML comparison:** inspect the already-listed public resource and compare road feature coverage/connectivity against the existing OSM extract. Do not repeat the completed OSM download/import.
 3. **Chennai trajectory dataset access review:** inspect the SPT dataset manifest and the Zenodo reconstructed files; record size, row/field schema, time span, location, missingness, duplicate IDs and licence. Keep downloaded research files local and uncommitted.
 4. **IHMCL access enquiry:** only if class-based heavy-vehicle volumes would add decision value. Require actual Tamil Nadu/Chennai station coordinates, survey dates, data dictionary, sample, price and permitted use before preparing a probe.
