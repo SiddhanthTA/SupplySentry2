@@ -271,7 +271,7 @@ The separate Online Evaluation Agreement linked in earlier research may apply to
 **Final decision: DESELECT TomTom from the SupplySentry road-data shortlist.** No additional real-time requests, Traffic Stats API trial, Batch evaluation activation, account troubleshooting, key rotation or billing changes are planned.
 
 Reasons:
-1. The tested Orbis v2 Incident Details request returned HTTP 401 in both the original probe and independent Python \`requests\` diagnostic. The exact authentication/entitlement cause was not established, and the result does not prove that all TomTom products are paid-only or that Chennai coverage is absent.
+1. The tested Orbis v2 Incident Details request returned HTTP 401 in both the original probe and independent Python `requests` diagnostic. The exact authentication/entitlement cause was not established, and the result does not prove that all TomTom products are paid-only or that Chennai coverage is absent.
 2. The historical Traffic Stats API and Batch products are separate from the tested endpoint. Their documentation was reviewed, but this project did not retrieve historical results or files.
 3. India appears in the historical market-coverage table from 2015, but selected-city coverage is explicitly qualified. Chennai Port, Kamarajar Port and their approach roads were never confirmed.
 4. Trial/evaluation access does not automatically grant the rights needed for academic publication, public demonstrations, persistent storage, derived-data display or redistribution.
@@ -280,10 +280,10 @@ Reasons:
 ### Evidence accounting
 
 - The original real-time probe and its 11 offline tests were run earlier by the user. The live incident request returned HTTP 401 and the probe stopped before the planned Maps v4 flow requests.
-- A separate one-request Python \`requests\` diagnostic returned HTTP 401.
+- A separate one-request Python `requests` diagnostic returned HTTP 401.
 - The user subsequently ran the Traffic Stats Batch offline suite: **13/13 tests passed**.
-- The user displayed \`--show-plan\`: it described no more than two metadata-only requests, and reported **zero network requests in plan mode**.
-- No Batch evaluation was activated, no \`--inventory\` command was run, no Azure listing request was made, no sample data was downloaded, no Avro file was parsed, and no Chennai geography/coverage check was performed.
+- The user displayed `--show-plan`: it described no more than two metadata-only requests, and reported **zero network requests in plan mode**.
+- No Batch evaluation was activated, no `--inventory` command was run, no Azure listing request was made, no sample data was downloaded, no Avro file was parsed, and no Chennai geography/coverage check was performed.
 
 The offline tests establish local probe behaviour only. They do not establish that TomTom's service is accessible, that the evaluation is free for this account, that data is available for Chennai, or that data can be used in the public/academic project.
 
@@ -297,13 +297,13 @@ Proceed with the alternative-source research in [Road Traffic Alternatives — S
 
 The Batch metadata-inventory probe and 13-test offline suite were prepared while evaluating whether a no-cost historical sample could be inspected safely. The user ran the suite and plan display successfully on 2026-12-26, after which the project decision was to stop pursuing TomTom.
 
-**Do not activate Traffic Stats Batch, do not run the \`--inventory\` mode, and do not perform any further TomTom experiment.** This section records what was prepared and what the checks mean; it is not an instruction to continue.
+**Do not activate Traffic Stats Batch, do not run the `--inventory` mode, and do not perform any further TomTom experiment.** This section records what was prepared and what the checks mean; it is not an instruction to continue.
 
 Prepared files:
-- Probe: \`experiments/source-probes/stage-c/probe_tomtom_traffic_stats_batch.py\`
-- Offline tests: \`experiments/source-probes/stage-c/test_tomtom_traffic_stats_batch.py\`
+- Probe: `experiments/source-probes/stage-c/probe_tomtom_traffic_stats_batch.py`
+- Offline tests: `experiments/source-probes/stage-c/test_tomtom_traffic_stats_batch.py`
 
-The 13 tests cover the local request-plan cap, allowed Azure prefixes, storage-name validation, SAS shape/permissions/expiry handling without exposing credentials, blob-path classification, XML listing parsing, continuation-marker handling, and matching files by map-version/tile/date. The user-run result was **13/13 passed**. The plan display described at most two sequential metadata-list requests for \`segmentsV6/\` and \`all/\`, no pagination, no retries, zero file downloads and zero Avro parsing. Plan mode made zero network requests.
+The 13 tests cover the local request-plan cap, allowed Azure prefixes, storage-name validation, SAS shape/permissions/expiry handling without exposing credentials, blob-path classification, XML listing parsing, continuation-marker handling, and matching files by map-version/tile/date. The user-run result was **13/13 passed**. The plan display described at most two sequential metadata-list requests for `segmentsV6/` and `all/`, no pagination, no retries, zero file downloads and zero Avro parsing. Plan mode made zero network requests.
 
 No Batch inventory or data-quality result exists. No sample area was selected, no access token was used, no listing was retrieved, and no downloaded geometry can establish Chennai coverage. Keep any local experiment outputs uncommitted. The probe and tests remain in the research branch solely as an audit record of the abandoned evaluation path.
 
