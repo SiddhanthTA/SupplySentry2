@@ -651,9 +651,11 @@ def analyse_city_summary(payload: Any) -> dict[str, Any]:
         "hotspots_count", "cameras_count", "alerts_count", "speed_count",
     )
     summary = {key: payload[key] for key in allowed if key in payload}
-    summary["freshness"] = _freshness_summary(payload)
+    freshness = _freshness_summary(payload)
+    if freshness is not None:
+        summary["freshness"] = freshness
     if not summary:
-        return {"status": "CONDITIONAL", "issues": ["No recognized aggregate summary fields were present."]}
+        return {"status": "CONDITIONAL", "issues": ["No recognized aggregate summary fields or freshness metadata were present."]}
     return {"status": "PASS", "summary": summary, "issues": []}
 
 
