@@ -2,10 +2,14 @@
 
 **Research date:** 2026-12-25  
 **Branch:** `phase-2/source-feasibility`  
-**Status:** **APPROVED TO PROCEED — IN PROGRESS; MINISTRY MONTHLY CARGO CONFIGURED QUALITY GATE PASSED ON USER RETEST (ONE ALTERNATIVE-LAYOUT DIAGNOSTIC OPEN); UN COMTRADE LIVE USE RIGHTS-GATED; USGS MCS 2026 CSV RETRIEVED AND TARGET ROWS INSPECTED; OPTIONAL XML METADATA HTTP 502; UPDATED TESTS PASSED 13/13; USGS COMCAT V1.0.1 USER-RUN COMPLETE; 25/25 TESTS PASS; TWO EMPTY GEOJSON RESULTS**
+**Status:** **USER-APPROVED BOUNDED TESTING RECORDED; PER-SOURCE EVIDENCE MATRIX UPDATED 2026-12-26; FORMAL STAGE C CLOSE-OUT PENDING; ACCESS/RIGHTS GATES REMAIN OPEN; NO SOURCE APPROVED FOR INTEGRATION**
 **Portfolio:** 14 validation items + 1 conditional comparator  
 **Working pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu  
 **Fallback:** Mumbai–JNPA / Navi Mumbai
+
+## D1 evidence handoff
+
+The consolidated source-by-source evidence baseline is now documented in [Stage D1 — Evidence Consolidation](../stage-d/d1-evidence-consolidation.md). The [current progress matrix](stage-c-progress-matrix.md) and final dated sections in individual source reports supersede older interim/pending notes retained below as an audit trail. Stage C is not declared formally closed by this handoff.
 
 ## Purpose and boundary
 
@@ -28,7 +32,7 @@ The authorised validation portfolio is:
 1. IMF PortWatch — aggregate port-activity context.
 2. Open-Meteo Marine — model-based wave, swell and current forecasts.
 3. IMD Marine Products — official Indian marine warnings and bulletins; access-gated.
-4. Road traffic alternatives — TomTom deselected after repeatable 401 and user cost/effort decision; Reclaim.city, Chennai trajectories, GCC/OSM and IHMCL researched.
+4. Road traffic alternatives — TomTom deselected; Reclaim.city bounded MTC bus-speed test complete (conditional proxy); Mappls bounded estimated-traffic test complete (conditional context only); ArcGIS test remains permission-gated. GCC/OSM, Chennai trajectories and IHMCL remain separate exploratory alternatives.
 5. AviationWeather.gov — aviation weather, especially METAR/TAF; not flight status.
 6. GDACS — multi-hazard event discovery.
 7. Indian Ports Association vessel-position reports — dated aggregate port snapshots, not vessel tracking.
@@ -405,3 +409,17 @@ Output is saved locally under `data/source-experiments/stage-c/reclaim-city-traf
 - Planned maximum: three sequential requests (MapServer metadata and one identify request for each port area), using Asia Pacific layer IDs 42, 43, 48 and 63. India duplicate layer IDs 34/35 are not used.
 - The ArcGIS Location Platform Agreement has restrictions on benchmarking, extraction and use of Resultant Output. Live mode is blocked unless written Esri permission, analytical-use rights and billing review are all confirmed. A token alone is not permission.
 - No provider request has been made. Run offline tests and `--show-plan` only unless the documented permissions have been obtained.
+
+
+## Stage C evidence reconciliation update — 2026-12-26
+
+This dated update supersedes earlier interim status statements in this README where they conflict with the current progress matrix and source reports:
+
+- Reclaim.city live retrieval remains the 8/8 HTTP 200 run; its corrected v1.0.1 offline suite was subsequently rerun and passed 36/36. The bounded test package is complete, while the source remains a conditional MTC bus-speed proxy.
+- Mappls World replacement-key probe subsequently completed all five bounded requests with HTTP 200. It returned estimated traffic only; it is not a measured-live feed and rights prevent retention/integration absent written clarification.
+- ArcGIS offline tests passed 14/14, but no live request was made because written permission, analytical-use rights and billing review remain prerequisites.
+- TomTom remains deselected. No historical Traffic Stats / Batch sample or Chennai traffic coverage result was obtained.
+- Ministry monthly cargo's final user retest is recorded in the current progress matrix and appended to its source report; the alternative-layout duplicate-label diagnostic remains open.
+- USGS MCS 2026's updated v1.0.1 offline regression suite passed 13/13; the optional XML metadata request remains HTTP 502.
+
+Use the [Stage C progress matrix](stage-c-progress-matrix.md) and [Stage D1 evidence consolidation](../stage-d/d1-evidence-consolidation.md) as the reconciled navigation points. This update does not itself close Stage C or approve any source for production integration.
