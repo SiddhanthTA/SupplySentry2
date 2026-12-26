@@ -156,6 +156,28 @@ class AnalyzerTests(unittest.TestCase):
             result["airport_targets"][3]["matches"][0]["airport"]["id"],
         )
 
+    def test_duplicate_landing_surface_ids_are_reported(self):
+        runway_path = self.our_dir / "runways.csv"
+        with runway_path.open("r", encoding="utf-8-sig") as handle:
+            existing = list(csv.DictReader(handle))
+        duplicate = dict(existing[0])
+        duplicate["airport_ref"] = "2"
+        duplicate["airport_ident"] = "VABB"
+        fields = list(existing[0])
+        write_csv(runway_path, fields, existing + [duplicate])
+        summary = json.loads(self.our_summary.read_text(encoding="utf-8"))
+        summary["downloads"] = [
+            {**item, "sha256": analyzer.hashlib.sha256((self.our_dir / (item["dataset"] + ".csv") if item["dataset"] != "airports" else self.our_dir / "airports.csv").read_bytes()).hexdigest()}
+            if item["dataset"] == "runways" else item
+            for item in summary["downloads"]
+        ]
+        summary["dataset_audit"]["runways"]["row_count"] = len(existing) + 1
+        self.our_summary.write_text(json.dumps(summary), encoding="utf-8")
+        result = analyzer.analyze_ourairports(self.our_summary)
+        duplicates = result["runway_linkage"]["duplicate_landing_surface_ids"]
+        self.assertEqual(duplicates["duplicate_value_count"], 1)
+        self.assertEqual(duplicates["excess_occurrences"], 1)
+
     def test_selected_airport_runway_linkage_uses_both_foreign_keys(self):
         result = analyzer.analyze_ourairports(self.our_summary)
         chennai = next(item for item in result["airport_targets"] if item["target_key"] == "chennai")
