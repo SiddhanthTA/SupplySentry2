@@ -44,7 +44,7 @@ py -3.12 .\experiments\source-probes\stage-c\probe_aviationweather.py
 
 The probe requests one METAR and one TAF sample for VOMM; uses the documented `/api/site` route and `format=json`; sends a custom User-Agent and uses a 30-second timeout; makes no automatic retries and stops after HTTP 401, 403 or 429; records retrieval time, status, content type, response size, duration and SHA-256; preserves raw response bodies and writes a compact summary of actual fields and selected time/location/weather values; and saves outputs locally under `data/source-experiments/stage-c/aviationweather/`, excluded from Git.
 
-**Execution state:** The probe has been prepared and committed to the research branch. It has not been run on the user's machine. No endpoint status, record count, VOMM coverage or data-quality result is claimed yet.
+**Execution state:** The user ran the prepared probe on 2026-12-24. The VOMM METAR/TAF retrieval and parsed sample are recorded in Section 4 below. The result is a bounded one-time endpoint/structure screen, not a repeatability or broader-coverage test.
 
 ## 4. Bounded local result — 2026-12-24
 
