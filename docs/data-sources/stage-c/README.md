@@ -60,6 +60,9 @@ Google News RSS remains on hold pending a rights/automated-use clarification. UK
 
 - [Stage C experiment plan](stage-c-experiment-plan.md)
 - [USGS Earthquake / ComCat comparator report](reports/usgs-earthquake-feeds.md)
+- [Road traffic alternatives comparison](reports/road-traffic-alternatives.md)
+- [TomTom traffic source report (deselected)](reports/tomtom-traffic.md)
+- [UN Comtrade access and rights report](reports/un-comtrade.md)
 - [Stage C progress matrix](stage-c-progress-matrix.md)
 - [Reclaim.city Chennai traffic Stage C probe and report](reports/reclaim-city-traffic.md)
 - [Mappls World traffic Stage C probe and report](reports/mappls-traffic.md)
