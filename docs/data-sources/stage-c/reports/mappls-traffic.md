@@ -3,8 +3,8 @@
 **Research date:** 2026-12-26  
 **Branch:** `phase-2/source-feasibility`  
 **Pilot:** Chennai Port and Kamarajar Port, Tamil Nadu, India  
-**Evidence state:** **DOCUMENTATION_VERIFIED; OFFLINE_TESTS_USER_RUN_PASS_18_OF_18; LIVE_COVERAGE_REQUEST_HTTP_401; PORT FLOW/INCIDENT ENDPOINTS NOT CALLED**  
-**Decision:** The offline test package passes, but the live screen is currently blocked by HTTP 401 at the first coverage request. Do not retry until the exposed credential has been revoked/rotated and the account's Mappls World product entitlement/key configuration has been checked. Do not approve integration on the basis of this screen.
+**Evidence state:** **DOCUMENTATION_VERIFIED; OFFLINE_TESTS_USER_RUN_PASS_18_OF_18; LIVE_PROBE_USER_RUN_5_OF_5_HTTP_200; ESTIMATED_FLOW_RETURNED_FOR_BOTH_PILOT_AREAS; INCIDENTS_UNAVAILABLE_FOR_BOTH; NO_MEASURED_LIVE_TRAFFIC_FOUND**  
+**Decision:** The replacement key authenticated and all five bounded requests succeeded. Mappls returned valid **estimated / typical-traffic** samples for both Chennai Port and Kamarajar Port, not measured-live road speeds. This is potentially useful as a contextual baseline, but the absence of road-segment IDs and item timestamps limits precise road matching and freshness interpretation. Both incident queries returned `unavailable`, not zero incidents. Keep Mappls as a **conditional estimated-traffic candidate only**. Flow and incident responses had no `Cache-Control` header, and the applicable rights for analytical processing, derived outputs, storage and dashboard/agent use remain unresolved. Do not persist or integrate these responses until Mappls clarifies the permitted use in writing.
 
 ---
 
@@ -164,3 +164,53 @@ The coverage response reported `cache_control_present=true`, while both flow and
 **Stage C assessment:** Mappls World is not a measured-live road-traffic source for either sampled pilot-port area in this run. Keep it as an estimated-traffic-only / conditional candidate at most; do not promote it as a live traffic feed. This one sample does not establish conditions at every road or time, but it is sufficient to reject the current claim that the tested endpoints supplied measured-live port-area traffic. Do not repeat the same five-request test merely to seek a different status.
 
 The user's local `--show-plan` and live output displayed a non-fatal invalid-escape `SyntaxWarning` at the module docstring. The current branch version of the probe uses a raw module docstring, so the local checkout appears not to include that correction. Pull the latest research branch before further offline work; no additional live request is needed.
+
+
+## 11. Consolidated finding and Stage C disposition
+
+### What the live test established
+
+The replacement Mappls World secret key was accepted. The user-run offline suite passed **18/18**, and plan mode made zero requests. The live probe then completed the entire bounded test with **5/5 HTTP 200 responses**, in sequence and within the five-request cap. The tested areas were queried independently; Chennai Port and Kamarajar Port were not merged into one geographic sample.
+
+| Evidence item | Chennai Port | Kamarajar Port |
+|---|---|---|
+| Flow endpoint | HTTP 200; `estimated`; `estimated=true` | HTTP 200; `estimated`; `estimated=true` |
+| Samples returned | 25 | 25 |
+| Speed and coordinate fields | Valid in all 25 samples | Valid in all 25 samples |
+| Coordinates inside requested bbox | All 25 | All 25 |
+| Road-segment IDs | Not present | Not present |
+| Per-item timestamps | Not present | Not present |
+| Incident endpoint | HTTP 200; `unavailable` | HTTP 200; `unavailable` |
+
+The coverage response listed `traffic.speeds` with provider status `estimated`. The flow results agree with that classification. There is no evidence in this run of a measured-live traffic observation for either pilot area.
+
+### Is estimated traffic useful?
+
+Yes, but for a narrower purpose than live traffic. A typical-traffic estimate can provide a **baseline or contextual signal** for likely road conditions and help compare expected traffic patterns. It may be useful as supporting context in a risk assessment, provided the interface and downstream logic label it explicitly as estimated/modelled data.
+
+It must not be used to claim:
+- that a road is congested right now;
+- that the returned speed is a measured vehicle speed;
+- that the sample represents freight trucks or port-bound cargo;
+- that it describes a specific road segment, because no road-segment IDs were returned;
+- that the value is current at a known observation time, because item timestamps were absent.
+
+The 25 returned samples per port are bounded query results, not a complete inventory of roads around either port. Their valid coordinates and speed fields establish that the endpoint supplied structured estimates within the requested boxes; they do not establish route-level coverage, port-gate connectivity or freight relevance.
+
+### Incident-feed interpretation
+
+Both incident responses were `unavailable`. This means the incident feed/data was not available for those queries. It must not be rewritten as “zero incidents” or “no disruptions.” Mappls therefore does not provide a usable incident signal for either tested pilot area in this sample.
+
+### Retention and permitted use
+
+The coverage response included a `Cache-Control` header; the four flow/incident responses did not. The official terms and endpoint documentation reviewed for this experiment state that API answers may be retained only for the duration specified by the response's `Cache-Control` header, and the flow/incident endpoints are documented as not cacheable when that header is absent.
+
+The probe did not save raw responses or derived traffic records. Do not store, schedule collection of, or feed Mappls flow/incident output into SupplySentry's database or agents based on this technical test alone. Obtain written provider clarification covering transient analytical processing, derived summaries, retention, attribution, dashboard display and agent use before any integration decision. A successful HTTP response is not a licence grant.
+
+### Final source disposition
+
+**Stage C technical outcome:** bounded retrieval and response parsing succeeded; estimated flow is available in both tested port boxes; measured-live traffic was not found; incident data was unavailable.
+
+**Recommended classification:** `CONDITIONAL — ESTIMATED-TRAFFIC CONTEXT ONLY; RIGHTS GATE OPEN`.
+
+Mappls adds some information even without live traffic, so it should not be discarded solely for returning estimates. However, it is not a live road-monitoring source and should not be selected as the primary road-risk feed. Reconsider it in Stage D only as a possible baseline/context source, and only if the provider confirms the project's intended analytical and display use. No repeat of the same five-request probe is warranted for this finding.
