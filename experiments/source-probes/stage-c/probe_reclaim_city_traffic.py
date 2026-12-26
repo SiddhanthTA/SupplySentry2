@@ -246,6 +246,7 @@ def build_plan(now: datetime | None = None) -> dict[str, Any]:
         "interpretation_guardrails": [
             "MTC bus speeds describe bus movement, including time at stops and signals; they are not truck, car or freight-vehicle speeds.",
             "Port coordinates are project reference points, not verified gate coordinates or truck-route geometries.",
+            "The published Chennai catalogue bbox places the Kamarajar Port reference longitude at its eastern boundary; its 5 km query circle extends beyond the catalogue extent.",
             "A road segment near a port point is not proof that it connects to a port gate or is used by freight vehicles.",
             "Police alerts are derived from police publications and mapped by Reclaim.city; place matching can be wrong or omit vague locations.",
             "An empty result is an empty response for the tested radius and time window, not proof that the city has no traffic or alerts.",
@@ -429,6 +430,7 @@ def analyse_city_catalogue(payload: Any) -> dict[str, Any]:
         "cameras": row.get("cameras"),
     }
     issues = []
+    warnings = []
     for key in ("alerts", "speeds"):
         if flags[key] is not True:
             issues.append(f"Chennai catalogue does not advertise {key}=true.")
@@ -445,6 +447,18 @@ def analyse_city_catalogue(payload: Any) -> dict[str, Any]:
         for name, point in PORTS.items():
             if not (min_lon <= point["lon"] <= max_lon and min_lat <= point["lat"] <= max_lat):
                 issues.append(f"{name} reference point falls outside the published Chennai city bbox.")
+            else:
+                edge_distance_deg = min(
+                    abs(point["lon"] - min_lon),
+                    abs(max_lon - point["lon"]),
+                    abs(point["lat"] - min_lat),
+                    abs(max_lat - point["lat"]),
+                )
+                if edge_distance_deg <= 0.005:
+                    warnings.append(
+                        f"{name} reference point is at or near the published Chennai city bbox edge; "
+                        "its 5 km query circle extends beyond the catalogue extent."
+                    )
     return {
         "status": "PASS" if not issues else "CONDITIONAL",
         "city_found": True,
@@ -453,6 +467,7 @@ def analyse_city_catalogue(payload: Any) -> dict[str, Any]:
         "bbox": bbox,
         "dataset_flags": flags,
         "issues": issues,
+        "warnings": warnings,
     }
 
 
@@ -1147,6 +1162,7 @@ def main() -> int:
         summary["city_catalogue"] = catalogue
         write_json(output_dir / "city_catalogue_chennai.json", catalogue)
         state.warnings.extend(catalogue.get("issues", []))
+        state.warnings.extend(catalogue.get("warnings", []))
         if catalogue.get("status") == "FAIL" or not catalogue.get("city_found"):
             state.errors.extend(catalogue.get("issues", []))
     else:
