@@ -3,8 +3,8 @@
 **Research date:** 2026-12-26  
 **Branch:** `phase-2/source-feasibility`  
 **Pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu, India  
-**Decision:** **TomTom deselected. Reclaim.city remains a conditional MTC bus-speed proxy. Mappls World is the next measured-versus-estimated traffic candidate; ArcGIS is permission-gated. Retain OSM/GCC as road-network references and Chennai trajectories for offline research only.**  
-**Stage status:** Reclaim.city documentation and catalogue verified; bounded probe v1.0.0 user-run on 2026-12-26 (8/8 HTTP 200); coverage/data utility remain conditional; v1.0.1 offline retest pending. Mappls World and ArcGIS documentation checks and offline probe packages prepared 2026-12-26; neither provider has been called.
+**Decision:** **TomTom deselected. Reclaim.city remains a conditional MTC bus-speed proxy after its completed bounded screen. Mappls World is a conditional estimated-traffic context candidate, not a measured-live source; its bounded test is complete but data-use rights remain open. ArcGIS is permission-gated. Retain OSM/GCC as road-network references and Chennai trajectories for offline research only.**  
+**Stage status:** Reclaim.city bounded live probe completed 8/8 HTTP 200 and v1.0.1 offline retest passed 36/36; it remains a conditional MTC bus-speed proxy. Mappls World offline tests passed 18/18 and the replacement-key live probe completed 5/5 HTTP 200; estimated flow was returned for both port areas, incidents were unavailable, and rights for flow/incident processing and retention remain unresolved. ArcGIS offline tests passed 14/14; no live request was made because written permission and analytical-use rights remain unresolved.
 
 ---
 
@@ -459,7 +459,7 @@ Mappls World exposes `GET /v1/live/traffic/flow`, `GET /v1/live/incidents` and `
 
 The prepared test is capped at five sequential requests: coverage once, flow and incident checks separately for each port. It writes no response or derived record to disk. This is necessary because the current flow and incident endpoint references say they send no Cache-Control header, and the acceptable-use terms do not permit retaining answers beyond the response cache period. The broader terms also restrict redistribution and using API data to make/improve another map/search/routing product. Written clarification for SupplySentry's intended persistent risk-analysis use is required before integration. The current free plan documents 50,000 requests/month per project and 60 requests/minute/key; this small test would be far below those limits, but quota availability is not licence permission.
 
-See [Mappls World Stage C report](mappls-traffic.md). No key was used and no API request was made during probe preparation.
+The documentation-stage preparation used no key and made no API request. The later user-run replacement-key result is recorded in Section 16 and the [Mappls World Stage C report](mappls-traffic.md).
 
 ### 15.2 Esri ArcGIS Traffic Map Service — conditional and permission-gated
 
@@ -469,19 +469,21 @@ The prepared offline-first test is bounded to three requests: MapServer metadata
 
 See [ArcGIS Traffic Map Service Stage C report](arcgis-traffic-service.md). No token was used and no API request was made during probe preparation.
 
-### 15.3 Immediate test sequence and decision
+### 15.3 Test sequence and decision
 
-1. Rerun the existing Reclaim.city 36-test offline suite only; the previous live eight-request run is complete and must not be repeated.
-2. Run the Mappls offline test suite and show-plan. Run its five-request live screen only after confirming the exact Mappls World terms permit this transient test.
-3. Run the ArcGIS offline suite and show-plan only. A live screen is not authorized by this research; obtain written Esri approval and suitable output-analysis rights first.
+The bounded Reclaim.city and Mappls user-run tests are complete. Reclaim.city's corrected offline suite passed 36/36; its eight-request live retrieval does not need to be repeated. Mappls' offline suite passed 18/18 and its five-request live probe is complete; do not repeat the same queries to seek a different status. ArcGIS's 14 offline tests and no-network plan are complete, but live requests remain blocked pending written permission and rights for structured analytical use.
 
-The expected comparison is not "which provider has traffic data somewhere". It is whether a legally usable source returns sufficiently fresh, measured traffic or incidents within each pilot port approach, at a cost and usage level this student project can sustain. If neither external provider clears the access and rights gates, retain Reclaim.city as a bus-speed context proxy and explicitly document the missing general/freight traffic layer instead of stretching a weak signal into a truck-traffic claim.
+The comparison is not "which provider has traffic data somewhere". It is whether a legally usable source provides sufficiently relevant data for the pilot areas. Reclaim.city supplies MTC bus-speed observations; Mappls supplies estimated typical-traffic context. Neither has been validated as a freight-truck traffic feed. Preserve that gap explicitly rather than stretching either proxy into a truck-traffic claim.
 
 
 ## 16. User-run result — Mappls and ArcGIS (2026-12-26)
 
-All offline tests passed: Reclaim.city 36/36, Mappls World 18/18 and ArcGIS Traffic Map Service 14/14. Both new `--show-plan` commands confirmed zero plan-mode network requests and the intended request caps (five Mappls, three ArcGIS).
+All offline test suites passed: Reclaim.city v1.0.1 **36/36**, Mappls World **18/18**, and ArcGIS Traffic Map Service **14/14**. The Mappls and ArcGIS plan modes made zero network requests and respected their five- and three-request caps.
 
-Mappls live test: first attempt without `MAPPLS_WORLD_API_KEY` correctly made no request. After a key was supplied, `/v1/coverage` returned HTTP 401. The probe stopped after one request; no flow or incident requests were made. The cause is not known from this response. The credential was pasted in the conversation output and must be revoked/rotated. Verify Mappls World project/key activation and endpoint entitlement before any retry. No port-area traffic coverage conclusion can be drawn.
+**Mappls World final live result:** The first credential attempt returned HTTP 401 at coverage and was stopped after one request. That credential was revoked and replaced. With the replacement secret key, the user-run live probe completed all five sequential requests and all returned HTTP 200. Coverage listed `traffic.speeds` as `estimated`. Chennai Port flow returned 25 valid estimated samples; Kamarajar Port flow returned 25 valid estimated samples. All 50 samples had valid speed/coordinate fields and fell within their respective requested boxes, but no road-segment IDs or per-item timestamps were present. Both incident queries returned `unavailable`, which means no feed was available for those queries, not zero incidents. The overall result remains `NO_MEASURED_TRAFFIC_IN_TESTED_PORT_AREAS`.
 
-ArcGIS: only offline tests and `--show-plan` were run. No live request was made, appropriately, because the written permission and analytical-use rights gate remains open.
+Estimated typical traffic can still be useful as a baseline/context signal, provided it is explicitly labelled estimated and not interpreted as current measured congestion, freight-truck speed or a road-segment-specific observation. The bounded sample does not establish full route or port-gate coverage. Flow and incident responses did not include Cache-Control headers; no raw or derived responses were persisted. Written Mappls clarification is still required for the intended transient analytics, derived outputs, retention, attribution, display and agent use before integration.
+
+**Reclaim.city final test result:** The first v1.0.1 offline run had one test assertion error because it checked the request cap at the wrong plan-object level. The assertion was corrected and the user reran the suite: **36/36 passed**. This closes the one-test failure. The original eight-request live result remains complete and does not need to be repeated. Reclaim.city remains a conditional MTC bus-speed proxy, not general-vehicle or truck traffic. Its Chennai result reached the 250-feature cap, Kamarajar returned 13 features near the outer edge of the query radius, the city-summary parser did not capture expected aggregate fields, and police-alert reuse rights remain separate and unresolved.
+
+**ArcGIS:** Only offline tests and `--show-plan` were run. No live request was made because the written-permission and analytical-use rights gate remains open.
