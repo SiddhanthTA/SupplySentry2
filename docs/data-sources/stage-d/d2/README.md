@@ -29,7 +29,7 @@ Every candidate is assessed qualitatively on:
 3. Practical availability and permitted acquisition method.
 4. Schema quality, field coverage, missingness, duplicates, units and timestamp integrity.
 5. Pilot geography and wider coverage potential.
-6. Freshness and update cadence appropriate to intended use.
+6. Freshness and update cadence appropriate to its intended use.
 7. Historical/baseline value.
 8. Integration practicality (assessment only, not implementation).
 9. Unique contribution and overlap.
@@ -86,5 +86,11 @@ D1 remains the consolidated Stage C evidence baseline. Stage C is not formally c
 - [D2-B road batch plan and runbook](batch-b-road-plan.md)
 - [D2-B road source individual practical evaluations](batch-b-evaluation.md)
 - D2-B completed as an individual evaluation batch: OSM/Geofabrik is a Core candidate for static road reference; Reclaim.city is a Supporting candidate for MTC bus-speed context only; Mappls World Traffic is Deferred. D3/D4 still decide the final portfolio.
+
+### D2-C — Air
+
+- [D2-C Air source batch plan and runbook](batch-c-air-plan.md)
+- Preparation includes a bounded AviationWeather.gov METAR/TAF coverage probe and offline analysis of the existing Stage C OurAirports CSV snapshots.
+- D2-C is **prepared, not yet evaluated**. User-run validation and evidence review are pending.
 
 See [D2 progress matrix](d2-progress-matrix.md) for batch status.
