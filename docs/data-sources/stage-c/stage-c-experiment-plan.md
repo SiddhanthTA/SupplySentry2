@@ -140,12 +140,12 @@ Do not run the older multi-source `probe_pilot_region.ps1` or generic `probe_pub
 
 ### Batch 3 — Road traffic alternatives
 
-TomTom is **DESELECTED**. The Orbis v2 Incident Details request returned HTTP 401 in the original probe and an independent Python \`requests\` diagnostic. The precise entitlement/configuration cause was not established. The historical Traffic Stats API and Batch products were documented, but no historical API result or Batch sample was retrieved. Do not activate Batch, run \`--inventory\`, change billing or make further TomTom requests.
+TomTom is **DESELECTED**. The Orbis v2 Incident Details request returned HTTP 401 in the original probe and an independent Python `requests` diagnostic. The precise entitlement/configuration cause was not established. The historical Traffic Stats API and Batch products were documented, but no historical API result or Batch sample was retrieved. Do not activate Batch, run `--inventory`, change billing or make further TomTom requests.
 
-The user-run Batch offline suite passed **13/13 tests** on 2026-12-26. The user also displayed \`--show-plan\`, which described at most two metadata-only Azure listing requests and showed zero network requests in plan mode. This verifies local probe behaviour only.
+The user-run Batch offline suite passed **13/13 tests** on 2026-12-26. The user also displayed `--show-plan`, which described at most two metadata-only Azure listing requests and showed zero network requests in plan mode. This verifies local probe behaviour only.
 
 The road-traffic alternative review is documented in [reports/road-traffic-alternatives.md](reports/road-traffic-alternatives.md). Recommended order:
-- **First: Reclaim.city.** Run a small, bounded read of the Chennai city catalogue/summary, MTC bus-speed lines and recent traffic-police alert history. Query Chennai Port and Kamarajar Port separately. Check geometry, bus observation count, actual observation window, typical-speed baseline, freshness, units, missingness and alert-place matching. Start with the documented \`min_buses >= 3\` threshold; keep lower-count observations separate. Do not treat bus speeds as truck speeds.
+- **First: Reclaim.city.** Run a small, bounded read of the Chennai city catalogue/summary, MTC bus-speed lines and recent traffic-police alert history. Query Chennai Port and Kamarajar Port separately. Check geometry, bus observation count, actual observation window, typical-speed baseline, freshness, units, missingness and alert-place matching. Start with the documented `min_buses >= 3` threshold; keep lower-count observations separate. Do not treat bus speeds as truck speeds.
 - **Second: GCC road-centerline KML versus existing OSM/Geofabrik.** Inspect the KML resource and compare feature coverage, names, connectivity and directionality. The OSM regional extract already passed its bounded technical screen; do not repeat that download/import. These are static road references, not traffic observations.
 - **Third: Chennai research trajectories.** Inspect SPT and the Technion/Zenodo trajectory files for file-level availability, precise collection location/time, data dictionary, missingness and licence. Use only for offline research/model validation, not current traffic monitoring.
 - **Conditional: IHMCL ATCC and IUDX.** Contact IHMCL only if class-based freight counts add value and station-level sample/rights are available. Inspect IUDX catalogue metadata, but do not confuse catalogue visibility with data access or open-data rights.
@@ -275,9 +275,9 @@ Stage C completion does not automatically select production sources. Stage D per
 
 ### TomTom Traffic — deselected; Batch preflight archived
 
-- The user-run real-time probe's 11 offline tests passed; the Orbis v2 Incident Details request returned HTTP 401, and an independent one-request Python \`requests\` diagnostic also returned HTTP 401. The precise entitlement cause remains unknown.
+- The user-run real-time probe's 11 offline tests passed; the Orbis v2 Incident Details request returned HTTP 401, and an independent one-request Python `requests` diagnostic also returned HTTP 401. The precise entitlement cause remains unknown.
 - Historical Traffic Stats API and Batch documentation were reviewed, but no historical sample/API result was retrieved and Chennai coverage/rights were not established.
-- The user subsequently ran \`test_tomtom_traffic_stats_batch.py\`: **13/13 offline tests passed**. The \`--show-plan\` output showed zero network requests. No Batch evaluation, \`--inventory\`, Azure listing, file download, Avro parse or Chennai coverage test occurred.
+- The user subsequently ran `test_tomtom_traffic_stats_batch.py`: **13/13 offline tests passed**. The `--show-plan` output showed zero network requests. No Batch evaluation, `--inventory`, Azure listing, file download, Avro parse or Chennai coverage test occurred.
 - The Batch probe and tests remain in the branch only as an audit record. **Do not activate Batch or run the inventory probe.**
 - See [reports/tomtom-traffic.md](reports/tomtom-traffic.md) for the decision record and [reports/road-traffic-alternatives.md](reports/road-traffic-alternatives.md) for the alternative-source research.
 
