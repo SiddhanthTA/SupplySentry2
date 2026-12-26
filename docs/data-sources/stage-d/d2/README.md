@@ -72,3 +72,9 @@ The comprehensive Stage A–D4 report is prepared after D4 and covers discovery,
 ## Current boundary
 
 D1 remains the consolidated Stage C evidence baseline. Stage C is not formally closed; outstanding permission and evidence-synchronization items remain visible. D2 does not silently close Stage C or approve sources for production integration.
+
+## Completed batch
+
+- [D2-A maritime batch plan and runbook](batch-a-maritime-plan.md)
+- [D2-A maritime individual source evaluations](batch-a-evaluation.md)
+- [D2 progress matrix](d2-progress-matrix.md)
