@@ -4,7 +4,7 @@
 **Research branch:** `phase-2/source-feasibility`  
 **Source role:** Annual mineral production/reserves and U.S. salient-statistics context  
 **Portfolio category:** Benchmark (source 14 of 14)  
-**Status:** User-run CSV retrieval and target-row inspection complete; optional XML metadata retrieval returned HTTP 502; parser v1.0.1 target-row quality-gate correction committed; updated offline regression run pending
+**Status:** User-run CSV retrieval and target-row inspection complete; optional XML metadata retrieval returned HTTP 502; parser v1.0.1 target-row quality-gate correction committed; updated offline regression suite passed 13/13
 
 ## 1. Purpose and project fit
 
