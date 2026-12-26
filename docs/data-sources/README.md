@@ -9,7 +9,7 @@
 
 ## Current research status — 2026-12-26
 
-**Stage C bounded evidence collection has produced a per-source progress matrix and 19 source-specific reports. Stage C has not yet been formally closed; rights/access and documentation-reconciliation items remain open. Stage D1 evidence consolidation is underway. No source is approved for production integration.** The working pilot is Chennai–Ennore–Kamarajar, with Mumbai–JNPA / Navi Mumbai as fallback. Stage B2's earlier pre-approval language remains a historical record and is superseded by the explicit Stage C approval recorded in the Stage C workspace.
+**Stage C bounded evidence collection has produced a per-source progress matrix and 19 source-specific reports. Stage C has not yet been formally closed; rights/access and documentation-reconciliation items remain open. Stage D1 evidence consolidation is complete as a working register; D2 has not started. No source is approved for production integration.** The working pilot is Chennai–Ennore–Kamarajar, with Mumbai–JNPA / Navi Mumbai as fallback. Stage B2's earlier pre-approval language remains a historical record and is superseded by the explicit Stage C approval recorded in the Stage C workspace.
 
 - [Stage C workspace](stage-c/README.md)
 - [Stage C experiment plan](stage-c/stage-c-experiment-plan.md)
