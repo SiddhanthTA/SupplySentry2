@@ -197,8 +197,38 @@ Expected output folder:
 
 The run contains the compact \`summary.json\`, raw USGS GeoJSON query responses, up to two detail GeoJSON files and a deduplicated event CSV when events are returned. Keep the output local; do not commit it. Share the complete terminal output and \`summary.json\` for review. No live query is claimed until the user-run output is reviewed.
 
+### 8.1 User-run result — 2026-12-26
+
+The user ran the v1.0.1 probe as run `20261226T071009Z` using Python 3.12.10.
+
+**Local validation**
+- Offline regression suite: **25/25 passed**.
+- `--show-plan`: displayed the verified FDSN query endpoint and fixed parameters; **zero network requests**.
+- Live probe: **2 of 4 maximum GETs** were made. No detail requests were attempted because neither port query returned an event.
+
+**Live retrieval**
+- Chennai Port query: HTTP 200; `application/json; charset=utf-8`; 412-byte response; valid GeoJSON FeatureCollection; **0 features**.
+- Kamarajar Port query: HTTP 200; `application/json; charset=utf-8`; 412-byte response; valid GeoJSON FeatureCollection; **0 features**.
+- Both returned responses identify ComCat API version `2.9.0`, have a generation timestamp, and report the requested 1,000 limit. Neither response reached the configured limit. The API response omitted a metadata `count` property; the empty `features` arrays were parsed successfully.
+- Query completeness: `true`; invalid features: 0; duplicates: 0; out-of-window records: 0; out-of-radius records: 0; warnings/errors: none.
+- The two saved raw GeoJSON files were supplied and inspected; both are valid empty FeatureCollections. Their SHA-256 hashes and response metadata are recorded in the generated summary.
+- Overall technical status: `PASS`. This confirms successful retrieval and parsing of a complete empty result for these two bounded queries; it does not mean the source demonstrated local event coverage.
+
+**Saved GDACS comparison**
+- Existing two-page sample: 200 features, including 182 earthquakes; both pages had reached the 100-record page cap in the earlier GDACS experiment.
+- Saved GDACS sample: zero events within 250 km of Chennai Port and zero within 250 km of Kamarajar Port.
+- USGS: zero returned events for both port circles in the matched 15-calendar-day window.
+- Exact ID overlap: none, because the USGS query returned no events. This is not evidence that the catalogues describe different events.
+
+**Interpretation and disposition**
+
+For 2026-12-10 through 2026-12-24 UTC, the experiment found no ComCat earthquake epicentres within either 250 km screening circle. It therefore found no local USGS records to add to the retrieved GDACS sample in this period. The probe is technically successful, but the comparator has demonstrated **no incremental local coverage for this sample**.
+
+Do not generalize this quiet 15-day result into “USGS is useless” or “there were no earthquakes anywhere in the region at other times.” The experiment was intentionally a matched short-window comparison. ComCat remains unpromoted and is not approved for integration. A longer historical frequency/coverage test would only be justified if independent seismic-catalogue coverage is a real project requirement; otherwise, avoid retaining a second hazard source without demonstrated value.
+
+
 ## 9. Current decision
 
-**Current state:** \`DOCUMENTATION_VERIFIED; PROBE_V1.0.1_AND_25_OFFLINE_TESTS_PREPARED; USER_RUN_PENDING\`.
+**Current state:** \`DOCUMENTATION_VERIFIED; PROBE_V1.0.1_USER_RUN_COMPLETE; OFFLINE_TESTS_25_OF_25_PASS; TWO_EMPTY_GEOJSON_RESULTS_PARSED\`.
 
-The updated v1.0.1 script and 25-test suite are committed on the research branch. No live ComCat request was made during preparation. USGS ComCat remains a conditional comparator, not an approved source. The user-run result will determine whether its local earthquake coverage or event-detail metadata materially complements GDACS for the Chennai–Ennore–Kamarajar pilot. The experiment does not authorise production integration.
+The updated v1.0.1 script and 25-test suite are committed on the research branch. The user-run probe completed on 2026-12-26 with two HTTP 200 empty FeatureCollections, no parser or quality errors and no event-detail requests. USGS ComCat remains a conditional comparator, not an approved source. The user-run result will determine whether its local earthquake coverage or event-detail metadata materially complements GDACS for the Chennai–Ennore–Kamarajar pilot. The experiment does not authorise production integration.
