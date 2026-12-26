@@ -1,10 +1,10 @@
 # Stage C Source Report — Open-Meteo Marine
 
 **Source:** Open-Meteo Marine API  
-**Research date:** 2026-12-24  
+**Research date:** 2026-12-26  
 **Branch:** `phase-2/source-feasibility`  
 **B2 disposition:** ADVANCE — CORE STAGE C  
-**Stage C status:** DOCUMENTATION VERIFIED; v1.0 and expanded v1.1.0 bounded local tests reviewed; technical retrieval, completeness and immediate-repeat checks passed; cross-time forecast-refresh and rights questions remain open  
+**Stage C status:** DOCUMENTATION VERIFIED; v1.0 and expanded v1.1.0 bounded local tests reviewed; two expanded v1.1.0 user-run batches completed (2026-12-24 and 2026-12-26); technical retrieval, completeness and immediate-repeat checks passed; cross-run forecast-value comparison and intended-use confirmation remain open  
 **Current integration decision:** NOT APPROVED
 
 ## 1. Purpose in SupplySentry2
@@ -177,11 +177,42 @@ The output directory is excluded by .gitignore. Raw response files should not be
 **Expanded-test conclusion:** technical retrieval, parsing, selected-field completeness, grid differentiation and immediate repeat consistency passed for this bounded sample. The test does not establish forecast accuracy, later model updates or long-term reliability.
 
 **Remaining source-level checks:**
-1. Repeat the same bounded sample at a later time, preferably on a later day, and compare forecasts for overlapping valid timestamps to see whether values are refreshed. One immediate repeat cannot answer this.
-2. Inspect the raw JSON bodies if the exact cause of their different SHA-256 hashes matters; preserve the distinction between selected hourly-field equality and full-payload equality.
+1. Compare the 2026-12-24 and 2026-12-26 local CSV/JSON outputs by location, variable and overlapping UTC valid timestamp. The second run's immediate repeats do not answer the cross-day refresh question.
+2. Inspect the 2026-12-24 raw JSON bodies if the exact cause of their different SHA-256 hashes matters; preserve the distinction between selected hourly-field equality and full-payload equality.
 3. Confirm the intended academic/demo use is within the provider's non-commercial free-service terms and implement required attribution before any public display.
 
 **Project-specific usage decision:** PENDING confirmation that the actual academic/demo use remains within the provider's non-commercial free-service terms.
+
+
+## 8A. Later user-run refresh attempt — 2026-12-26
+
+The user ran the same v1.1.0 bounded probe again on 2026-12-26. Run directory:
+`data/source-experiments/stage-c/open-meteo-marine/run_20261226T104431Z`
+
+The supplied terminal output records:
+
+- All four requests (two per port) returned HTTP 200 and parsed successfully as JSON with hourly data.
+- Each response contained 72 timestamps, with 71 timestamps classified as future by the probe.
+- Both ports retained the same returned grid coordinates across their immediate repeats:
+  - Chennai: 13.125, 80.375015.
+  - Kamarajar: 13.291664, 80.375015.
+- For each port, all 72 timestamps were common between the two immediate responses. All eight selected variables had zero value changes across those 72 common timestamps.
+- The script again explicitly labels this as immediate-repeat consistency only, not forecast accuracy or model-update reliability.
+
+**Important distinction:** this second run confirms that the endpoint remained reachable and internally consistent across immediate repeats on 2026-12-26. It does **not** by itself establish that the forecast was refreshed since 2026-12-24. The user supplied the 2026-12-24 summary and the 2026-12-26 terminal output, but the 2026-12-26 `summary.json` / `hourly_samples.csv` and the two runs' aligned hourly values were not available for a cross-run value comparison in this report update. The cross-run comparison therefore remains pending.
+
+### Cross-run comparison required to close the refresh question
+
+Use the local files from both run directories, align records by location, variable and identical UTC valid timestamp, and compare values. The overlapping forecast window is the only fair comparison set. Report:
+- number of overlapping timestamps per location;
+- changed and unchanged values per variable;
+- whether changes are concentrated in newly forecast periods or also affect previously overlapping valid times;
+- any differences in returned grid coordinates or response metadata.
+
+Do not interpret unchanged overlapping values as proof that the API failed to refresh: model update schedules vary, and the response does not expose a model initialization timestamp. Conversely, changed values demonstrate forecast revision, not forecast accuracy.
+
+No raw JSON, CSV or other local experiment output was committed. This report records the user-provided terminal evidence only.
+
 
 ## 9. Preliminary assessment
 
