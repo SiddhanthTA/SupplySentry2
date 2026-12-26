@@ -4,12 +4,21 @@ from pathlib import Path
 from analyze_d2a_maritime import compare_open_meteo, main, summarize_imf, summarize_ipa, summarize_ministry
 
 class D2ATests(unittest.TestCase):
-    def test_imf_null_is_not_zero_and_stage_c_candidate_key_is_used(self):
-        data={"daily_activity_by_candidate":[{"port_candidate":{"portid":1,"portname":"Chennai"},"latest_sample":{"sample_rows":[{"portcalls":0},{"portcalls":None},{"portcalls":2}]}}]}
+    def test_imf_identity_falls_back_to_actual_stage_c_sample_row_schema(self):
+        data={"daily_activity_by_candidate":[{"total_daily_rows_for_port":2909,"oldest_record_date":"2019-01-01","latest_sample":{"sample_rows":[{"portid":"port235","portname":"Chennai (Madras)","country":"India","ISO3":"IND","portcalls":0},{"portid":"port235","portname":"Chennai (Madras)","country":"India","ISO3":"IND","portcalls":2}]}}]}
         result=summarize_imf(data)["candidate_summaries"][0]
-        self.assertEqual(result["portid"],1)
-        self.assertEqual(result["portname"],"Chennai")
-        self.assertEqual(result["sample_field_quality_recalculated"]["portcalls"],{"rows_expected":3,"values_seen":2,"missing":1,"zero":1,"negative":0})
+        self.assertEqual(result["portid"],"port235")
+        self.assertEqual(result["portname"],"Chennai (Madras)")
+        self.assertEqual(result["country"],"India")
+        self.assertEqual(result["iso3"],"IND")
+        self.assertEqual(result["daily_rows_reported"],2909)
+        self.assertEqual(result["sample_field_quality_recalculated"]["portcalls"],{"rows_expected":2,"values_seen":2,"missing":0,"zero":1,"negative":0})
+
+    def test_imf_explicit_candidate_metadata_overrides_sample_row_fallback(self):
+        data={"daily_activity_by_candidate":[{"port_candidate":{"portid":"override","portname":"Curated Port"},"latest_sample":{"sample_rows":[{"portid":"port235","portname":"Chennai (Madras)","portcalls":1}]}}]}
+        result=summarize_imf(data)["candidate_summaries"][0]
+        self.assertEqual(result["portid"],"override")
+        self.assertEqual(result["portname"],"Curated Port")
 
     def test_ipa_keeps_as_on_separate_from_listing_date(self):
         data={"continuity_and_freshness":{"publication_lags_from_index_date":[{"as_on_date":"2026-12-24","calendar_days_lag":2}]},"report_results":[{"index_entry":{"as_on_date":"2026-12-24","listing_date":"2026-12-26"},"data_quality":{"title_and_embedded_dates_match":True},"pilot_ports":{"Chennai":{"at_berth":2,"at_anchorage":1},"Kamarajar":{"at_berth":3,"at_anchorage":0}}}]}
@@ -70,7 +79,7 @@ class D2ATests(unittest.TestCase):
     def test_importable_analyzer_defines_four_evidence_groups(self):
         from analyze_d2a_maritime import REQUIRED, VERSION
         self.assertEqual(set(REQUIRED),{"imf","open_meteo","ipa","ministry"})
-        self.assertEqual(VERSION,"1.2.3")
+        self.assertEqual(VERSION,"1.2.4")
 
     def test_complete_offline_run_accepts_heterogeneous_source_result_shapes(self):
         with tempfile.TemporaryDirectory() as td:

@@ -4,7 +4,7 @@ import argparse, csv, json, math
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "1.2.3"
+VERSION = "1.2.4"
 BASE = Path("data/source-experiments/stage-c")
 OUT = Path("data/source-experiments/stage-d/d2-a-maritime")
 REQUIRED = {
@@ -98,6 +98,11 @@ def summarize_imf(data: dict) -> dict:
         candidate = entry.get("port_candidate") or {}
         sample = entry.get("latest_sample") or {}
         rows = sample.get("sample_rows") or []
+        # The Stage C PortWatch summary's authoritative port identity is repeated
+        # in its sample rows, not stored under "port_candidate". Use the first
+        # sample row as a fallback, while leaving unavailable coordinates/LOCODE null.
+        row_identity = next((row for row in rows if isinstance(row, dict)), {})
+        candidate = {**row_identity, **candidate}
         quality = {}
         for field in expected_numeric:
             values = [number(row.get(field)) if isinstance(row, dict) else None for row in rows]
