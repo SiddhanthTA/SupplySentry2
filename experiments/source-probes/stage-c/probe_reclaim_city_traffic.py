@@ -51,6 +51,7 @@ MIN_BUSES = 3
 MAX_SPEED_FEATURES = 250
 MAX_ALERT_FEATURES = 100
 HISTORY_DAYS_INCLUSIVE = 30
+MAX_LIVE_FRESHNESS_AGE_SECONDS = 30 * 60
 MAX_REQUESTS = 8
 TIMEOUT_SECONDS = 35
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
@@ -235,6 +236,7 @@ def build_plan(now: datetime | None = None) -> dict[str, Any]:
             "history_page_limit_per_port": MAX_ALERT_FEATURES,
             "bus_minimum_observations": MIN_BUSES,
             "radius_m": RADIUS_METRES,
+            "live_freshness_review_threshold_seconds": MAX_LIVE_FRESHNESS_AGE_SECONDS,
         },
         "storage_policy": {
             "bus_speed_geojson": "Saved locally; provider states its own bus-speed measurements are CC BY 4.0 with attribution.",
@@ -593,15 +595,36 @@ def geometry_distance_metres(
     return None, 0, 1
 
 
+def _compact_freshness(value: Any) -> dict[str, Any] | None:
+    """Keep only documented freshness metadata, including per-source nested blocks."""
+    if not isinstance(value, dict):
+        return None
+    allowed = ("source_updated", "fetched", "ok", "error", "consecutive_failures", "last_ok")
+    result: dict[str, Any] = {}
+    for key, item in value.items():
+        if key in allowed and not isinstance(item, (dict, list)):
+            result[key] = item
+        elif isinstance(item, dict):
+            nested = _compact_freshness(item)
+            if nested:
+                result[str(key)] = nested
+    return result or None
+
+
 def _freshness_summary(payload: Any) -> dict[str, Any] | None:
     """Extract freshness metadata only; never retain arbitrary source records."""
     if not isinstance(payload, dict):
         return None
-    freshness = payload.get("freshness")
-    if isinstance(freshness, dict):
-        allowed = ("source_updated", "fetched", "ok", "error", "consecutive_failures", "last_ok")
-        return {key: freshness[key] for key in allowed if key in freshness}
-    return None
+    return _compact_freshness(payload.get("freshness"))
+
+
+def _freshness_age_seconds(freshness: Any) -> int | None:
+    if not isinstance(freshness, dict):
+        return None
+    source_updated = _number(freshness.get("source_updated"))
+    if source_updated is None:
+        return None
+    return int(time.time() - source_updated)
 
 
 def analyse_city_summary(payload: Any) -> dict[str, Any]:
@@ -651,6 +674,16 @@ def analyse_speed_collection(payload: Any, port_name: str) -> dict[str, Any]:
 
     point = PORTS[port_name]
     warnings: list[str] = []
+    freshness = _freshness_summary(payload)
+    freshness_age = _freshness_age_seconds(freshness)
+    if freshness is None:
+        warnings.append("Speed response did not expose the documented freshness block.")
+    elif freshness.get("ok") is False:
+        warnings.append("The provider reports its last speed-source refresh failed; response may be a cached last-good copy.")
+    if freshness_age is not None and freshness_age > MAX_LIVE_FRESHNESS_AGE_SECONDS:
+        warnings.append(
+            f"Speed source_updated is {freshness_age} seconds old, beyond the {MAX_LIVE_FRESHNESS_AGE_SECONDS}-second review threshold."
+        )
     rows: list[dict[str, Any]] = []
     ids: list[str] = []
     geometry_type_counts: Counter[str] = Counter()
@@ -799,7 +832,8 @@ def analyse_speed_collection(payload: Any, port_name: str) -> dict[str, Any]:
             "window_days": window_days,
             "count": payload.get("count"),
         },
-        "freshness": _freshness_summary(payload),
+        "freshness": freshness,
+        "freshness_source_age_seconds": freshness_age,
         "quality_issues": issues,
         "warnings": warnings,
         "features": rows,
@@ -896,6 +930,10 @@ def analyse_alert_collection(
             end_values.append(end)
         if severity is not None:
             severity_values.append(severity)
+            if not (0.0 <= severity <= 1.0):
+                issues.append(f"Alert feature {index} has severity outside the documented 0-1 range.")
+        if start is not None and end is not None and end < start:
+            issues.append(f"Alert feature {index} has an end time earlier than its start time.")
 
         text_present_count += bool(isinstance(props.get("text"), str) and props.get("text").strip())
         source_url_present_count += bool(isinstance(props.get("source_url"), str) and props.get("source_url").strip())
@@ -909,6 +947,16 @@ def analyse_alert_collection(
                     missing[name] += 1
 
     warnings: list[str] = []
+    freshness = _freshness_summary(payload)
+    freshness_age = _freshness_age_seconds(freshness)
+    if freshness is None:
+        warnings.append(f"{collection_kind} alert response did not expose the documented freshness block.")
+    elif freshness.get("ok") is False:
+        warnings.append(f"The provider reports its last {collection_kind} alert-source refresh failed; response may be a cached last-good copy.")
+    if collection_kind == "active" and freshness_age is not None and freshness_age > MAX_LIVE_FRESHNESS_AGE_SECONDS:
+        warnings.append(
+            f"Active-alert source_updated is {freshness_age} seconds old, beyond the {MAX_LIVE_FRESHNESS_AGE_SECONDS}-second review threshold."
+        )
     if not features:
         warnings.append(f"No {collection_kind} police alerts were returned near {port_name}.")
     if invalid_geometry_count:
@@ -971,7 +1019,8 @@ def analyse_alert_collection(
             "minimum": min(severity_values) if severity_values else None,
             "maximum": max(severity_values) if severity_values else None,
         },
-        "freshness": _freshness_summary(payload),
+        "freshness": freshness,
+        "freshness_source_age_seconds": freshness_age,
         "quality_issues": issues,
         "warnings": warnings,
         "raw_alert_content_saved": False,
@@ -1243,11 +1292,6 @@ def main() -> int:
         result.get("page_incomplete")
         for group in (summary["active_alert_queries"], summary["alert_history_queries"])
         for result in group.values() if isinstance(result, dict)
-    )
-    empty_alert_history = any(
-        result.get("feature_count") == 0
-        for result in summary["alert_history_queries"].values()
-        if isinstance(result, dict)
     )
     if summary["technical_status"] == "PASS" and summary["coverage_status"] == "BUS_SPEED_RECORDS_FOUND_AROUND_BOTH_PORT_REFERENCE_POINTS" and not has_truncated_speed and not has_truncated_alerts:
         summary["overall_status"] = "CONDITIONAL_TECHNICAL_SCREEN_PASS_RIGHTS_REVIEW_OPEN"
