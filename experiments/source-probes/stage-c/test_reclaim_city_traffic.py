@@ -4,7 +4,7 @@ import csv
 import json
 import tempfile
 import unittest
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from probe_reclaim_city_traffic import (
@@ -79,6 +79,7 @@ def make_speed_feature(
 
 
 def make_speed_collection(features=None):
+    now_epoch = int(datetime.now(timezone.utc).timestamp())
     return {
         "type": "FeatureCollection",
         "city": "chennai",
@@ -87,7 +88,7 @@ def make_speed_collection(features=None):
         "window_days": 7,
         "now_window_min": 60,
         "count": len(features or []),
-        "freshness": {"source_updated": 1798269000, "fetched": 1798269010, "ok": True},
+        "freshness": {"source_updated": now_epoch, "fetched": now_epoch, "ok": True},
         "features": [] if features is None else features,
     }
 
@@ -123,11 +124,12 @@ def make_alert_feature(alert_id="police-alert-secret", geometry=None):
 
 
 def make_alert_collection(features=None, **extra):
+    now_epoch = int(datetime.now(timezone.utc).timestamp())
     payload = {
         "type": "FeatureCollection",
         "city": "chennai",
         "count": len(features or []),
-        "freshness": {"source_updated": 1798269000, "fetched": 1798269010, "ok": True},
+        "freshness": {"source_updated": now_epoch, "fetched": now_epoch, "ok": True},
         "features": [] if features is None else features,
     }
     payload.update(extra)
@@ -176,7 +178,7 @@ class ReclaimCityProbeTests(unittest.TestCase):
         self.assertEqual(plan["request_policy"]["maximum_requests"], 8)
         self.assertEqual(plan["plan_mode_network_requests"], 0)
         self.assertIn("/chennai/speeds", plan["request_sequence"][2])
-        self.assertIn("/chennai/alerts/history", plan["request_sequence"][5])
+        self.assertIn("alert history", plan["request_sequence"][4])
         self.assertFalse(plan["city_datasets_expected_from_current_docs"]["official_congestion_places"])
         self.assertFalse(plan["city_datasets_expected_from_current_docs"]["traffic_cameras"])
 
@@ -223,6 +225,18 @@ class ReclaimCityProbeTests(unittest.TestCase):
         self.assertIn("freshness", compact)
         self.assertNotIn("unrelated_records", compact)
         self.assertNotIn("not copied", compact)
+
+    def test_city_summary_compacts_nested_per_source_freshness(self):
+        payload = {
+            "city": "chennai",
+            "freshness": {
+                "alerts": {"source_updated": 100, "fetched": 110, "ok": True},
+                "speeds": {"source_updated": 200, "fetched": 210, "ok": False, "error": "feed timeout"},
+            },
+        }
+        result = analyse_city_summary(payload)
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["summary"]["freshness"]["speeds"]["ok"], False)
 
     def test_point_to_segment_distance_detects_line_crossing_reference_point(self):
         distance = point_to_segment_distance_metres((0.0, 0.0), (-100.0, 20.0), (100.0, 20.0))
@@ -326,6 +340,13 @@ class ReclaimCityProbeTests(unittest.TestCase):
         self.assertEqual(result["below_bus_threshold_count"], 1)
         self.assertEqual(result["status"], "CONDITIONAL")
 
+    def test_speed_parser_flags_provider_refresh_failure(self):
+        payload = make_speed_collection([make_speed_feature()])
+        payload["freshness"]["ok"] = False
+        result = analyse_speed_collection(payload, "Chennai Port")
+        self.assertEqual(result["status"], "CONDITIONAL")
+        self.assertTrue(any("last speed-source refresh failed" in item for item in result["warnings"]))
+
     def test_speed_parser_rejects_incomplete_typical_hour_profile(self):
         result = analyse_speed_collection(
             make_speed_collection([make_speed_feature(profile=[10.0] * 23)]),
@@ -396,6 +417,13 @@ class ReclaimCityProbeTests(unittest.TestCase):
         self.assertEqual(result["feature_count"], 0)
         self.assertFalse(result["raw_alert_content_saved"])
 
+    def test_alert_parser_flags_provider_refresh_failure(self):
+        payload = make_alert_collection([make_alert_feature()])
+        payload["freshness"]["ok"] = False
+        result = analyse_alert_collection(payload, "Chennai Port", "active")
+        self.assertEqual(result["status"], "CONDITIONAL")
+        self.assertTrue(any("last active alert-source refresh failed" in item for item in result["warnings"]))
+
     def test_alert_history_detects_additional_pages_without_pagination(self):
         payload = make_alert_collection(
             [make_alert_feature()],
@@ -427,6 +455,16 @@ class ReclaimCityProbeTests(unittest.TestCase):
             "active",
         )
         self.assertEqual(result["status"], "FAIL")
+
+    def test_alert_parser_checks_severity_and_start_end_order(self):
+        feature = make_alert_feature()
+        feature["properties"]["severity"] = 1.5
+        feature["properties"]["start"] = 200
+        feature["properties"]["end"] = 100
+        result = analyse_alert_collection(make_alert_collection([feature]), "Chennai Port", "active")
+        self.assertEqual(result["status"], "FAIL")
+        self.assertTrue(any("severity outside" in issue for issue in result["quality_issues"]))
+        self.assertTrue(any("end time earlier" in issue for issue in result["quality_issues"]))
 
     def test_alert_parser_records_missing_geometry_without_saving_alert(self):
         feature = make_alert_feature()
