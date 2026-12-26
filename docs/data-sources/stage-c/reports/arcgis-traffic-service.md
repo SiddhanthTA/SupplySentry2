@@ -39,7 +39,7 @@ The separate ArcGIS Routing Service country-coverage table lists India as having
 
 References:
 - [ArcGIS Traffic Map Service and region/layer table](https://developers.arcgis.com/rest/network/api-reference/traffic-service.htm)
-- [ArcGIS routing network data coverage](https://developers.arcgis.com/rest/routing/coverage.htm)
+- [ArcGIS routing network data coverage](https://developers.arcgis.com/rest/network/api-reference/network-coverage.htm)
 
 ## 3. Correct REST operations
 
