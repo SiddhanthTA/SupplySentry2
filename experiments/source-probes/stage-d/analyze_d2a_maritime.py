@@ -4,9 +4,15 @@ import argparse, csv, json, math
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 BASE = Path("data/source-experiments/stage-c")
 OUT = Path("data/source-experiments/stage-d/d2-a-maritime")
+REQUIRED = {
+    "imf": (BASE / "imf-portwatch", 1),
+    "open_meteo": (BASE / "open-meteo-marine", 2),
+    "ipa": (BASE / "ipa-vessel-position", 1),
+    "ministry": (BASE / "ministry-ports-monthly-cargo", 1),
+}
 PORTS = ("Chennai Port", "Kamarajar Port")
 VARS = ("wave_height", "wave_direction", "wave_period", "swell_wave_height", "swell_wave_direction", "swell_wave_period", "ocean_current_velocity", "ocean_current_direction")
 UNITS = {"wave_height":"m","wave_direction":"degrees_from","wave_period":"s","swell_wave_height":"m","swell_wave_direction":"degrees_from","swell_wave_period":"s","ocean_current_velocity":"km/h_default","ocean_current_direction":"degrees_towards"}

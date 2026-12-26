@@ -70,7 +70,7 @@ class D2ATests(unittest.TestCase):
     def test_importable_analyzer_defines_four_evidence_groups(self):
         from analyze_d2a_maritime import REQUIRED, VERSION
         self.assertEqual(set(REQUIRED),{"imf","open_meteo","ipa","ministry"})
-        self.assertEqual(VERSION,"1.2.1")
+        self.assertEqual(VERSION,"1.2.2")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
