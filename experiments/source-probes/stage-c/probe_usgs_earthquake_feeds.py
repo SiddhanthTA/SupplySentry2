@@ -636,7 +636,7 @@ def build_plan() -> dict[str, Any]:
     return {
         "source": "USGS ANSS Comprehensive Earthquake Catalog (ComCat)",
         "api": BASE_URL,
-        "official_documentation": "https://earthquake.usgs.gov/fdsnws/event/1/application",
+        "official_documentation": "https://earthquake.usgs.gov/fdsnws/event/1/",
         "geojson_summary_format": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php",
         "fixed_gdacs_comparison_window_utc": {"start": WINDOW_START, "end": WINDOW_END},
         "port_queries": [
