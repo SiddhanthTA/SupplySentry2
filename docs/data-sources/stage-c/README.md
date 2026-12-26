@@ -114,6 +114,11 @@ NGA World Port Index is deferred, not rejected. The publication CSV endpoint ret
 Batch preparation may cover up to 2–3 independent sources at a time when useful. Each source keeps its own probe script, report and output folder. User execution remains sequential: run one source probe at a time, then review that source's complete terminal output and summary before running the next. Do not combine unrelated datasets into one mega-script, and do not rerun checks that have already passed. Keep access-gated sources out of a runnable batch until their prerequisites are satisfied.
 
 
+
+## Open-Meteo second bounded batch — 2026-12-26
+
+The user reran `probe_open_meteo_marine.py` (v1.1.0) on 2026-12-26; local run directory: `data/source-experiments/stage-c/open-meteo-marine/run_20261226T104431Z`. All four requests returned HTTP 200 and parsed. Each port returned 72 hourly timestamps (71 future timestamps); the two immediate responses per port had identical grid coordinates and zero changed values across all eight variables at 72 common timestamps. This reconfirms retrieval and immediate-repeat consistency only. It does not establish forecast refresh since the 2026-12-24 batch. Compare the two local runs' hourly CSV/JSON values at overlapping UTC valid timestamps before closing the refresh question. Keep raw outputs local and uncommitted. See the [Open-Meteo Marine Stage C report](reports/open-meteo-marine.md).
+
 ## Open-Meteo forecast-horizon documentation note
 
 The current official Marine API page contains conflicting horizon statements: its overview text says up to 16 days, while the `forecast_days` parameter definition lists a range of 0–8 days. The effective maximum is therefore **unresolved from the page alone**. Batch 1A requests three days, which is within both statements. Record the actual endpoint behaviour and do not rely on an extended horizon until the provider documentation is clarified.
