@@ -6,7 +6,7 @@
 
 ## Status interpretation
 
-The maximum evidence state at Stage C entry is `DOCUMENTATION_VERIFIED` based on the Stage B2 reports. Open-Meteo has separate historical project experiment evidence (2,112 measurements); that evidence is not relabelled as a new Stage C run. The result column records the actual evidence state per source. Open-Meteo's initial and expanded v1.1.0 runs have been reviewed; its cross-time forecast-refresh and rights checks remain pending.
+The maximum evidence state at Stage C entry is `DOCUMENTATION_VERIFIED` based on the Stage B2 reports. Open-Meteo has separate historical project experiment evidence (2,112 measurements); that evidence is not relabelled as a new Stage C run. The result column records the actual evidence state per source. Open-Meteo v1.1.0 batches from 2026-12-24 and 2026-12-26 have been reviewed; both passed retrieval and immediate-repeat checks, while cross-run forecast-value comparison and intended-use confirmation remain pending.
 
 | # | Source | Role | Transport mode | Access / dependency | Current evidence state | Retrieval / parsing / quality | Freshness / coverage focus | Rights gate | Stage C result / next action |
 |---:|---|---|---|---|---|---|---|---|---|
