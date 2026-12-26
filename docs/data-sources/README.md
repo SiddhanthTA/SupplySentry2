@@ -1,22 +1,23 @@
 # SupplySentry2 — Phase 2: Data Source Research
 
 **Research date:** 2026-12-23  
-**Latest research update:** 2026-12-24  
+**Latest research update:** 2026-12-26  
 **Working branch:** `phase-2/source-feasibility`  
 **Base branch:** `main`  
 **Phase boundary:** research, endpoint feasibility, data-quality evaluation and recommendations only.
 
 
-## Current Stage C status — 2026-12-24
+## Current research status — 2026-12-26
 
-**Stage C is approved and in progress.** The current authorised portfolio is 14 validation items plus the conditional USGS Earthquake Feeds comparator. The current pilot is Chennai–Ennore–Kamarajar, with Mumbai–JNPA / Navi Mumbai as fallback. This current status supersedes the historical pre-approval wording in the Stage B2 handoff below; the Stage B2 documents remain historical records and have not been rewritten.
+**Stage C bounded evidence collection has produced a per-source progress matrix and 19 source-specific reports. Stage C has not yet been formally closed; rights/access and documentation-reconciliation items remain open. Stage D1 evidence consolidation is underway. No source is approved for production integration.** The working pilot is Chennai–Ennore–Kamarajar, with Mumbai–JNPA / Navi Mumbai as fallback. Stage B2's earlier pre-approval language remains a historical record and is superseded by the explicit Stage C approval recorded in the Stage C workspace.
 
 - [Stage C workspace](stage-c/README.md)
 - [Stage C experiment plan](stage-c/stage-c-experiment-plan.md)
 - [Stage C progress matrix](stage-c/stage-c-progress-matrix.md)
-- [Open-Meteo Marine Stage C report](stage-c/reports/open-meteo-marine.md)
+- [Stage D workspace](stage-d/README.md)
+- [Stage D1 evidence consolidation](stage-d/d1-evidence-consolidation.md)
 
-The first controlled local test is the standalone Open-Meteo Marine probe. The older broad/multi-region probes are not the current first task. No production connector, database schema, agent or frontend implementation is part of Stage C.
+Phase 2 remains research and feasibility work. Production connectors, database schema changes, agents and frontend implementation are outside this phase.
 
 ## Purpose
 
