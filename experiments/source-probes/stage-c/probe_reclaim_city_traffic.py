@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded Reclaim.city Chennai traffic feasibility probe for SupplySentry2 Stage C.
+r"""Bounded Reclaim.city Chennai traffic feasibility probe for SupplySentry2 Stage C.
 
 Run from the repository root:
     py -3.12 .\experiments\source-probes\stage-c\test_reclaim_city_traffic.py
