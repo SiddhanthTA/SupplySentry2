@@ -142,3 +142,25 @@ The user ran the offline suite successfully: **18/18 passed**. The `--show-plan`
 The user pasted the API key in the conversation output. Treat it as compromised: revoke or rotate it before any further use. Then check in the Mappls account that the replacement credential belongs to the Mappls World Platform project, is active, and is entitled to the documented provisioned-data endpoints. Do not repeat the live request until the account/key configuration is verified. Do not paste the replacement key into chat.
 
 The user also reported a non-fatal Python `SyntaxWarning` caused by the Windows command path in the module docstring. The module docstring is now raw (`r"""..."""`) to prevent the invalid-escape warning. The 18/18 test result remains valid; rerun the offline suite after pulling the docstring-only correction if desired.
+
+## 10. User-run live result — 2026-12-26 (replacement Mappls World key)
+
+The user loaded the replacement secret key from the local `.env` file into the current PowerShell process without printing it. Python confirmed that `MAPPLS_WORLD_API_KEY` was present. The local `.gitignore` excludes `.env` and `.env.*` while allowing `.env.example`; keep the actual key local and never commit it.
+
+The user-run offline suite passed **18/18**. The show-plan output confirmed five maximum sequential requests and zero plan-mode network requests. The live probe then completed exactly five sequential GET requests; all five returned HTTP 200 and the request cap was respected:
+
+| Query | HTTP | Result |
+|---|---:|---|
+| `/v1/coverage` | 200 | `traffic.speeds` found; provider dataset status `estimated`; no `updatedAt` or bounds found by the parser |
+| Chennai Port flow | 200 | `estimated`, `estimated=true`; 25 items, all with valid speed and coordinates inside the requested bbox; no road-segment IDs or item timestamps |
+| Chennai Port incidents | 200 | `unavailable`; no incident feed for this query, not evidence of zero incidents |
+| Kamarajar Port flow | 200 | `estimated`, `estimated=true`; 25 items, all with valid speed and coordinates inside the requested bbox; no road-segment IDs or item timestamps |
+| Kamarajar Port incidents | 200 | `unavailable`; no incident feed for this query, not evidence of zero incidents |
+
+All three traffic-flow quality checks are structurally valid for estimated samples, but neither port returned measured-live traffic. The 25 samples per port are not measured observations, and the absence of road-segment IDs and item timestamps further limits their use for operational monitoring. The incident endpoint returned no available feed for either query. The probe's overall result was `NO_MEASURED_TRAFFIC_IN_TESTED_PORT_AREAS`.
+
+The coverage response reported `cache_control_present=true`, while both flow and both incident responses reported `cache_control_present=false`. Do not infer that flow or incident responses may be retained. The probe states that no raw responses or derived records were written to disk. This live technical success does **not** grant persistent storage, downstream analytical, dashboard-display or agent-use rights. Obtain written Mappls clarification before any integration or retention.
+
+**Stage C assessment:** Mappls World is not a measured-live road-traffic source for either sampled pilot-port area in this run. Keep it as an estimated-traffic-only / conditional candidate at most; do not promote it as a live traffic feed. This one sample does not establish conditions at every road or time, but it is sufficient to reject the current claim that the tested endpoints supplied measured-live port-area traffic. Do not repeat the same five-request test merely to seek a different status.
+
+The user's local `--show-plan` and live output displayed a non-fatal invalid-escape `SyntaxWarning` at the module docstring. The current branch version of the probe uses a raw module docstring, so the local checkout appears not to include that correction. Pull the latest research branch before further offline work; no additional live request is needed.
