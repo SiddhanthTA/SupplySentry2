@@ -104,6 +104,11 @@ class ProbeTests(unittest.TestCase):
         result = probe.request_one(probe.build_request_specs()[0], opener=lambda *a, **k: FakeResponse(200, json.dumps(payload).encode()))
         self.assertEqual(result["outcome"], "PARSED_STATION_ID_MISMATCH")
 
+    def test_http_200_empty_body_is_distinct_from_malformed_json(self):
+        result = probe.request_one(probe.build_request_specs()[0], opener=lambda *a, **k: FakeResponse(200, b""))
+        self.assertEqual(result["outcome"], "HTTP_200_EMPTY_BODY")
+        self.assertEqual(result["record_count"], 0)
+
     def test_malformed_json_is_explicit(self):
         result = probe.request_one(probe.build_request_specs()[0], opener=lambda *a, **k: FakeResponse(200, b"not-json"))
         self.assertEqual(result["outcome"], "JSON_PARSE_FAILED")
