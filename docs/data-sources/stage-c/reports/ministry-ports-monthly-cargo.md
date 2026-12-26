@@ -5,7 +5,7 @@
 **Source role:** Monthly port-level cargo throughput benchmark and aggregate commodity context  
 **Transport mode:** Maritime  
 **Pilot:** Chennai Port and Kamarajar Port, assessed separately  
-**Status:** **FIRST USER-RUN RETRIEVAL PASS; INITIAL EXTRACTION QUALITY FAIL; PARSER v1.1.1 AND REGRESSION TESTS COMMITTED; USER RETEST PENDING**
+**Status:** **USER-RUN RETEST RECORDED; CONFIGURED QUALITY GATE PASSED; ALTERNATIVE-LAYOUT DUPLICATE-LABEL DIAGNOSTIC STILL OPEN; RIGHTS REVIEW OPEN**
 
 ## 1. Purpose and project fit
 
@@ -321,3 +321,18 @@ A technical pass does not imply that this source is approved for production inte
 6. [Ministry Copyright Policy](https://www.shipmin.gov.in/en/footer/copyrightpolicy)
 7. [Ministry Terms and Conditions](https://www.shipmin.gov.in/en/footer/term-and-condition)
 8. [pypdf 7.4.2 on PyPI](https://pypi.org/project/pypdf/7.4.2/)
+
+
+## 9. Final user-run retest reconciliation — 2026-12-25
+
+The current Stage C progress matrix records the user's corrected v1.1.1 retest as run `20261225T115506Z`:
+
+- Three bounded GET requests completed with HTTP 200: publication index and the two selected monthly report PDFs.
+- Both selected PDFs were intact 10-page documents.
+- The parser summary records 42 port-detail rows and 21 Table 2 rows.
+- The configured data-quality gate returned **PASS**.
+- An alternative-layout diagnostic still reports 13 duplicate labels. The selected-mode impact of that diagnostic has not been fully reconciled in the repository evidence, so it remains open and must not be silently treated as a confirmed data defect or as harmless noise.
+
+This addendum synchronises the report with the latest result recorded in the Stage C progress matrix and workspace. The local PDF/text/summary artifacts were not committed, so this repository report records the supplied run summary rather than embedding the raw outputs. If D2 needs to adjudicate the 13-label diagnostic, inspect the user's local run summary and extracted-text variants; do not repeat the network retrieval solely for this documentation update.
+
+**Reconciled Stage C interpretation:** the configured extraction quality gate passed for the selected run and the monthly dataset is a useful port-level/monthly context candidate. It remains conditional because Table 2 is all-major-port commodity aggregate, not a port-by-commodity table; monthly publication is not an operational feed; the alternative-layout diagnostic is unresolved; and intended automated retrieval, persistent storage, derived use and third-party material rights require review. This is not integration approval.
