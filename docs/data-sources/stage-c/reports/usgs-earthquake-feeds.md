@@ -1,11 +1,11 @@
 # Stage C — USGS Earthquake Feeds / ComCat Comparator Report
 
-**Research date:** 2026-12-25  
+**Research date:** 2026-12-26  
 **Branch:** \`phase-2/source-feasibility\`  
 **Portfolio item:** 15 of 15, conditional comparator  
 **Comparison target:** GDACS (portfolio item 6)  
 **Pilot:** Chennai Port and Kamarajar Port, Tamil Nadu, India  
-**Status:** Official API and schema reviewed; bounded probe and 22 offline regression tests prepared; user-run retrieval pending
+**Status:** Official API contract re-verified 2026-12-26; probe v1.0.1 and 25 offline regression tests prepared; user-run retrieval pending
 
 ## 1. Purpose and decision question
 
@@ -22,7 +22,8 @@ The source is not a tsunami warning service, port-closure service, seismic impac
 USGS ANSS Comprehensive Earthquake Catalog (ComCat):
 
 - ComCat overview: https://earthquake.usgs.gov/data/comcat/
-- FDSN Event Web Service API documentation: https://earthquake.usgs.gov/fdsnws/event/1/application
+- FDSN Event Web Service API documentation: https://earthquake.usgs.gov/fdsnws/event/1/
+- Exact query endpoint used by the probe: `https://earthquake.usgs.gov/fdsnws/event/1/query`
 - GeoJSON summary format: https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php
 - GeoJSON detail format: https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson_detail.php
 - ComCat data products: https://earthquake.usgs.gov/data/products/
@@ -30,7 +31,7 @@ USGS ANSS Comprehensive Earthquake Catalog (ComCat):
 
 USGS provides predefined rolling GeoJSON feeds (past hour, day, 7 days and 30 days) and a custom FDSN Event Web Service for time-, location- and magnitude-filtered catalog queries. The official API documentation recommends the real-time GeoJSON feeds for automated real-time display when possible. This experiment instead uses the custom FDSN query because the test must match the **fixed historical GDACS date window and separate port-centred radii**. It is a bounded research comparison, not a continuous polling implementation.
 
-The query requests GeoJSON and the earthquake event type. It uses two circles, one centred on each named port, with the same 250 km screening radius. The two centres remain separate even though their query areas overlap. An event returned by both queries is expected overlap, not a duplicate-source record; it is deduplicated by USGS event ID while retaining both query memberships.
+The query requests GeoJSON and the earthquake event type. It uses the documented `latitude`, `longitude` and `maxradiuskm` circle-search parameters, with two separate 250 km circles centred on the named ports. USGS explicitly documents `maxradiuskm` as kilometres and makes it mutually exclusive with `maxradius`. The request also uses `orderby=time` and `limit=1000`; the current API documentation says time-ordered requests with a limit of 1,000 or less are not subject to its stated time-range restriction. The fixed date bounds omit a timezone suffix intentionally because the service explicitly assumes UTC when none is supplied. `nodata=204` requests the documented no-data status. [Official API documentation](https://earthquake.usgs.gov/fdsnws/event/1/) The two centres remain separate even though their query areas overlap. An event returned by both queries is expected overlap, not a duplicate-source record; it is deduplicated by USGS event ID while retaining both query memberships.
 
 ## 3. Matched test window and geography
 
@@ -74,7 +75,7 @@ Request safeguards:
 - Official USGS host allowlist, including redirect validation.
 - Stop on HTTP 401, 403 or 429; do not retry or bypass.
 - The API's documented no-data response HTTP 204 is treated as a valid empty result, not a malformed JSON response.
-- Each port query has a 1,000-record limit. Reaching it triggers a completeness warning; the result is not treated as exhaustive.
+- Each port query has a 1,000-record limit. Reaching it triggers a completeness warning and marks the overall USGS query set incomplete; the comparator must not interpret an incomplete/failed query as evidence that no local events exist.
 - Raw responses, event CSV and summary are written locally and must not be committed.
 
 The FDSN documentation permits GeoJSON, an event-type filter, circle searches using latitude/longitude/radius, UTC date-time parameters and a maximum query limit of 20,000. It also documents a no-data status option. This probe deliberately uses a smaller 1,000-record per-query cap and the default time ordering.
@@ -83,7 +84,7 @@ The FDSN documentation permits GeoJSON, an event-type filter, circle searches us
 
 ### Request and response integrity
 
-- HTTP status, content type, final URL host, duration, declared/actual bytes and response cap.
+- HTTP status, JSON media type, final HTTPS URL host, duration, declared/actual bytes and response cap. Only JSON media types are parsed; off-domain or non-HTTPS destinations are refused.
 - Valid JSON and GeoJSON FeatureCollection.
 - Feature count compared with the response metadata count, where supplied.
 - HTTP 204 and empty FeatureCollection handled as valid no-data outcomes.
@@ -97,7 +98,7 @@ The FDSN documentation permits GeoJSON, an event-type filter, circle searches us
 - Origin time inside the requested time window.
 - Returned event type is earthquake.
 - Magnitude and magnitude type preserved separately.
-- Epicentre depth retained in kilometres, without normalisation.
+- Epicentre depth retained in kilometres, without normalisation; location/depth uncertainty, magnitude uncertainty, station count, azimuthal gap and related quality indicators are preserved when the API supplies them.
 - Net, code, alternate IDs, place, status, PAGER alert, significance and tsunami flag preserved as published.
 - Missing optional values counted, not replaced with zero or guessed.
 - Duplicate IDs within one port query flagged; overlap between the two port queries deduplicated and recorded as expected.
@@ -162,7 +163,7 @@ The comparator decision is deliberately conservative:
 - Event values may be revised as contributors update preferred origins, magnitudes and products. Preserve \`status\`, \`updated\`, \`net\`, \`code\` and alternate identifiers.
 - Event-detail product availability is variable; a missing product is not proof that no shaking or impact occurred.
 
-USGS data-licensing guidance explains that U.S. federal-government works are generally public domain in the United States, while datasets may include contributed material and licensing can vary by source/compilation. ComCat aggregates information from seismic networks and contributors worldwide. For the experiment, cite USGS/ComCat, preserve network and event identifiers and source attribution, and do not assume every third-party event product or attachment has identical terms. The exact downstream rights for any non-US contributor data, long-term storage, public display or redistribution have not been independently cleared.
+USGS licensing guidance is more nuanced than a blanket “public domain” label: wholly USGS-produced datasets may be released as CC0, while data produced with non-Federal contributors may require CC BY or a more restrictive licence, and some data may not be licensed by USGS. ComCat aggregates contributions from seismic networks worldwide. Cite USGS/ComCat, preserve network and event identifiers, and do not assume every event contribution or linked product has identical terms. This Stage C probe is a bounded research retrieval; downstream long-term storage, public display and redistribution of contributed records/products still require source-specific review. See the [USGS data-licensing guidance](https://www.usgs.gov/data-management/data-licensing) and [USGS credit guidance](https://www.usgs.gov/information-policies-and-instructions/acknowledging-or-crediting-usgs).
 
 ## 8. Offline regression tests and user commands
 
@@ -170,7 +171,7 @@ Offline tests:
 
 \`experiments/source-probes/stage-c/test_usgs_earthquake_feeds.py\`
 
-The 22-test suite covers query construction, port separation, distance calculations, valid/no-data/invalid GeoJSON, coordinate validation, duplicate handling, time-window validation, metadata count consistency, event type, expected cross-port overlap, CSV preservation of both query memberships, detail-ID/product parsing, GDACS local comparison, comparator decision logic, plan limits and URL allowlisting. The suite makes no network requests.
+The 25-test suite covers query construction, port separation, distance calculations, valid/no-data/invalid GeoJSON, JSON media-type validation, coordinate validation, duplicate handling, time-window validation, metadata count consistency, event type, record-cap completeness, expected cross-port overlap, CSV preservation of both query memberships, detail-ID/product parsing, GDACS local comparison, incomplete-query decision handling, comparator decision logic, plan limits and HTTPS/USGS URL allowlisting. The suite makes no network requests.
 
 From the repository root in Windows PowerShell:
 
@@ -198,6 +199,6 @@ The run contains the compact \`summary.json\`, raw USGS GeoJSON query responses,
 
 ## 9. Current decision
 
-**Current state:** \`DOCUMENTATION_VERIFIED; PROBE_AND_21_OFFLINE_TESTS_PREPARED; USER_RUN_PENDING\`.
+**Current state:** \`DOCUMENTATION_VERIFIED; PROBE_V1.0.1_AND_25_OFFLINE_TESTS_PREPARED; USER_RUN_PENDING\`.
 
-USGS ComCat remains a conditional comparator, not an approved source. The user-run result will determine whether its local earthquake coverage or event-detail metadata materially complements GDACS for the Chennai–Ennore–Kamarajar pilot. The experiment does not authorise production integration.
+The updated v1.0.1 script and 25-test suite are committed on the research branch. No live ComCat request was made during preparation. USGS ComCat remains a conditional comparator, not an approved source. The user-run result will determine whether its local earthquake coverage or event-detail metadata materially complements GDACS for the Chennai–Ennore–Kamarajar pilot. The experiment does not authorise production integration.
