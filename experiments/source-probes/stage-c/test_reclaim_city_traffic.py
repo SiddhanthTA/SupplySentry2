@@ -178,7 +178,7 @@ class ReclaimCityProbeTests(unittest.TestCase):
         self.assertEqual(plan["request_policy"]["maximum_requests"], 8)
         self.assertEqual(plan["plan_mode_network_requests"], 0)
         self.assertIn("bus-speed GeoJSON", plan["request_sequence"][2])
-        self.assertIn("police alert history", plan["request_sequence"][4])
+        self.assertIn("placed police alerts", plan["request_sequence"][4])
         self.assertFalse(plan["city_datasets_expected_from_current_docs"]["official_congestion_places"])
         self.assertFalse(plan["city_datasets_expected_from_current_docs"]["traffic_cameras"])
 
