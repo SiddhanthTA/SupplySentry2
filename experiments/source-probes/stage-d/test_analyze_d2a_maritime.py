@@ -1,7 +1,7 @@
 """Offline tests for D2-A maritime evidence analysis."""
 import csv, json, tempfile, unittest
 from pathlib import Path
-from analyze_d2a_maritime import compare_open_meteo, summarize_imf, summarize_ipa, summarize_ministry
+from analyze_d2a_maritime import compare_open_meteo, main, summarize_imf, summarize_ipa, summarize_ministry
 
 class D2ATests(unittest.TestCase):
     def test_imf_null_is_not_zero_and_stage_c_candidate_key_is_used(self):
@@ -70,7 +70,47 @@ class D2ATests(unittest.TestCase):
     def test_importable_analyzer_defines_four_evidence_groups(self):
         from analyze_d2a_maritime import REQUIRED, VERSION
         self.assertEqual(set(REQUIRED),{"imf","open_meteo","ipa","ministry"})
-        self.assertEqual(VERSION,"1.2.2")
+        self.assertEqual(VERSION,"1.2.3")
+
+    def test_complete_offline_run_accepts_heterogeneous_source_result_shapes(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            stage_c = root / "data" / "source-experiments" / "stage-c"
+            fixtures = {
+                "imf-portwatch": [("run_20261225T102714Z", {"daily_activity_by_candidate": [], "completion": {"requests_made": 9}})],
+                "ipa-vessel-position": [("run_20261225T105042Z", {"report_results": [], "continuity_and_freshness": {}})],
+                "ministry-ports-monthly-cargo": [("run_20261225T115506Z", {"documents": []})],
+                "open-meteo-marine": [
+                    ("run_20261224T122612Z", {"results": [{"location": "Chennai Port", "repeat": 2, "http_status": 200, "parse_status": "JSON_AND_HOURLY_PARSED"}, {"location": "Kamarajar Port", "repeat": 2, "http_status": 200, "parse_status": "JSON_AND_HOURLY_PARSED"}]}),
+                    ("run_20261226T104431Z", {"results": [{"location": "Chennai Port", "repeat": 2, "http_status": 200, "parse_status": "JSON_AND_HOURLY_PARSED"}, {"location": "Kamarajar Port", "repeat": 2, "http_status": 200, "parse_status": "JSON_AND_HOURLY_PARSED"}]})
+                ]
+            }
+            for source, runs in fixtures.items():
+                for run_name, summary in runs:
+                    folder = stage_c / source / run_name
+                    folder.mkdir(parents=True)
+                    (folder / "summary.json").write_text(json.dumps(summary), encoding="utf-8")
+                    if source == "open-meteo-marine":
+                        with (folder / "hourly_samples.csv").open("w", newline="", encoding="utf-8") as handle:
+                            writer = csv.DictWriter(handle, fieldnames=["repeat", "is_future_at_retrieval", "location", "valid_time", "wave_height"])
+                            writer.writeheader()
+            previous = Path.cwd()
+            try:
+                import os
+                os.chdir(root)
+                output = root / "d2-output"
+                exit_code = main(["--output-dir", str(output)])
+            finally:
+                os.chdir(previous)
+            self.assertEqual(exit_code, 0)
+            result = json.loads((output / "summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(result["network_requests"], 0)
+            self.assertEqual(result["missing_inputs"], [])
+            self.assertEqual(result["sources"]["ipa"], [])
+            self.assertEqual(result["sources"]["ministry"], [])
+            self.assertEqual(result["sources"]["open_meteo"]["status"], "EXISTING_RUNS_COMPARED")
+            self.assertTrue((output / "ipa_port_snapshots.csv").is_file())
+            self.assertTrue((output / "ministry_port_months.csv").is_file())
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

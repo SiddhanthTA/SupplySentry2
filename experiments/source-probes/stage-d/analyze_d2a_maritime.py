@@ -4,7 +4,7 @@ import argparse, csv, json, math
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "1.2.2"
+VERSION = "1.2.3"
 BASE = Path("data/source-experiments/stage-c")
 OUT = Path("data/source-experiments/stage-d/d2-a-maritime")
 REQUIRED = {
@@ -236,10 +236,14 @@ def main(argv=None) -> int:
                                 "newer_run": str(found["open_meteo"][1]), "comparison_rows": len(comparisons)}
         evidence.append({"source": "Open-Meteo Marine", "status": "EXISTING_RUNS_COMPARED", "new_live_requests": 0, "comparison_rows": len(comparisons)})
     report["imd"] = {"status": "BLOCKED_PROVIDER_AUTHORIZATION_NOT_CONFIRMED", "requests_made": 0, "mode": "DOCUMENTATION_ONLY"}
+    # Missing-input state is determined from the validated input paths above.
+    # Successful source analyzers intentionally return different shapes:
+    # IMF returns a dict, while IPA and Ministry return lists of records.
+    # Do not inspect a shared "status" key on those heterogeneous results.
     for key in ("imf", "ipa", "ministry"):
-        if report.get(key, {}).get("status") == "MISSING_INPUT":
+        if key in missing_keys:
             errors.append(f"Missing local {key} Stage C summary")
-    if report.get("open_meteo", {}).get("status") == "MISSING_INPUT":
+    if "open_meteo" in missing_keys:
         errors.append("Missing two local Open-Meteo Stage C summaries")
     result = {"experiment": "supply_sentry_stage_d2a_maritime_offline_analysis", "script_version": VERSION,
               "run_id_utc": run_id, "output_directory": str(output_dir), "network_requests": 0,
