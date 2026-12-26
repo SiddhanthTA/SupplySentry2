@@ -42,3 +42,5 @@ Thumbs.db
 *.db
 # Local Stage C source experiment outputs (raw provider payloads and summaries)
 data/source-experiments/stage-c/
+# Local Stage D source evaluation outputs (derived summaries and provider files)
+data/source-experiments/stage-d/
