@@ -190,6 +190,7 @@ class ReclaimCityProbeTests(unittest.TestCase):
         self.assertEqual(result["dataset_flags"]["speeds"], True)
         self.assertEqual(result["dataset_flags"]["hotspots"], False)
         self.assertEqual(result["dataset_flags"]["cameras"], False)
+        self.assertTrue(any("Kamarajar Port" in warning and "bbox edge" in warning for warning in result["warnings"]))
 
     def test_city_catalogue_rejects_missing_city(self):
         result = analyse_city_catalogue({"cities": []})
