@@ -351,7 +351,7 @@ Output is saved under `data/source-experiments/stage-c/ipa-vessel-position/` (or
 
 TomTom is **DESELECTED**. The Orbis v2 authentication request returned HTTP 401 in two independent clients; the exact entitlement cause remains unknown. Historical Traffic Stats/Batch products were reviewed from documentation, but no historical API result or Batch sample was retrieved and Chennai coverage was not established.
 
-The user ran the Batch offline suite (13/13 passed) and \`--show-plan\` (zero network requests). This verifies only the local probe and plan. No Batch evaluation was activated, no \`--inventory\` request was made, and no data was downloaded or parsed. The prepared scripts/tests remain for traceability only; do not continue TomTom evaluation.
+The user ran the Batch offline suite (13/13 passed) and `--show-plan` (zero network requests). This verifies only the local probe and plan. No Batch evaluation was activated, no `--inventory` request was made, and no data was downloaded or parsed. The prepared scripts/tests remain for traceability only; do not continue TomTom evaluation.
 
 The [Road Traffic Alternatives report](reports/road-traffic-alternatives.md) evaluates:
 - **Reclaim.city:** documented Chennai MTC bus-derived road speeds and Greater Chennai Traffic Police alerts. First alternative to validate; bus speeds are a proxy, not general-vehicle or truck speeds. The provider's own bus-speed aggregates are CC BY 4.0; raw AVL positions and police posts retain source-owner restrictions.
@@ -361,33 +361,3 @@ The [Road Traffic Alternatives report](reports/road-traffic-alternatives.md) eva
 - **IUDX and PeMS:** catalogue/access enquiry and external benchmark options respectively, not confirmed Chennai live traffic data.
 
 No new Stage C alternative API request or dataset download has been performed. Reclaim.city coverage on the two port approaches and the relevant rights must be validated before integration.
-
-
-
-The real-time Orbis v2 Incident Details probe and 11 offline tests were run by the user. The incident request returned HTTP 401 and the probe stopped before the two Maps v4 Flow Segment Data queries. A separate one-request Python requests diagnostic also returned HTTP 401. Do not repeat real-time testing until TomTom clarifies entitlement. The probe and its offline tests remain in the repository for traceability. See [TomTom Traffic Stage C report](reports/tomtom-traffic.md).
-
-## TomTom Traffic Stats Batch inventory preflight
-
-The next historical road-traffic experiment is the separate Traffic Stats Batch product. Current official docs advertise a 60-day evaluation with sample datasets, without an evaluation agreement or manual provisioning. This does not explicitly confirm that every account flow avoids payment details. If MyTomTom asks for payment details, a paid plan, upgrade or purchase commitment, stop and do not proceed.
-
-The first test is metadata-only. It lists at most 5,000 blobs under each of the documented prefixes `segmentsV6/` (Road Network files) and `all/` (hourly Traffic Stats files). It makes at most two sequential GETs, follows no continuation markers, retries nothing, downloads zero files and does not parse Avro. Tile IDs are not interpreted as locations.
-
-Run from the repository root in Windows PowerShell:
-
-~~~powershell
-git pull origin phase-2/source-feasibility
-py -3.12 .\\experiments\\source-probes\\stage-c\\test_tomtom_traffic_stats_batch.py
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_tomtom_traffic_stats_batch.py --show-plan
-~~~
-
-The offline suite contains 13 tests and uses only the Python standard library. It makes no network calls.
-
-Only after the user starts the Traffic Stats Batch evaluation, selects a sample area and receives the Azure storage account, container and SAS details, and confirms no payment details or paid commitment were requested, run:
-
-~~~powershell
-py -3.12 .\\experiments\\source-probes\\stage-c\\probe_tomtom_traffic_stats_batch.py --inventory
-~~~
-
-The script asks for the sample-area label, account and container, then prompts for the SAS query string with hidden input. Do not paste the SAS token into chat, a command-line argument, a screenshot, .env or GitHub. The SAS credential is a password-like, time-limited read/list token. Outputs are a local `summary.json` and `blob_inventory.csv` under `data/source-experiments/stage-c/tomtom-traffic-stats-batch/`; keep them uncommitted.
-
-Send the complete terminal output and `summary.json` for review. Do not send SAS credentials. Do not download the whole container. After the inventory is reviewed, choose a size-bounded set of files sharing the same map version/tile/date and prepare the Avro parsing and geometry checks. A sample from another city can establish schema and parsing feasibility only; it cannot prove Chennai/Ennore/Kamarajar coverage.
