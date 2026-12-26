@@ -11,6 +11,7 @@ from urllib.parse import parse_qs, urlparse
 from probe_usgs_earthquake_feeds import (
     GDACS_PAGE_FILES,
     MAX_DETAIL_EVENTS,
+    MAX_RECORDS_PER_QUERY,
     PORTS,
     RADIUS_KM,
     WINDOW_END,
@@ -22,6 +23,7 @@ from probe_usgs_earthquake_feeds import (
     build_plan,
     build_query_url,
     haversine_km,
+    is_json_content_type,
     merge_port_events,
     select_detail_events,
     write_events_csv,
@@ -126,6 +128,25 @@ class UsgsEarthquakeProbeTests(unittest.TestCase):
         self.assertEqual(result["feature_count"], 0)
         self.assertEqual(result["events"], [])
         self.assertEqual(result["quality_issues"], [])
+        self.assertTrue(result["query_completeness_known"])
+
+    def test_json_content_type_accepts_json_and_rejects_html(self):
+        self.assertTrue(is_json_content_type("application/json"))
+        self.assertTrue(is_json_content_type("application/json; charset=utf-8"))
+        self.assertTrue(is_json_content_type("application/geo+json"))
+        self.assertFalse(is_json_content_type("text/html"))
+        self.assertFalse(is_json_content_type(None))
+
+    def test_record_cap_marks_query_completeness_unknown(self):
+        features = [
+            make_feature(event_id=f"us7000{i:04d}")
+            for i in range(MAX_RECORDS_PER_QUERY)
+        ]
+        result = analyse_geojson(make_collection(features), "Chennai Port")
+        self.assertEqual(result["feature_count"], MAX_RECORDS_PER_QUERY)
+        self.assertTrue(result["record_cap_reached"])
+        self.assertFalse(result["query_completeness_known"])
+        self.assertTrue(any("completeness is unknown" in warning for warning in result["warnings"]))
 
     def test_non_feature_collection_root_fails_closed(self):
         result = analyse_geojson({"type": "Feature", "geometry": None}, "Chennai Port")
@@ -265,6 +286,16 @@ class UsgsEarthquakeProbeTests(unittest.TestCase):
         )
         self.assertIn("other periods", result["interpretation"])
 
+    def test_incomplete_usgs_queries_do_not_claim_that_no_events_were_found(self):
+        from probe_usgs_earthquake_feeds import build_comparator_assessment
+        result = build_comparator_assessment(
+            [],
+            {"status": "PASS", "within_250km_by_port": {}},
+            query_results_complete=False,
+        )
+        self.assertEqual(result["assessment"], "USGS_QUERY_RESULTS_INCOMPLETE")
+        self.assertIn("do not infer", result["interpretation"])
+
     def test_comparator_calls_usgs_records_incremental_only_relative_to_saved_gdacs_pages(self):
         from probe_usgs_earthquake_feeds import build_comparator_assessment
         usgs = [{
@@ -323,9 +354,11 @@ class UsgsEarthquakeProbeTests(unittest.TestCase):
         self.assertEqual(plan["limits"]["retries"], 0)
         self.assertFalse(plan["limits"]["pagination"])
 
-    def test_url_allowlist_rejects_non_usgs_host(self):
+    def test_url_allowlist_rejects_non_usgs_or_non_https_urls(self):
         self.assertTrue(allowed_usgs_url("https://earthquake.usgs.gov/fdsnws/event/1/query"))
         self.assertTrue(allowed_usgs_url("https://data.usgs.gov/example"))
+        self.assertFalse(allowed_usgs_url("http://earthquake.usgs.gov/fdsnws/event/1/query"))
+        self.assertFalse(allowed_usgs_url("https://usgs.gov.attacker.example/path"))
         self.assertFalse(allowed_usgs_url("https://example.com/fake-usgs"))
         self.assertFalse(allowed_usgs_url("javascript:alert(1)"))
 
