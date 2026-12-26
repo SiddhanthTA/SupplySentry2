@@ -1,0 +1,431 @@
+# Road Traffic Data Alternatives — Stage C Research Report
+
+**Research date:** 2026-12-26  
+**Branch:** \`phase-2/source-feasibility\`  
+**Pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu, India  
+**Decision:** **TomTom deselected. Evaluate Reclaim.city as the first alternative traffic feed; retain OSM/GCC as road-network references; assess Chennai trajectory datasets for offline research only.**  
+**Stage status:** Alternatives are documentation-researched, not yet Stage C endpoint/data-quality passes.
+
+---
+
+## 1. Executive decision
+
+TomTom should no longer be pursued for this project. The real-time Orbis v2 Incident Details request returned HTTP 401 in two independent clients. That establishes rejection of the tested request, but not the exact cause. The separate Traffic Stats API and Traffic Stats Batch products have documented evaluation pathways, but neither was accessed by this project. On 2026-12-26 the user successfully ran all 13 Batch inventory offline tests and displayed the no-network plan, but no Batch inventory request, file download or Avro parse was performed.
+
+The decision to stop is broader than the 401: TomTom would add further account/product troubleshooting, evaluation conditions, uncertain Chennai corridor coverage and unresolved downstream rights. The project does not need to continue down that path when there are public-interest alternatives worth testing. This is a project-fit decision; it is **not** a claim that every TomTom product is paid-only.
+
+The alternative research identifies a more useful combination than another single commercial traffic API:
+
+1. **Reclaim.city Traffic API — first alternative to validate.** Its documentation explicitly lists Chennai traffic-police alerts and MTC bus-derived road speeds. It is keyless and described as free. Bus-speed aggregates are licensed CC BY 4.0 by the service; raw bus positions and police alerts remain subject to the operator/police terms. The bus speed is a road proxy, not a measurement of every vehicle or freight truck.
+2. **Chennai road geometry — use the existing OSM/Geofabrik reference layer and compare the GCC road-centerline KML.** These are network/reference data, not traffic measurements.
+3. **Chennai vehicle-trajectory datasets — use for offline model development and validation only.** The SPT drone dataset and the earlier Chennai mixed-traffic trajectory dataset provide locally relevant heterogeneous-traffic evidence, but neither represents current traffic on the port approaches.
+4. **IHMCL ATCC survey — keep as a targeted access enquiry.** Its official programme describes seven-day class-based traffic counts at thousands of National Highway locations, twice annually. Public documentation does not expose a downloadable dataset or establish that relevant Chennai port-approach locations are included.
+5. **PeMS datasets — optional external benchmark only.** These provide well-known five-minute traffic-speed series, but their sensors are in California and cannot establish Chennai conditions.
+
+Do not fill the gap by copying arbitrary Kaggle/GitHub uploads into the application. Use original/public-authority or research-publisher sources with identifiable methodology, citation and licence. A dataset being downloadable is not sufficient evidence of permission to redistribute or operate it.
+
+## 2. TomTom final evidence and decision
+
+### 2.1 Real-time Traffic API
+
+- The Orbis v2 Incident Details request returned HTTP 401 in the bounded probe.
+- An independent one-request Python \`requests\` diagnostic returned HTTP 401 with the same authentication message.
+- The environment variable was confirmed loaded by the user. The exact entitlement/configuration cause was not established.
+- The original probe stopped after the incident request. Neither of the two planned Maps v4 Flow Segment Data requests was made.
+- The project must not describe the test as proof that Chennai data is absent, that the key is invalid, or that all TomTom APIs require payment.
+
+**Decision: DESELECT.** No further real-time calls, key rotation, billing changes or account troubleshooting are planned.
+
+### 2.2 Historical Traffic Stats API and Batch
+
+Official documentation describes historical route/area statistics and a separate Batch product. India appears in the published Traffic Stats market list from 2015, but the country page warns that coverage may be limited to selected cities. Chennai, Chennai Port and Kamarajar/Ennore approach-road segment coverage was not established.
+
+The Traffic Stats API documentation describes a 30-day evaluation. Batch documentation describes a 60-day evaluation with sample data, and says that its product-specific evaluation does not require an evaluation agreement or manual provisioning. Those statements do not establish every account's payment-card flow or downstream rights for academic publication, public demos, derived data, long-term storage or redistribution.
+
+Project evidence on 2026-12-26:
+- User-run offline Batch suite: **13/13 tests passed**.
+- \`--show-plan\`: produced an inventory-only plan capped at two sequential Azure List Blobs requests, one for \`segmentsV6/\` and one for \`all/\`.
+- Plan mode made **zero network requests**.
+- No account activation, inventory request, sample download, Avro parsing or Chennai geography check occurred.
+
+The passing tests validate the local probe's input validation, Azure XML parser, classification/matching logic and request cap. They do not validate TomTom service availability, access rights, delivered data or coverage.
+
+**Decision: DESELECT.** Do not activate the Batch evaluation or run the prepared inventory probe. Keep the script and tests only as an audit trail; they are not a next action.
+
+### 2.3 What remains useful from the TomTom research
+
+The documentation review established that historical segment-speed statistics can be analytically useful in principle. It also identified good data-quality practices that remain applicable to other providers:
+- distinguish observed speed from free-flow or typical speed;
+- preserve hour, timezone, map version and road-segment identity;
+- do not convert a missing segment-hour into zero speed or a closure;
+- validate actual geometry instead of interpreting storage tile IDs as locations;
+- require coverage evidence for Chennai Port and Kamarajar separately;
+- distinguish historical baseline from current disruption.
+
+The detailed product/field notes remain in [TomTom Traffic Stage C report](tomtom-traffic.md).
+
+---
+
+## 3. Alternative A — Reclaim.city Traffic API
+
+**Assessment:** Highest-priority alternative for a Chennai road-condition feed. Documentation candidate only; no Stage C API request has yet been made.
+
+Official API documentation: [Reclaim.city public APIs](https://api.reclaim.city/docs/) — traffic section and [usage/terms](https://api.reclaim.city/docs/#limits-and-fair-use).
+
+### 3.1 Chennai coverage described by the provider
+
+The documentation lists the following for Chennai:
+- **Police alerts:** Greater Chennai Traffic Police, including its \`@ChennaiTraffic\` posts.
+- **Observed bus speeds:** MTC buses.
+- **Official congestion places:** none listed for Chennai in the current city table.
+
+The alert-history section says Chennai history begins in **July 2026**. The API documents active alerts, history, nearby events and stop-to-stop road speeds. The service describes the alert source as police publications and its own place-matching process.
+
+This is more geographically relevant than a California benchmark, but the existence of a city-level feed does not prove that an MTC bus traverses the specific approaches to Chennai Port and Kamarajar Port. Each port corridor must be checked separately.
+
+### 3.2 Bus-speed semantics
+
+The documented \`/{city}/speeds\` response is GeoJSON with one line per stop-to-stop road. It provides:
+- median speed from buses that crossed the road in the last hour;
+- typical speed for the chosen hour, based on the recent seven-day window;
+- a free-flow reference defined as the 90th percentile of hourly medians, when at least six hours are known;
+- a congestion ratio defined by the service as \`1 - speed / free_flow\`;
+- the number of buses observed in the last hour.
+
+The endpoint allows a \`min_buses\` filter; the documentation recommends three or more buses for a firmer number. A single bus observation is explicitly possible and is weak evidence. The measurements include dwell time at stops and waiting at signals, so they are not equivalent to private-car or freight-truck speed.
+
+The service documents the city-wide speed summary as the median of buses and describes a road with one bus in an hour as one observation. The report must preserve that denominator and not label bus-speed observations as general vehicle speed or truck travel time.
+
+### 3.3 Alert semantics and uncertainty
+
+The alert feed includes events such as breakdowns, crashes, diversions, closures, waterlogging, events and processions. Alert history is paginated and supports date, type, route and geographic filters.
+
+Important limitation: the service reads what the police publish and then places alerts on a map through its own matching. The documentation warns that a place can be wrong when a post is vague and alerts without a clear place are omitted. This is an enriched/derived representation of a police communication, not a verified sensor report or authoritative road-closure feed. Preserve the original post/source reference and mark geocoding confidence/uncertainty.
+
+### 3.4 Cost, limits and terms
+
+The provider documentation says:
+- no API key or sign-up is required for public reads;
+- the Traffic group is limited to 120 requests/minute/IP;
+- answers are cached for 30 seconds, and place/history responses for five minutes;
+- this is a small public-interest service running on one server; bulk extracts or sustained high volume should be discussed with the operator instead of scraped;
+- use of the service's live bus-speed data is free, including in commercial apps;
+- the service's own bus-speed measurements are under **CC BY 4.0**, and may be saved and republished with credit;
+- raw bus positions and police alerts belong to the transit operators and police, and are **not licensed by Reclaim.city on their behalf**. Permission should be sought before storing, republishing or selling those raw/source-owned data.
+
+The bus-speed licence is promising for the project's use. It does not grant rights to the underlying raw AVL positions or police content. Confirm exact attribution and permitted retention/display for each signal before implementation. Respect cache headers and do not poll in a tight loop; contact the operator before higher-volume use.
+
+### 3.5 Recommended bounded Stage C validation
+
+This source should be tested before any TomTom revisit. A future bounded probe should:
+1. Read the city catalogue and Chennai summary once.
+2. Query a small geographic window around **Chennai Port** and a separate window around **Kamarajar Port / Ennore**.
+3. Retrieve the measured bus-speed lines with a \`min_buses=3\` filter; record any lower-count roads separately rather than treating them as reliable.
+4. Record road IDs, stop endpoints, geometry, speed units, last-hour window, typical-hour window, number of buses, free-flow value, freshness metadata and null/missing values.
+5. Check whether each stop-to-stop geometry actually overlaps or connects to the road approach being evaluated. Do not count a nearby road as port access without network-connectivity evidence.
+6. Retrieve only a small page of recent Chennai alert history, preserving original time, source URL, text, type, location match and uncertainty.
+7. Test pagination and time semantics only if the first response shows useful pilot-area records.
+8. Verify that no source-owner terms are being bypassed and ask Reclaim.city before sustained collection.
+
+Do not call the source a technical pass until live responses, data quality, freshness and both port corridors are checked. A city-wide median is not a substitute for corridor coverage.
+
+---
+
+## 4. Alternative B — Chennai SPT drone-based trajectory dataset
+
+**Assessment:** High-value local research dataset for offline modelling; not a corridor monitoring source.
+
+Sources:
+- [SPT project site](https://www.chennaitrafficdata.com/)
+- [Dataset description and variables](https://www.chennaitrafficdata.com/about-our-data)
+- [Researcher dataset page](https://shashankrajput-iitk.github.io/datasets/)
+- [SPT paper, Transportation Research Part C, volume 182, article 105431](https://doi.org/10.1016/j.trc.2025.105431)
+
+The research describes a drone-based trajectory dataset for heterogeneous/disordered traffic in Chennai. The project site says six UAVs collected traffic video over a 560-metre road section at an altitude of 65 metres. Vehicle trajectories were extracted using georegistration, video stabilisation/stitching, YOLOv5 detection/classification and tracking, followed by smoothing. The researcher page describes approximately **59 hours** of drone recordings and spatial vehicle trajectories.
+
+The public data description identifies fields including:
+- timestamp per vehicle;
+- vehicle identifier and class (two-wheeler, car, three-wheeler, light commercial vehicle and heavy commercial vehicle);
+- vehicle length and width;
+- longitudinal/lateral position;
+- longitudinal/lateral speed and acceleration.
+
+This is unusually relevant to Indian heterogeneous traffic, and it is much more informative for vehicle behaviour than generic traffic-speed benchmark arrays.
+
+**Limitations and gates:**
+- The 560-metre collection section is not shown to be a Chennai Port or Kamarajar approach road.
+- It is a finite research capture, not a continuously updated traffic feed.
+- The published landing page describes the data fields and access route, but the access page uses an embedded/custom element; a full file manifest, sampling interval, collection dates, geographic coordinates and machine-readable licence were not confirmed in this review.
+- The paper's data-availability statement points to the project website and the project asks users to cite the paper. A citation request is not by itself a licence grant.
+
+**Recommended use:** inspect the dataset for offline model development, heterogeneous vehicle classification/trajectory features and traffic-flow calibration after confirming direct download, data dictionary, exact collection metadata and reuse terms. Do not use it to claim current traffic conditions, port-corridor coverage or real-time disruption detection.
+
+---
+
+## 5. Alternative C — Earlier Chennai mixed-traffic trajectory data
+
+**Assessment:** Useful, small local reference sample with a clearer direct download path; too short for a production historical baseline.
+
+Sources:
+- [Technion mixed-traffic trajectory data page](https://toledo.net.technion.ac.il/mixed-traffic-trajectory-data/)
+- [Original 2015 paper](https://doi.org/10.3141/2491-01)
+- [Reconstructed Chennai trajectory dataset, Zenodo DOI 10.5281/zenodo.18341896](https://doi.org/10.5281/zenodo.18341896)
+
+The original Technion page says the data were collected in Chennai and are split into two CSV files plus a data-description file:
+- Part 1: 2:45–3:00 PM.
+- Part 2: 3:00–3:15 PM.
+
+The 2015 paper describes a six-lane divided urban arterial midblock section at Maraimalai Adigalar Bridge, Saidapet, Chennai. The trajectories were extracted from video and processed to obtain continuous position, speed and acceleration functions. It is a real Chennai mixed-traffic sample, but only covers a short time window and one local road section.
+
+A reconstructed version was deposited in Zenodo in January 2026. The indexed dataset-catalog record describes a multi-step filtering process to reduce measurement error in speed, acceleration and inter-vehicle spacing, and lists a **CC BY 4.0** rights statement for that reconstructed deposit. Treat the licence as applying to that deposited version, not automatically to every copy of the original Technion files. Verify the actual Zenodo files and metadata before use.
+
+**Recommended use:** a small, locally relevant sanity-check dataset for trajectory parsing, vehicle-class features and microscopic traffic modelling. It is not enough to train a general congestion model, infer a port-road baseline, or claim current conditions.
+
+---
+
+## 6. Alternative D — Caltrans PeMS and standard traffic benchmarks
+
+**Assessment:** Strong external benchmark for validating time-series processing; not a Chennai data source.
+
+Official source: [Caltrans PeMS data source](https://dot.ca.gov/programs/traffic-operations/mpr/pems-source) and [PeMS downloads](https://pems.dot.ca.gov/).
+
+Caltrans describes PeMS as covering nearly 40,000 freeway detectors across California and providing more than ten years of archived data. The documented source families include detector data, incidents, lane closures, toll-tag information, census traffic counts, vehicle classification, weight-in-motion and roadway inventory. Access requires an account; Caltrans says registration is free and typically approved within one to two business days.
+
+Common research derivatives include:
+
+| Dataset | Documented research scope | Appropriate use |
+|---|---|---|
+| METR-LA | 207 Los Angeles loop-detector sensors; five-minute speed series; approximately March–June 2012 | Test time-series parsing, missingness handling and forecasting workflows |
+| PEMS-BAY | 325 San Francisco Bay Area sensors; five-minute speed data; January–June 2017 | Test multivariate road-network forecasting and sensor-graph workflows |
+
+The commonly used PEMS-BAY derivative is available in Parquet form on Hugging Face, with roughly 16.9 million records across train/validation/test splits. The dataset card identifies the original DCRNN benchmark as its source. The page's MIT label is metadata for that hosted dataset repository; do not assume that it overrides the terms governing underlying Caltrans source data. Prefer the original Caltrans access path for any new extraction and preserve source/citation/licence provenance.
+
+**Recommended use:** optional offline regression/benchmark data for generic traffic algorithms only. Its sensors are in California, so it cannot establish Indian traffic behaviour, MTC bus speeds, Chennai port-approach coverage or local model accuracy. Do not present a model score on PeMS as validation on Chennai.
+
+---
+
+## 7. Alternative E — IHMCL / MoRTH Automatic Traffic Counter and Classifier (ATCC) survey
+
+**Assessment:** Potentially the most useful official Indian freight-traffic count source if location-level data can be obtained lawfully; current public access is not established.
+
+Official programme page: [IHMCL Traffic Survey](https://ihmcl.co.in/traffic-survey-page/).
+
+The current public page describes:
+- more than **4,700 National Highway survey locations** (subject to programme requirements);
+- seven-day surveys at each location, conducted twice annually;
+- portable Automatic Traffic Counter and Classifier systems, including non-intrusive technologies;
+- vehicle-class counts and freight movement relevance;
+- Tamil Nadu Phase 1 Zone 2 assigned **252 locations** in the programme table.
+
+This is potentially valuable for heavy-vehicle exposure and baseline freight volumes. It measures classified traffic counts, not necessarily continuous speed or live congestion.
+
+**Access and geography are unresolved:**
+- The inspected public programme page describes the system and participating zones but does not expose an obvious open bulk data download or data API.
+- The 252 Tamil Nadu locations do not prove that Chennai Port, Kamarajar Port or their connecting roads are represented.
+- Exact fields, survey dates, location coordinates, missingness, repeatability, licence and academic/public reuse terms need confirmation.
+
+**Recommended next step:** if the road-risk analysis needs vehicle-class counts, ask IHMCL whether a small historical sample and station metadata can be provided for the relevant Tamil Nadu/National Highway locations, under what cost and licence, and whether the approaches to both ports are covered. Do not plan an integration until actual location-level data and rights are confirmed.
+
+---
+
+## 8. Alternative F — India Urban Data Exchange (IUDX)
+
+**Assessment:** Worth checking for city-authorized transport feeds; not an open-data guarantee.
+
+Sources:
+- [IUDX cities](https://iudx.org.in/cities/)
+- [Chennai Smart City page](https://iudx.org.in/chennai-smart-city/)
+- [IUDX platform and access model](https://iudx.org.in/platform/)
+
+Chennai is listed as an IUDX city. The Chennai project page currently describes a flood-monitoring/prediction use case and links to the Chennai catalogue. IUDX's wider data model includes urban datasets and use cases such as adaptive traffic control and bus transit.
+
+However, IUDX explicitly distinguishes data sharing from open data. The catalogue provides resource metadata; providers control access through consent/authorization policies. The existence of a Chennai catalogue does not prove that traffic feeds are currently onboarded or available to an external student project.
+
+**Recommended next step:** inspect the Chennai catalogue for road traffic, adaptive signal, junction density, bus AVL or incident resources. For any promising resource, record the owner, sample fields, history/freshness and consent requirements. Do not treat catalogue visibility as reuse permission.
+
+---
+
+## 9. Road-network references — GCC centerline and OpenStreetMap
+
+These sources solve a different problem from traffic feeds. They describe where roads are, not how fast vehicles are travelling.
+
+### 9.1 Greater Chennai Corporation road-centerline KML
+
+Source: [Chennai Road Centerline Map on OpenCity](https://data.opencity.in/dataset/chennai-road-centerline-map).
+
+The OpenCity catalogue identifies the Greater Chennai Corporation as the source and describes a KML centerline map of Chennai roads. The resource metadata records:
+- KML format;
+- 33.6 MiB file size;
+- data last updated 25 November 2025;
+- metadata updated 27 November 2025;
+- catalogue licence marked **Other (Public Domain)**.
+
+This is a promising local comparison layer because it is Chennai-specific and attributed to GCC. The public-domain label is catalogue metadata and should be checked against the source file's own terms/notices before redistribution.
+
+Before relying on it, inspect the KML itself for feature count, geometry validity, road names/IDs, duplicate and multipart features, network connectivity, projection/coordinate order and coverage of the approaches to Chennai Port and Kamarajar Port. Do not assume the centreline map has routable topology or rich road attributes.
+
+### 9.2 OpenStreetMap via Geofabrik
+
+Sources:
+- [OpenStreetMap copyright and ODbL](https://www.openstreetmap.org/copyright)
+- [Geofabrik India extract](https://download.geofabrik.de/asia/india/index.html)
+- [Geofabrik download information](https://www.geofabrik.de/en/data/download.html)
+
+Geofabrik provides free OSM PBF extracts, normally updated daily. The India extract observed during this research was approximately **1.6 GB**. The project already completed a Stage C Southern Zone OSM/Geofabrik retrieval and data-quality screen; the matrix records a conditional technical pass, including successful node/way/relation parsing and resolved way-node references. Do not repeat that completed import just to revisit TomTom.
+
+OSM can supply road geometry and tags such as road class, one-way, access restrictions, bridge/tunnel and speed limits where contributors have mapped them. Tag coverage is uneven. It is not a traffic sensor dataset and does not provide actual historical speed, vehicle count, congestion or verified closure status.
+
+OSM is licensed under the Open Database License (ODbL). Attribution is required; derived databases and works based on OSM may trigger share-alike obligations. Review the ODbL for the actual storage, database and display design before publishing a derived database. Geofabrik's public extracts omit personal contributor metadata.
+
+### 9.3 Recommended geometry approach
+
+Use the already-tested OSM/Geofabrik layer as the baseline road graph. Compare the GCC KML for Chennai-specific completeness and naming. Keep source lineage on every road feature and do not merge attributes from one source into another without recording provenance.
+
+For the project, the geometry validation must:
+- preserve Chennai Port and Kamarajar Port as separate terminals;
+- test each terminal's connecting roads independently;
+- identify the relevant public-road approaches without assuming a port road is accessible to all vehicles;
+- validate graph connectivity and directionality before deriving routes;
+- keep static infrastructure attributes distinct from live/historical speed observations.
+
+---
+
+## 10. Supplementary Chennai datasets — useful context, not traffic speed
+
+### 10.1 Chennai road-crash records
+
+[Chennai Road Crashes Data, OpenCity](https://data.opencity.in/dataset/chennai-road-crashes-data) lists Chennai crash records from **1998 to 2025** as PDF and CSV resources, with the catalogue marking the licence as Other (Public Domain) and identifying TNSTA as the source. The catalogue entry was updated in February 2026.
+
+This may support historical safety-risk context or identify areas for later road-network review. It is not a continuous traffic-flow/speed dataset. The CSV schema, location granularity, geocoding accuracy and official reuse conditions still need inspection before it is used. Do not turn an annual crash count into a current disruption signal.
+
+### 10.2 Chennai SPT camera/trajectory datasets versus image-only records
+
+A separate Chennai Traffic Dataset deposited by IIT Madras on Zenodo in July 2026 is described as synchronized camera data from straight-road, curved-road and intersection scenarios with image annotations. Its record lists a 679.7 MB training archive and a small labels archive. It is primarily a computer-vision image dataset, not a documented road-segment speed/time-series feed. It is not a priority for the current road-risk pipeline unless a specific vehicle-detection component is later approved.
+
+### 10.3 Mapunity Chennai traffic grids
+
+The [Chennai Traffic and Transport page](https://chennai.mapunity.com/transport/traffic) describes indicative speed grids derived from fleet data, averaged by time/day. This is conceptually relevant to historical typical-speed maps. The inspected public page did not establish a documented open bulk download, stable API, data licence or current export mechanism for this project. Treat it as a contact/verification lead, not a selected public dataset.
+
+---
+
+## 11. Candidate comparison and recommendation
+
+| Candidate | Data type | Chennai relevance | Access / rights position | Stage C recommendation |
+|---|---|---|---|---|
+| Reclaim.city Traffic API | Recent bus-derived road speeds; police alerts | Explicit Chennai city listing; exact port-road overlap unverified | No key/sign-up; bus-speed aggregates CC BY 4.0; raw bus positions/police alerts retain source-owner terms | **Test first** |
+| SPT drone trajectories | High-resolution mixed-traffic vehicle trajectories | Chennai research data; one surveyed road section, not shown to be a port road | Public data-availability statement; confirm actual download, metadata and licence | **Offline research candidate** |
+| 2015 Chennai trajectories / 2026 reconstructed Zenodo copy | Vehicle positions, speed, acceleration, spacing | Chennai Saidapet arterial, not a port approach | Original files downloadable from Technion; reconstructed deposit indexed as CC BY 4.0; keep versions and terms distinct | **Small offline validation sample** |
+| IHMCL ATCC | Vehicle-class counts / ADT / PCU | National Highway programme; 252 Tamil Nadu Phase 1 locations, specific port proximity unknown | No open downloadable data identified; contact for sample and rights | **Request sample if freight counts are needed** |
+| IUDX Chennai catalogue | Potential city traffic/sensor/transit resources | Chennai is a listed city; current public page highlights flood use case | Resource-owner consent and authorization may be required | **Catalogue discovery only** |
+| GCC centerline KML | Static road centerlines | Chennai-specific | OpenCity metadata says public domain; verify source notice | **Compare with OSM** |
+| OSM / Geofabrik | Static road graph and infrastructure tags | Broad coverage; already Stage C tested | ODbL attribution/share-alike obligations | **Retain as reference layer** |
+| PeMS / METR-LA / PEMS-BAY | Five-minute sensor speed benchmarks | Not Chennai or India | Caltrans account; third-party mirrors may have separate provenance/licence issues | **Optional external benchmark** |
+| Chennai crash records | Historical crashes | Chennai and state context | OpenCity catalogue labels Public Domain; verify source and fields | **Supplementary safety context** |
+| Mapunity traffic grids | Fleet-derived typical speeds | Chennai page available | Public API/download/licence not established | **Do not use until access and rights are clarified** |
+
+### Recommended source stack for road context
+
+The smallest defensible stack to test is:
+
+1. **Reclaim.city** for a recent road-condition signal on roads that MTC buses actually traverse, plus a separate police-alert context signal. Keep the two signals and their rights distinct.
+2. **OSM/Geofabrik + GCC centerline** for static road-network geometry and local coverage validation.
+3. **SPT and/or the reconstructed Chennai trajectory dataset** for offline model development and Indian mixed-traffic behaviour. They are not live feeds.
+4. **IHMCL ATCC** only if the project needs heavy-vehicle counts and a relevant location-level sample can be obtained with acceptable rights.
+
+PeMS is a fallback benchmark if the team needs a conventional detector time-series benchmark. It is not a substitute for Chennai data.
+
+## 12. Data semantics and system-design rules
+
+Do not collapse all signals into a generic \`traffic_status\` field. Keep at least these categories separate:
+
+| Signal | Meaning | Unsafe interpretation |
+|---|---|---|
+| \`observed_bus_speed\` | Median of MTC bus observations on a stop-to-stop road during the stated window | All-vehicle or truck speed |
+| \`typical_bus_speed\` | Recent baseline for a road and hour, computed from the service's stated seven-day window | Long-term seasonal baseline |
+| \`bus_observation_count\` | Number of bus observations supporting that road/hour | Number of all vehicles |
+| \`police_traffic_alert\` | Published traffic-police communication, geolocated by the service | Independently confirmed closure or verified incident location |
+| \`road_centerline\` | Static map geometry and tags | Current congestion or passability |
+| \`historical_vehicle_trajectory\` | Finite research observation of individual vehicle movement | Continuous regional history or current traffic |
+| \`classified_traffic_count\` | Survey count by vehicle class at a specified station/window | Vehicle speed or live queue |
+
+Every observation should preserve:
+- provider and source record ID;
+- raw source timestamp, timezone and retrieval timestamp separately;
+- geographic coordinates/geometry and the method used to locate it;
+- road/route identity and map-source/version;
+- aggregation interval and exact metric definition;
+- bus observation count or survey sample size where exposed;
+- quality/confidence and missingness;
+- licence/attribution and any restrictions on retention or display.
+
+A low speed is a road-condition signal, not automatically a supply-chain disruption. A police alert may be vague or mislocated. A bus route may not traverse the truck route to the port. An annual crash count is not a live incident. Require a spatial relationship to the actual road-to-port route and corroboration before raising a logistics-risk event.
+
+## 13. Proposed next Stage C work
+
+Stage C remains open. Deselecting TomTom does not complete the road-traffic source evaluation or Stage C overall.
+
+Recommended order, subject to the existing Stage C authorization and source-specific rights:
+
+1. **Reclaim.city bounded validation:** inspect Chennai catalogue/summary, sample both port areas separately, test bus-road coverage with \`min_buses >= 3\`, inspect recent alert history, timestamps, freshness, missingness and exact GeoJSON geometry. Keep the request count low and respect caching.
+2. **GCC KML comparison:** inspect the already-listed public resource and compare road feature coverage/connectivity against the existing OSM extract. Do not repeat the completed OSM download/import.
+3. **Chennai trajectory dataset access review:** inspect the SPT dataset manifest and the Zenodo reconstructed files; record size, row/field schema, time span, location, missingness, duplicate IDs and licence. Keep downloaded research files local and uncommitted.
+4. **IHMCL access enquiry:** only if class-based heavy-vehicle volumes would add decision value. Require actual Tamil Nadu/Chennai station coordinates, survey dates, data dictionary, sample, price and permitted use before preparing a probe.
+5. **IUDX catalogue review:** only if the catalogue exposes a relevant Chennai resource and an attainable consent path.
+
+Do not start all five simultaneously. The next practical pair is Reclaim.city and the GCC/OSM geometry comparison. Historical trajectory files can be reviewed after the traffic API coverage decision. Do not add downloaded third-party datasets to the production system by default.
+
+### Exit criteria for a road-traffic candidate
+
+A candidate may be promoted only after:
+- actual data has been retrieved and parsed;
+- both port approach areas have been checked separately;
+- the record timestamps and data freshness are understood;
+- geometry-to-road-network matching is defensible;
+- sample size, missingness, duplicates and units are checked;
+- source ownership, attribution, retention, public display and redistribution rights are understood;
+- the signal is labelled accurately (bus proxy, police alert, vehicle count, or research trajectory).
+
+If no candidate passes these gates, retain road geometry and source-backed alerts as context, document that continuous general-vehicle road speed is unavailable, and do not invent it.
+
+---
+
+## 14. References
+
+### TomTom — previous source assessment
+- [TomTom Traffic Stats overview](https://docs.tomtom.com/traffic-stats/documentation/product-information/introduction)
+- [Traffic Stats market coverage](https://docs.tomtom.com/traffic-stats/documentation/product-information/market-coverage)
+- [Traffic Stats Batch introduction](https://docs.tomtom.com/traffic-stats/documentation/batch/introduction)
+- [Traffic Stats Batch getting started](https://docs.tomtom.com/traffic-stats/documentation/batch/getting-started)
+- [TomTom pricing](https://docs.tomtom.com/pricing)
+
+### Chennai road traffic and vehicle trajectories
+- [Reclaim.city API documentation](https://api.reclaim.city/docs/)
+- [Reclaim.city fair-use limits and live-data terms](https://api.reclaim.city/docs/#limits-and-fair-use)
+- [SPT project site](https://www.chennaitrafficdata.com/)
+- [SPT dataset variables and citation](https://www.chennaitrafficdata.com/about-our-data)
+- [SPT researcher dataset page](https://shashankrajput-iitk.github.io/datasets/)
+- [SPT paper, DOI 10.1016/j.trc.2025.105431](https://doi.org/10.1016/j.trc.2025.105431)
+- [Technion Chennai mixed-traffic trajectory files](https://toledo.net.technion.ac.il/mixed-traffic-trajectory-data/)
+- [Original Chennai mixed-traffic trajectory paper, DOI 10.3141/2491-01](https://doi.org/10.3141/2491-01)
+- [Reconstructed Chennai trajectory dataset, Zenodo DOI 10.5281/zenodo.18341896](https://doi.org/10.5281/zenodo.18341896)
+
+### Government, urban data and road geometry
+- [IHMCL Traffic Survey programme](https://ihmcl.co.in/traffic-survey-page/)
+- [IUDX cities](https://iudx.org.in/cities/)
+- [IUDX Chennai Smart City page](https://iudx.org.in/chennai-smart-city/)
+- [IUDX platform and access model](https://iudx.org.in/platform/)
+- [GCC Chennai Road Centerline Map catalogue entry](https://data.opencity.in/dataset/chennai-road-centerline-map)
+- [Chennai Road Crashes Data catalogue entry](https://data.opencity.in/dataset/chennai-road-crashes-data)
+- [OpenStreetMap copyright and ODbL](https://www.openstreetmap.org/copyright)
+- [Geofabrik India OSM extract](https://download.geofabrik.de/asia/india/index.html)
+- [Geofabrik download and licence information](https://www.geofabrik.de/en/data/download.html)
+
+### External benchmark datasets
+- [Caltrans PeMS data source](https://dot.ca.gov/programs/traffic-operations/mpr/pems-source)
+- [Caltrans PeMS download portal](https://pems.dot.ca.gov/)
+- [PEMS-BAY hosted dataset card](https://huggingface.co/datasets/witgaw/PEMS-BAY)
+- [DCRNN research paper](https://arxiv.org/abs/1707.01926)
+
+---
+
+**Evidence accounting:** This report is a documentation-based alternative-source assessment. It includes no new Stage C network calls, no new downloaded datasets, and no production integration. Reclaim.city, SPT, IHMCL, IUDX, GCC KML and the supplementary crash dataset remain to be tested or rights-checked as stated above.
