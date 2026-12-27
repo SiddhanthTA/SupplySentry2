@@ -90,7 +90,8 @@ D1 remains the consolidated Stage C evidence baseline. Stage C is not formally c
 ### D2-C — Air
 
 - [D2-C Air source batch plan and runbook](batch-c-air-plan.md)
-- Preparation includes a bounded AviationWeather.gov METAR/TAF coverage probe and offline analysis of the existing Stage C OurAirports CSV snapshots.
-- D2-C is **prepared, not yet evaluated**. User-run validation and evidence review are pending.
+- [D2-C air individual source evaluations](air-individual-source-evaluations.md)
+- D2-C completed: OurAirports is a strong candidate for static airport reference data; AviationWeather.gov is a conditional supporting candidate for airport weather context. The bounded live probe, offline analyzer and regression tests were reviewed. AviationWeather storage/derived-use/display/redistribution rights remain unresolved.
+- D2-C is complete as an individual evaluation batch only. No production integration approval is implied; D3/D4 remain separate.
 
 See [D2 progress matrix](d2-progress-matrix.md) for batch status.
