@@ -1,23 +1,27 @@
 # SupplySentry2 — Phase 2: Data Source Research
 
 **Research date:** 2026-12-23  
-**Latest research update:** 2026-12-26  
+**Latest research update:** 2026-12-27  
 **Working branch:** `phase-2/source-feasibility`  
 **Base branch:** `main`  
 **Phase boundary:** research, endpoint feasibility, data-quality evaluation and recommendations only.
 
 
-## Current research status — 2026-12-26
+## Current research status — 2026-12-27
 
-**Stage C bounded evidence collection has produced a per-source progress matrix and 19 source-specific reports. Stage C has not yet been formally closed; rights/access and documentation-reconciliation items remain open. Stage D1 evidence consolidation is complete as a working register; D2 has not started. No source is approved for production integration.** The working pilot is Chennai–Ennore–Kamarajar, with Mumbai–JNPA / Navi Mumbai as fallback. Stage B2's earlier pre-approval language remains a historical record and is superseded by the explicit Stage C approval recorded in the Stage C workspace.
+**Stage A–D4 research is complete.** Stage A identified 79 candidates; B1 screened all 79; B2 investigated all 46 KEEP/CONDITIONAL entries; Stage C produced bounded practical evidence; D1–D3 reconciled and analysed individual sources and combinations; D4 selected the final source portfolio and the comprehensive Stage A–D4 report is committed. **Stage C remains formally open** because its separate close-out and the Ministry alternate-layout diagnostic are unresolved. Source-specific permissions and access gates remain open. **No source is approved for production integration by this research work.**
+
+The selected portfolio is layered: Open-Meteo Marine and Ministry monthly cargo for bounded maritime context; OSM/Geofabrik for static road reference; OurAirports for static airport reference; USGS MCS 2026 for annual mineral context; and optional Reclaim.city bus-speed context only. PortWatch, IPA, IMD, AviationWeather and GDACS remain conditional under their specific gates. Synthetic company, freight-road, flight/cargo, mineral dependency and cross-source hazard datasets are allowed for prototype demonstrations but are not real-source evidence.
 
 - [Stage C workspace](stage-c/README.md)
 - [Stage C experiment plan](stage-c/stage-c-experiment-plan.md)
 - [Stage C progress matrix](stage-c/stage-c-progress-matrix.md)
 - [Stage D workspace](stage-d/README.md)
-- [Stage D1 evidence consolidation](stage-d/d1-evidence-consolidation.md)
+- [D4 final source portfolio and decision](stage-d/d4/final-source-portfolio-and-decision.md)
+- [Comprehensive Stage A–D4 research report](stage-d/final-stage-a-to-d4-research-report.md)
+- [Implementation handoff checklist](stage-d/d4/implementation-handoff-checklist.md)
 
-Phase 2 remains research and feasibility work. Production connectors, database schema changes, agents and frontend implementation are outside this phase.
+Phase 2 research decisions are complete through D4. The actual software implementation has not started in this research phase. Production connectors, database changes, agents, simulation engine and frontend implementation remain separate implementation work.
 
 ## Purpose
 
@@ -80,13 +84,14 @@ Passing one stage does not imply passing the next.
 
 The Stage A inventory contains 79 candidate entries, not 79 unique APIs. A consolidated B1 screen records each entry's disposition and links it to an existing detailed report or a supplemental quick-screen report. B1 completion means the candidate universe has been triaged; it does not mean any source has passed endpoint, full data-quality or licence approval.
 
-## Stage B2 status
+## Stage B2 and Stage C status
 
-Stage B2 documentation research has now been reconciled for **all 46 B1 KEEP/CONDITIONAL entries** (20 KEEP and 26 CONDITIONAL). Each has an individual report and an explicit outcome in the [candidate reconciliation matrix](stage-b2/candidate-reconciliation-matrix.md). The candidate universe includes operational feeds, observations, warning services, reference layers, benchmarks, routing components, policy/compliance datasets and marketplaces; these are not 46 interchangeable APIs.
+Stage B2 documentation research was reconciled for **all 46 B1 KEEP/CONDITIONAL entries** (20 KEEP and 26 CONDITIONAL). Each has an individual report and a row-level outcome in the [candidate reconciliation matrix](stage-b2/candidate-reconciliation-matrix.md). These entries include operational feeds, observations, warning services, reference layers, benchmarks, routing components, policy/compliance datasets and marketplaces; they are not 46 interchangeable APIs.
 
-The current Stage C portfolio contains **14 validation items plus one conditional USGS earthquake comparator**: seven operational/context candidates (PortWatch, Open-Meteo Marine, IMD marine products, TomTom, AviationWeather.gov, GDACS and IPA vessel-position reports), four reference layers (OSM/Geofabrik, UN/LOCODE, NGA WPI and OurAirports), and three benchmarks (Ministry of Ports cargo statistics, UN Comtrade and USGS Mineral Commodity Summaries). Open-Meteo Marine was promoted to core Stage C after the user's historical 2,112-measurement experiments were reviewed. This is a validation portfolio, not 14 integration commitments.
+Stage C's original approved portfolio contained **14 validation items plus one conditional USGS earthquake comparator**: seven operational/context candidates (PortWatch, Open-Meteo Marine, IMD marine products, TomTom, AviationWeather.gov, GDACS and IPA vessel-position reports), four reference layers (OSM/Geofabrik, UN/LOCODE, NGA WPI and OurAirports), and three benchmarks (Ministry of Ports cargo statistics, UN Comtrade and USGS Mineral Commodity Summaries). The Road validation slot was later expanded into multiple alternative-provider evidence paths. This was a validation portfolio, not 14 integration commitments.
 
-Chennai–Ennore–Kamarajar remains the working pilot, with Mumbai–JNPA / Navi Mumbai as fallback. The Stage B2 completion decision records the historical handoff before the user's explicit Stage C approval. As of 2026-12-24, **Stage C is approved and in progress**; the first controlled Open-Meteo Marine experiment is prepared but has not yet been run locally. No source is approved for production integration. See the [Stage B2 workspace](stage-b2/README.md), [46 individual reports](stage-b2/candidate-reports/README.md), [candidate reconciliation matrix](stage-b2/candidate-reconciliation-matrix.md), [Stage C workspace](stage-c/README.md) and [updated completion decision](stage-b2/stage-b-completion-decision.md).
+Stage C experiments are substantially documented and feed D1–D4, but **Stage C has not been formally closed**. The Ministry 13-label alternate-layout diagnostic remains open, and provider permissions/authorization remain source-specific gates. See the [Stage C workspace](stage-c/README.md), [Stage C progress matrix](stage-c/stage-c-progress-matrix.md), [Stage D workspace](stage-d/README.md) and the [comprehensive Stage A–D4 report](stage-d/final-stage-a-to-d4-research-report.md).
+
 ## Experiments
 
 Read-only probes live under [`experiments/source-probes/`](../../experiments/source-probes/README.md). They are deliberately small and should not be run repeatedly to stress rate limits.
