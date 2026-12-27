@@ -16,9 +16,9 @@
 | D2-B | Mappls World Traffic | Prior Stage C: five HTTP 200 requests; estimated flow samples only; 25 samples per port; no road IDs/item timestamps; incident feed unavailable; Cache-Control absent | Reused prior user-supplied terminal evidence; no new requests; assessed utility and retention constraints | **Evaluated — Deferred pending access/retention and better signal identity** |
 | D2-C | AviationWeather.gov | Stage C VOMM METAR/TAF sample (`20261224T123358Z`); D2-C live run `20261227T131032Z`, 12/12 requests parsed across six airports; VOMM timestamps advanced | Individual evaluation completed; METAR/TAF schema, coarse freshness, bounded coverage, weather-risk relevance and unresolved retention/redistribution terms documented | **Evaluated — Conditional supporting candidate for weather context** |
 | D2-C | OurAirports | Four Stage C CSVs revalidated; all row counts and SHA-256 hashes match; six airport crosswalks and landing-surface links reconciled; no duplicate IDs or unresolved links | Individual evaluation completed; static airport identity, code matching, geography and landing-surface reference value/limitations documented | **Evaluated — Strong candidate for static air reference data** |
-| D2-D | GDACS | Two saved 100-record pages; 200-event schema/time/proximity audit; both pages reached configured page size | Offline reconciliation of event CSV against audit summary; no repeat API request | **Preparation committed — awaiting offline validation** |
-| D2-D | USGS Mineral Commodity Summaries 2026 | Official CSV downloaded and hashed; 1.0.1 parser tests previously passed; optional XML request returned HTTP 502 | Re-verify source CSV hash and reparse with current Stage C v1.0.1 parser; no repeat download | **Preparation committed — awaiting offline validation** |
-| D2-D | UN/LOCODE | Official pre-release ZIP downloaded with recorded SHA-256/CRC; global/India CSV analysis completed | Re-verify archive SHA-256/CRC and reconcile pilot candidate rows; no refresh download | **Preparation committed — awaiting offline validation** |
+| D2-D | GDACS | Two saved 100-record pages; 200-event audit; all event IDs/coordinates reconciled; no pilot-box or 250 km point/vertex matches; all audited timestamps timezone-naive | User-run offline reconciliation completed; reviewed event/alert distribution, pagination cap, spatial-screen limits, attribution and validation requirements | **Evaluated — Conditional candidate for multi-hazard discovery/context** |
+| D2-D | USGS Mineral Commodity Summaries 2026 | Official CSV hash matched; 8,886 rows reparsed with Stage C parser v1.0.1; 817 target-material rows across six groups; zero duplicate target-row keys | User-run offline reconciliation completed; reviewed material/country/year/unit/estimate coverage, CC0 data-release rights, annual-baseline role and ScienceBase lifecycle | **Evaluated — Supporting candidate for annual mineral baseline/context** |
+| D2-D | UN/LOCODE | Official pre-release ZIP SHA-256 and CRC passed; 116,476 global rows; 1,341 India rows; 911 parseable coordinates; 44 broad candidate-name match rows | User-run offline reconciliation completed; reviewed focused seven-code/eight-row pilot extract, function/status/change semantics, coordinate gaps and unresolved dataset-specific reuse terms | **Evaluated — Conditional supporting location-reference candidate** |
 
 ## D2-A completion record
 
@@ -73,12 +73,23 @@ D2-C outcomes:
 
 D2-C is complete as an **individual evaluation batch**. No production integration approval is implied. Local run outputs remain uncommitted/ignored. Stage C remains formally open; D3/D4 remain separate. D2-D is the next individual-evaluation batch.
 
-## D2-D preparation record
+## D2-D completion record
 
-The [D2-D Cross-mode Batch Plan and Runbook](batch-d-cross-mode-plan.md) and offline analyzer/test files are committed. The package reuses the three existing Stage C snapshots and makes no provider requests or database connections.
+D2-D individual evaluations are documented in [D2-D Cross-mode Individual Source Evaluations](cross-mode-individual-source-evaluations.md), with the [D2-D Cross-mode Batch Plan and Runbook](batch-d-cross-mode-plan.md).
 
-Files:
-- `experiments/source-probes/stage-d/analyze_d2d_cross_mode.py`
-- `experiments/source-probes/stage-d/test_analyze_d2d_cross_mode.py`
+Accepted user-run validation (Python 3.12.10):
+- `test_analyze_d2d_cross_mode.py`: **13 passed**.
+- `--show-plan`: all three Stage C input directories resolved; zero network requests and zero database connections.
+- Offline analyzer run: `20261227T140535Z`; GDACS 200 audited events; USGS 8,886 CSV rows / 817 target-material rows; UN/LOCODE 116,476 global rows / 1,341 India rows / 44 broad candidate-name match rows.
+- All source hash, CRC and reconciliation checks passed as reported by the analyzer; no Stage C input, database, production file or Git-tracked data was changed.
 
-User-run validation is pending. D2-D cannot be marked evaluated until the analyzer output is reviewed and individual source evaluations are documented. Stage C remains open; D3 and D4 remain separate.
+D2-D outcomes:
+- GDACS: **Conditional candidate** for multi-hazard discovery/context. The bounded two-page sample is not exhaustive and showed no pilot-proximate event points; attribution and authoritative validation are required.
+- USGS MCS 2026: **Supporting candidate** for annual mineral baseline/context across the six target material groups; the CSV data release is CC0 1.0. It is not live disruption or India import-dependency evidence.
+- UN/LOCODE: **Conditional supporting candidate** for standardized location references. Its pilot extract includes missing coordinates, RL status rows, a duplicate/change-name INNSA code and an X-marked Kochi entry; dataset-specific reuse terms remain unresolved.
+
+D2-D is complete as an **individual evaluation batch**. Local run outputs remain outside Git. No production integration approval is implied. Stage C remains formally open; D3/D4 remain separate.
+
+## D2 overall completion
+
+D2-A through D2-D are now complete as individual source-evaluation batches. D2-E is omitted. D2 has not selected the final source portfolio; D3 performs source-combination/complementarity/gap analysis and D4 makes the final portfolio selection. Stage C remains formally open and its outstanding permission/evidence-synchronization issues must remain visible in the Stage A–D4 final report.
