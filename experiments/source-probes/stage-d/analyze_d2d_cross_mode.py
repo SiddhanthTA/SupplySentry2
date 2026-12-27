@@ -273,6 +273,12 @@ def analyze_usgs(run_dir: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         )
 
     parser_module = import_usgs_parser()
+    parser_version = getattr(parser_module, "SCRIPT_VERSION", None)
+    if parser_version != "1.0.1":
+        raise EvidenceError(
+            f"Expected the reviewed Stage C USGS parser v1.0.1; found {parser_version!r}. "
+            "Review the parser change before continuing D2-D."
+        )
     decoded, encoding = parser_module.decode_csv_bytes(csv_path.read_bytes())
     parsed = parser_module.analyse_csv_text(decoded)
     if parsed.get("status") not in {"PASS", "CONDITIONAL"}:
