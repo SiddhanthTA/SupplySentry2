@@ -16,9 +16,9 @@
 | D2-B | Mappls World Traffic | Prior Stage C: five HTTP 200 requests; estimated flow samples only; 25 samples per port; no road IDs/item timestamps; incident feed unavailable; Cache-Control absent | Reused prior user-supplied terminal evidence; no new requests; assessed utility and retention constraints | **Evaluated — Deferred pending access/retention and better signal identity** |
 | D2-C | AviationWeather.gov | Stage C VOMM METAR/TAF sample (`20261224T123358Z`); D2-C live run `20261227T131032Z`, 12/12 requests parsed across six airports; VOMM timestamps advanced | Individual evaluation completed; METAR/TAF schema, coarse freshness, bounded coverage, weather-risk relevance and unresolved retention/redistribution terms documented | **Evaluated — Conditional supporting candidate for weather context** |
 | D2-C | OurAirports | Four Stage C CSVs revalidated; all row counts and SHA-256 hashes match; six airport crosswalks and landing-surface links reconciled; no duplicate IDs or unresolved links | Individual evaluation completed; static airport identity, code matching, geography and landing-surface reference value/limitations documented | **Evaluated — Strong candidate for static air reference data** |
-| D2-D | GDACS | Bounded event sample and spatial/temporal audit completed | Assess hazard relevance, completeness cap, timestamp semantics and local value | Not started |
-| D2-D | USGS Mineral Commodity Summaries 2026 | Dataset parsed; target rows and offline tests validated | Assess annual material-supply context, granularity, estimates and CC0 conditions | Not started |
-| D2-D | UN/LOCODE | Global/India dataset parsed; terms/coordinate limits documented | Assess identifier and matching value, coordinate gaps and data-specific reuse terms | Not started |
+| D2-D | GDACS | Two saved 100-record pages; 200-event schema/time/proximity audit; both pages reached configured page size | Offline reconciliation of event CSV against audit summary; no repeat API request | **Preparation committed — awaiting offline validation** |
+| D2-D | USGS Mineral Commodity Summaries 2026 | Official CSV downloaded and hashed; 1.0.1 parser tests previously passed; optional XML request returned HTTP 502 | Re-verify source CSV hash and reparse with current Stage C v1.0.1 parser; no repeat download | **Preparation committed — awaiting offline validation** |
+| D2-D | UN/LOCODE | Official pre-release ZIP downloaded with recorded SHA-256/CRC; global/India CSV analysis completed | Re-verify archive SHA-256/CRC and reconcile pilot candidate rows; no refresh download | **Preparation committed — awaiting offline validation** |
 
 ## D2-A completion record
 
@@ -72,3 +72,13 @@ D2-C outcomes:
 - AviationWeather.gov: **Conditional supporting candidate** for airport weather context. Storage, derived-use, display and redistribution rights remain unresolved; weather is not flight/cargo operations evidence.
 
 D2-C is complete as an **individual evaluation batch**. No production integration approval is implied. Local run outputs remain uncommitted/ignored. Stage C remains formally open; D3/D4 remain separate. D2-D is the next individual-evaluation batch.
+
+## D2-D preparation record
+
+The [D2-D Cross-mode Batch Plan and Runbook](batch-d-cross-mode-plan.md) and offline analyzer/test files are committed. The package reuses the three existing Stage C snapshots and makes no provider requests or database connections.
+
+Files:
+- `experiments/source-probes/stage-d/analyze_d2d_cross_mode.py`
+- `experiments/source-probes/stage-d/test_analyze_d2d_cross_mode.py`
+
+User-run validation is pending. D2-D cannot be marked evaluated until the analyzer output is reviewed and individual source evaluations are documented. Stage C remains open; D3 and D4 remain separate.
