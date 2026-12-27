@@ -97,7 +97,8 @@ D1 remains the consolidated Stage C evidence baseline. Stage C is not formally c
 ### D2-D — Cross-mode/supporting
 
 - [D2-D cross-mode batch plan and runbook](batch-d-cross-mode-plan.md)
-- Test package and offline evidence analyzer prepared for GDACS, USGS MCS 2026 and UN/LOCODE. It reuses the existing Stage C snapshots; user-run validation is pending.
-- No new provider requests, production integration or final source selection is part of this preparation. D3/D4 remain separate.
+- [D2-D cross-mode individual source evaluations](cross-mode-individual-source-evaluations.md)
+- D2-D completed: GDACS is a conditional multi-hazard discovery candidate; USGS MCS 2026 is a supporting annual mineral-baseline candidate; UN/LOCODE is a conditional supporting location-reference candidate. The user-run offline analyzer reconciled all three Stage C snapshots; 13 regression tests passed; no provider requests or database connections were made.
+- D2-D is complete as an individual evaluation batch only. UN/LOCODE reuse terms and pilot-row validation remain unresolved; GDACS query completeness/pilot relevance remain limited; USGS is annual context rather than live disruption evidence. No production integration approval or D3/D4 decision is implied.
 
 See [D2 progress matrix](d2-progress-matrix.md) for batch status.
