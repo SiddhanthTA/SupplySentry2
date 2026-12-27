@@ -94,4 +94,10 @@ D1 remains the consolidated Stage C evidence baseline. Stage C is not formally c
 - D2-C completed: OurAirports is a strong candidate for static airport reference data; AviationWeather.gov is a conditional supporting candidate for airport weather context. The bounded live probe, offline analyzer and regression tests were reviewed. AviationWeather storage/derived-use/display/redistribution rights remain unresolved.
 - D2-C is complete as an individual evaluation batch only. No production integration approval is implied; D3/D4 remain separate.
 
+### D2-D — Cross-mode/supporting
+
+- [D2-D cross-mode batch plan and runbook](batch-d-cross-mode-plan.md)
+- Test package and offline evidence analyzer prepared for GDACS, USGS MCS 2026 and UN/LOCODE. It reuses the existing Stage C snapshots; user-run validation is pending.
+- No new provider requests, production integration or final source selection is part of this preparation. D3/D4 remain separate.
+
 See [D2 progress matrix](d2-progress-matrix.md) for batch status.
