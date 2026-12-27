@@ -2,26 +2,27 @@
 
 **Branch:** `phase-2/source-feasibility`  
 **Working pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu  
+**Fallback:** Mumbai–JNPA / Navi Mumbai  
 **Mandatory modes:** Maritime, Road and Air; rail remains optional  
-**Agreed endpoint for this research phase:** D4, followed by the comprehensive Stage A–D4 report  
-**D5:** deferred to a later phase; not part of the current execution plan
+**Agreed endpoint:** D4, followed by the comprehensive Stage A–D4 report  
+**D5:** deferred to a later phase
 
 ## Purpose
 
-Stage D converts the Stage C feasibility record into a reconciled, source-by-source evidence base and then evaluates combinations. It does not automatically approve sources or begin implementation.
+Stage D turns the Stage C feasibility record into an evidence-based evaluation of individual sources and source combinations. It does not automatically approve sources or begin production implementation.
 
 | Substage | Purpose | Status |
 |---|---|---|
-| D1 | Reconcile Stage C findings, evidence provenance, source semantics, limitations and open gates | **Complete — evidence register committed; report-sync and Stage C close-out items carried forward** |
-| D2-A | Individual evaluation of maritime sources | **Preparation committed; awaiting user-run offline evidence analysis** |
-| D2-B | Individual evaluation of road sources | Not started |
-| D2-C | Individual evaluation of air sources | Not started |
-| D2-D | Individual evaluation of cross-mode/supporting sources | Not started |
-| D3 | Compare complementary combinations, overlap, unique signals and coverage gaps | Not started |
-| D4 | Select the smallest viable source portfolio covering Maritime, Road and Air | Not started |
-| Final report | Comprehensive report covering all discovery, screening, investigation, experiments and decisions from Stage A through D4 | After D4 |
+| D1 | Reconcile Stage C findings, evidence provenance, source semantics, limitations and open gates | **Complete as a working evidence register; Stage C close-out and selected synchronization items remain open** |
+| D2-A | Individual evaluation of maritime sources | **Complete** |
+| D2-B | Individual evaluation of road sources | **Complete** |
+| D2-C | Individual evaluation of air sources | **Complete** |
+| D2-D | Individual evaluation of cross-mode/supporting sources | **Complete** |
+| D3 | Compare complementary combinations, overlap, unique signals and coverage gaps | **Complete; reports and matrices committed** |
+| D4 | Select the smallest viable source portfolio covering Maritime, Road and Air | **Not started** |
+| Final report | Comprehensive report covering discovery, screening, investigation, experiments and decisions from Stage A through D4 | **After D4** |
 
-D2 has four batches only. **D2-E is intentionally omitted.** Deferred, deselected, access-blocked and non-promoted candidates remain documented in their original records and D1; they will be included in the final Stage A–D4 report, but will not receive a separate D2 batch.
+D2 has four batches only. **D2-E is intentionally omitted.** D5 remains deferred. The final portfolio is not yet selected.
 
 ## D1 deliverable
 
@@ -34,7 +35,19 @@ D2 has four batches only. **D2-E is intentionally omitted.** Deferred, deselecte
 
 - [D2 overview and agreed four-batch process](d2/README.md)
 - [D2 progress matrix](d2/d2-progress-matrix.md)
-- [D2-A maritime batch plan and runbook](d2/batch-a-maritime-plan.md)
+- [D2-A maritime evaluation](d2/batch-a-evaluation.md)
+- [D2-B road evaluation](d2/batch-b-evaluation.md)
+- [D2-C air evaluation](d2/air-individual-source-evaluations.md)
+- [D2-D cross-mode evaluation](d2/cross-mode-individual-source-evaluations.md)
+
+## D3 workspace
+
+- [D3 overview and completion record](d3/README.md)
+- [D3 detailed combination and complementarity analysis](d3/d3-combination-analysis.md)
+- [D3 source-combination matrix](d3/source-combination-matrix.md)
+- [D3 gap and dependency register](d3/gap-and-dependency-register.md)
+
+D3 compares the evidence layers and candidate combinations without making the final portfolio decision. The detailed reports record each source's actual signal, time semantics, join feasibility, geographic coverage, rights conditions and remaining gaps.
 
 ## Evaluation guardrails
 
@@ -42,11 +55,17 @@ D2 has four batches only. **D2-E is intentionally omitted.** Deferred, deselecte
 2. Separate endpoint availability, parsing, data quality, local usefulness and legal/contractual permission. A successful HTTP response is not an integration approval.
 3. Treat missing, unavailable and valid empty results as different states.
 4. Do not infer freight-truck traffic from bus speeds, shipment exposure from nearby events, current operational status from historical aggregates, or official closure from a forecast.
-5. Do not impose a fixed source count or rigid numerical score that eliminates imperfect but useful data. Evaluate each source against the actual project purpose and its limitations.
-6. Reuse completed Stage C evidence. Add tests only when an unanswered result could materially change an evaluation; do not repeat a live probe merely to create another log.
+5. Do not impose a fixed source count or rigid numerical score that eliminates imperfect but useful data. Evaluate sources against the actual project purpose and limitations.
+6. Reuse completed Stage C evidence. Add tests only when an unanswered result could materially change a decision; do not repeat a live probe merely to create another log.
 7. Treat a script's local request cap, a server's record-transfer cap or a previous run's request count as distinct from a provider's published quota.
-8. Keep all work on `phase-2/source-feasibility`; do not merge to `main` unless explicitly requested.
+8. Keep all research on `phase-2/source-feasibility`; do not merge to `main` unless explicitly requested.
+9. Keep source permission conditions attached to the intended operation: retrieval, scheduled automation, local storage, derived analysis, agent processing, public display and redistribution are separate questions.
+10. Preserve source provenance, native units, original identifiers, timestamp types, uncertainty and spatial precision in all cross-source analysis.
 
 ## Current boundary
 
-Stage C has generated a substantial set of bounded technical results, but its formal close-out has not been recorded. D1 therefore carries forward unresolved source-report synchronization, provider permissions, freshness and geographic gaps. **No source is marked `APPROVED_FOR_INTEGRATION`.** D2 is an evidence-based individual assessment; D3 handles overlap/complementarity; D4 makes the final portfolio choice. No production connectors, database tables, agents, LLM workflows or dashboard work are part of these stages.
+**Stage C remains formally open.** D1's outstanding source-report synchronization and close-out issues remain visible, including the Ministry alternate-layout diagnostic and the absence of a formal Stage C closure decision. D3 does not close Stage C.
+
+**D4 is the next stage.** It must select the smallest viable portfolio across Maritime, Road and Air, record included/conditional/deferred options and unresolved gates, and state what the selected evidence can and cannot support. D4 must not convert an unresolved permission into approval.
+
+**No source is approved for production integration by D1, D2 or D3.** No production connectors, database tables, agents, LLM workflows, routing engine or dashboard work are part of these research stages. The comprehensive Stage A–D4 report is due only after D4 is complete.
