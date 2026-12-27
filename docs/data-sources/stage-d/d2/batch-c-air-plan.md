@@ -5,7 +5,7 @@
 **Batch:** D2-C — Air  
 **Pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu, India  
 **Fallback:** Mumbai–JNPA / Navi Mumbai  
-**Status:** **PREPARED; USER-RUN VALIDATION PENDING**
+**Status:** **COMPLETE — USER-RUN VALIDATION REVIEWED; INDIVIDUAL EVALUATIONS DOCUMENTED**
 
 ## 1. Objective and boundary
 
@@ -227,14 +227,23 @@ After running the commands, provide:
 
 Do not upload the four large OurAirports CSVs again unless a specific file anomaly requires inspection. The analyzer reports whether their hashes and row counts still match the original Stage C manifest.
 
-## 9. Current decision boundary
+## 9. Completed validation and source evaluation
 
-- This commit prepares the D2-C validation package; it does not contain user-run live results.
-- Do not mark D2-C as evaluated until the actual user-run probe output and offline analyzer summary have been reviewed.
-- AviationWeather.gov storage, derived-use, display and redistribution rights remain unresolved from the reviewed provider guidance.
-- OurAirports is a public-domain reference source, but its community-maintained records are not guaranteed accurate and are not operational truth.
-- D2-C does not close Stage C, select the final air source, approve integration or pre-empt D3/D4.
-- D2-D remains the next individual-evaluation batch after D2-C is completed.
+User-run evidence reviewed for this batch:
+
+- Offline regression suites: **36 passed** in Python 3.12.
+- AviationWeather probe run `20261227T131032Z`: 12/12 planned sequential requests made; all 12 returned HTTP 200 with valid JSON, one record and matching station identity. No 204 no-data results, missing results, mismatches or errors; no early stop.
+- Offline analyzer run `20261227T131227Z`: both source inputs found; no missing inputs/errors; zero network requests and zero database connections.
+- OurAirports: all four Stage C CSVs parsed; all recorded row counts and SHA-256 hashes matched. No duplicate airport IDs/idents or landing-surface IDs, unresolved country/region codes, blank/unresolved landing-surface keys or dual-key disagreements. All six selected airport crosswalks and their landing-surface links reconciled.
+- AviationWeather: METAR/TAF data present for all six sampled airports. VOMM METAR observation and TAF issue timestamps advanced qualitatively versus the Stage C baseline.
+
+See [D2-C Air Individual Source Evaluations](air-individual-source-evaluations.md) for the complete source-specific evaluation and disposition.
+
+D2-C outcomes:
+- OurAirports: **Strong candidate for static air-reference data**; not live operational truth.
+- AviationWeather.gov: **Conditional supporting candidate for airport weather context**; storage, derived-use, display and redistribution rights remain unresolved.
+
+D2-C is complete as an individual evaluation batch. The local probe/analyzer outputs remain local and are not committed. This does not close Stage C, approve production integration, select the final air portfolio or pre-empt D3/D4. D2-D is the next individual-evaluation batch.
 
 ## 10. Official references
 
