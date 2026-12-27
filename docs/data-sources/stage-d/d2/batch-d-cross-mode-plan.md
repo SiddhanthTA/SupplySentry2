@@ -46,7 +46,7 @@ Official references:
 - [GDACS API quick-start guide](https://www.gdacs.org/Documents/2025/GDACS_API_quickstart_v2.pdf)
 - [GDACS Terms of Use, October 2025](https://www.gdacs.org/Documents/2025/GDACS_Terms_of_use_Oct_25.pdf)
 
-The October 2025 terms say that some notifications are algorithmically generated and can contain uncertainty or errors, are not a replacement for official national/local authority alerts, may require validation, and have no completeness/timeliness guarantee. Attribute GDACS as requested by the source. Rights for automated retrieval, raw retention, derived analysis, display and redistribution remain conditional pending review.
+The March 2025 disclaimer linked by the API quick-start says that some notifications are algorithmically generated and can contain uncertainty or errors, are not a replacement for official national/local authority alerts, may require validation, and have no completeness/timeliness guarantee. The API quick-start explicitly says GDACS data are free and asks users to acknowledge the source as “Global Disaster Awareness and Coordination System, GDACS”. The API is therefore not treated as a paid-access or blocked source. Preserve attribution and the disclaimer; do not infer operational guarantees from access success.
 
 ### 2.2 USGS MCS 2026 — existing data file and parser
 
@@ -105,7 +105,7 @@ Official references:
 - [UNECE Recommendation 16](https://unlocode.unece.org/recommendation16/)
 - [UNECE Terms and Conditions](https://unlocode.unece.org/terms/)
 
-The publications page footer says UN/CEFACT standards are free to use under CC BY 4.0, while the general site terms restrict personal/non-commercial copying, resale, redistribution and derivative works unless a more specific permission applies. The Stage C review did not resolve whether those general terms or the CC BY statement governs each raw dataset and intended downstream use. D2-D preserves this as **unresolved**; it does not grant permission for automated retrieval, persistent storage, derived matching, dashboard display or redistribution.
+The official site's footer says UN/CEFACT standards are free to use under CC BY 4.0, while the general site terms restrict personal/non-commercial copying, resale, redistribution and derivative works unless a more specific permission applies. The Stage C/D2-D review did not conclusively resolve whether the CC BY statement governs the raw downloadable archive and each intended downstream use. D2-D preserves this as **unresolved**; it does not grant permission for automated refresh, persistent storage, derived matching, dashboard display or redistribution.
 
 ## 3. D2-D analyzer and regression tests
 
