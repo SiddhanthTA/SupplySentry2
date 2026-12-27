@@ -19,8 +19,8 @@ Stage D turns the Stage C feasibility record into an evidence-based evaluation o
 | D2-C | Individual evaluation of air sources | **Complete** |
 | D2-D | Individual evaluation of cross-mode/supporting sources | **Complete** |
 | D3 | Compare complementary combinations, overlap, unique signals and coverage gaps | **Complete; reports and matrices committed** |
-| D4 | Select the smallest viable source portfolio covering Maritime, Road and Air | **Not started** |
-| Final report | Comprehensive report covering discovery, screening, investigation, experiments and decisions from Stage A through D4 | **After D4** |
+| D4 | Select the smallest viable source portfolio covering Maritime, Road and Air | **Complete; final portfolio and conditions recorded** |
+| Final report | Comprehensive report covering discovery, screening, investigation, experiments and decisions from Stage A through D4 | **Complete; committed** |
 
 D2 has four batches only. **D2-E is intentionally omitted.** D5 remains deferred. The final portfolio is not yet selected.
 
@@ -48,6 +48,15 @@ D2 has four batches only. **D2-E is intentionally omitted.** D5 remains deferred
 - [D3 gap and dependency register](d3/gap-and-dependency-register.md)
 - [D3 synthetic-data augmentation plan](d3/synthetic-data-augmentation-plan.md)
 
+## D4 workspace
+
+- [D4 overview and completion record](d4/README.md)
+- [D4 final source portfolio and decision](d4/final-source-portfolio-and-decision.md)
+- [Post-research implementation handoff checklist](d4/implementation-handoff-checklist.md)
+- [Comprehensive Stage A–D4 research report](final-stage-a-to-d4-research-report.md)
+
+D4 selects a compact real-source foundation plus conditional operational feeds and clearly labelled synthetic data for unavailable fields. Source selection does not mean recurring collection permission or production integration approval.
+
 D3 compares the evidence layers and candidate combinations without making the final portfolio decision. The detailed reports record each source's actual signal, time semantics, join feasibility, geographic coverage, rights conditions and remaining gaps.
 
 ## Evaluation guardrails
@@ -68,6 +77,6 @@ D3 compares the evidence layers and candidate combinations without making the fi
 
 **Stage C remains formally open.** D1's outstanding source-report synchronization and close-out issues remain visible, including the Ministry alternate-layout diagnostic and the absence of a formal Stage C closure decision. D3 does not close Stage C.
 
-**D4 is the next stage.** It must select the smallest viable portfolio across Maritime, Road and Air, record included/conditional/deferred options and unresolved gates, and state what the selected evidence can and cannot support. D4 must not convert an unresolved permission into approval.
+**D4 is complete.** The final portfolio selects Open-Meteo Marine and Ministry monthly cargo for bounded maritime context; OSM/Geofabrik for static road geometry; OurAirports for static airport reference; USGS MCS 2026 for annual mineral context; and Reclaim.city as optional bus-speed context only. AviationWeather, GDACS, PortWatch, IPA and IMD are conditional under their stated terms/access gates. Road freight, air operations and mineral import-dependency gaps are assigned to explicitly synthetic datasets for the prototype. See the D4 decision and comprehensive Stage A–D4 report.
 
-**No source is approved for production integration by D1, D2 or D3.** No production connectors, database tables, agents, LLM workflows, routing engine or dashboard work are part of these research stages. The comprehensive Stage A–D4 report is due only after D4 is complete.
+**No source is approved for production integration by D1, D2 or D3.** No production connectors, database tables, agents, LLM workflows, routing engine or dashboard work are part of these research stages. The comprehensive Stage A–D4 report is committed. D5 remains deferred.
