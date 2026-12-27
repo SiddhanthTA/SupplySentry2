@@ -350,7 +350,6 @@ def analyze_usgs(run_dir: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
             "The source data release is marked CC0 1.0; cite USGS and assess third-party content in the companion PDF separately.",
         ],
     }, material_rows
-)
 
 
 def analyze_unlocode(run_dir: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
