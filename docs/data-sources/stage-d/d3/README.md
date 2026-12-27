@@ -120,5 +120,8 @@ D3 does not approve sources. It provides the following analytical treatments for
 - [D3 combination and complementarity analysis](d3-combination-analysis.md)
 - [D3 source-combination matrix](source-combination-matrix.md)
 - [D3 gap and dependency register](gap-and-dependency-register.md)
+- [D3 synthetic-data augmentation plan](synthetic-data-augmentation-plan.md)
+
+The synthetic-data addendum defines explicitly labelled sample datasets for Road, Air, Mineral and Cross-source gaps. These datasets can demonstrate missing data contracts and workflows, but do not count as real-source evidence, close feasibility gaps, or establish real-world predictive accuracy.
 
 **D3 completion statement:** The D2 source set has been analyzed as combinations and layers; overlap, join feasibility, temporal/geographic coverage gaps and permission dependencies are documented. D3 is complete as a comparative analysis milestone. D4 remains the next stage.
