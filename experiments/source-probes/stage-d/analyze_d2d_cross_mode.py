@@ -33,11 +33,11 @@ DEFAULT_OUTPUT_ROOT = STAGE_D_ROOT / "d2-d-cross-mode"
 
 GDACS_REQUIRED_COLUMNS = (
     "event_id", "event_type", "alert_level", "fromdate", "todate",
-    "datemodified", "geometry_type", "coordinates_valid",
+    "datemodified", "fromdate_timezone_status", "geometry_type", "coordinates_valid",
     "pilot_bbox_coordinate_match", "nearest_port_distance_km",
 )
 UNLOCODE_REQUIRED_COLUMNS = (
-    "unlocode", "name", "function", "function_flags", "status",
+    "unlocode", "name", "function", "function_flags", "status", "change",
     "date_yymm", "coordinates_raw", "latitude_decimal", "longitude_decimal",
     "matched_target_groups", "remarks",
 )
