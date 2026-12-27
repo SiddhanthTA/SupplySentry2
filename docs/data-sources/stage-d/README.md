@@ -46,6 +46,7 @@ D2 has four batches only. **D2-E is intentionally omitted.** D5 remains deferred
 - [D3 detailed combination and complementarity analysis](d3/d3-combination-analysis.md)
 - [D3 source-combination matrix](d3/source-combination-matrix.md)
 - [D3 gap and dependency register](d3/gap-and-dependency-register.md)
+- [D3 synthetic-data augmentation plan](d3/synthetic-data-augmentation-plan.md)
 
 D3 compares the evidence layers and candidate combinations without making the final portfolio decision. The detailed reports record each source's actual signal, time semantics, join feasibility, geographic coverage, rights conditions and remaining gaps.
 
@@ -61,6 +62,7 @@ D3 compares the evidence layers and candidate combinations without making the fi
 8. Keep all research on `phase-2/source-feasibility`; do not merge to `main` unless explicitly requested.
 9. Keep source permission conditions attached to the intended operation: retrieval, scheduled automation, local storage, derived analysis, agent processing, public display and redistribution are separate questions.
 10. Preserve source provenance, native units, original identifiers, timestamp types, uncertainty and spatial precision in all cross-source analysis.
+11. Synthetic datasets may be used for clearly labelled prototype scenarios and functional tests, but must remain segregated from real-source evidence, provider validation, coverage claims and real-world predictive evaluation.
 
 ## Current boundary
 
