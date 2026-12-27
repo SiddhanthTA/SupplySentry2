@@ -313,6 +313,11 @@ class D2DCrossModeAnalyzerTests(unittest.TestCase):
         with self.assertRaisesRegex(analyzer.EvidenceError, "offline"):
             analyzer.analyze_gdacs(self.gdacs_dir)
 
+    def test_usgs_parser_version_must_match_reviewed_version(self):
+        analyzer.import_usgs_parser = lambda: types.SimpleNamespace(SCRIPT_VERSION="1.0.2")
+        with self.assertRaisesRegex(analyzer.EvidenceError, "Expected the reviewed Stage C USGS parser v1.0.1"):
+            analyzer.analyze_usgs(self.usgs_dir)
+
     def test_usgs_csv_hash_must_match_stage_c_manifest(self):
         path = self.usgs_dir / "MCS2026_Commodities_Data.csv"
         with path.open("a", encoding="utf-8") as handle:
