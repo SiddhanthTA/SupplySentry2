@@ -14,8 +14,8 @@
 | D2-B | OSM / Geofabrik | Stage C extract integrity-verified; 288,514 pilot highway ways; 2,388,052/2,388,052 way-node references resolved; 274,961 analyzer-defined vehicle-road-class candidates | Reused local artifacts; reviewed classes, tags, HGV/access missingness, assets and port-reference proximity | **Evaluated — Core candidate for static road reference** |
 | D2-B | Reclaim.city | Stage C: 263 unique road IDs, with Chennai's local 250-feature cap reached. D2-B follow-up: 524 Chennai and 14 Kamarajar features; both HTTP 200, valid geometry and unique IDs | 19 probe tests and 12 analyzer tests passed; two bounded requests; offline analysis; bus semantics, freshness and separate port coverage evaluated | **Evaluated — Supporting candidate; contextual bus-speed signal only** |
 | D2-B | Mappls World Traffic | Prior Stage C: five HTTP 200 requests; estimated flow samples only; 25 samples per port; no road IDs/item timestamps; incident feed unavailable; Cache-Control absent | Reused prior user-supplied terminal evidence; no new requests; assessed utility and retention constraints | **Evaluated — Deferred pending access/retention and better signal identity** |
-| D2-C | AviationWeather.gov | Stage C VOMM METAR/TAF sample (`20261224T123358Z`); one record per product, no repeat/multi-airport screen | Prepared 12-request bounded METAR/TAF probe across VOMM, VABB, VOVZ, VOVI, VECC and VOCI; assess station/product availability, field presence, coarse freshness and qualitative VOMM timestamp progression | **Prepared — awaiting user-run validation** |
-| D2-C | OurAirports | Four Stage C CSVs validated (`20261225T100403Z`); 86,601 airport rows and 49,959 landing-surface rows; selected Indian airport crosswalk already reported | Prepared offline re-analysis of existing CSVs, Stage C SHA-256/row-count verification, six airport crosswalks and dual-key landing-surface linkage; no re-download | **Prepared — awaiting user-run validation** |
+| D2-C | AviationWeather.gov | Stage C VOMM METAR/TAF sample (`20261224T123358Z`); D2-C live run `20261227T131032Z`, 12/12 requests parsed across six airports; VOMM timestamps advanced | Individual evaluation completed; METAR/TAF schema, coarse freshness, bounded coverage, weather-risk relevance and unresolved retention/redistribution terms documented | **Evaluated — Conditional supporting candidate for weather context** |
+| D2-C | OurAirports | Four Stage C CSVs revalidated; all row counts and SHA-256 hashes match; six airport crosswalks and landing-surface links reconciled; no duplicate IDs or unresolved links | Individual evaluation completed; static airport identity, code matching, geography and landing-surface reference value/limitations documented | **Evaluated — Strong candidate for static air reference data** |
 | D2-D | GDACS | Bounded event sample and spatial/temporal audit completed | Assess hazard relevance, completeness cap, timestamp semantics and local value | Not started |
 | D2-D | USGS Mineral Commodity Summaries 2026 | Dataset parsed; target rows and offline tests validated | Assess annual material-supply context, granularity, estimates and CC0 conditions | Not started |
 | D2-D | UN/LOCODE | Global/India dataset parsed; terms/coordinate limits documented | Assess identifier and matching value, coordinate gaps and data-specific reuse terms | Not started |
@@ -56,15 +56,19 @@ D2-B is complete as an **individual evaluation batch**, not as a final road-sour
 
 All five D2-A sources have individually reviewed evidence and written evaluations. A passing offline test or shared analyzer run does not automatically pass every source. Rights/access gates remain explicit. D2-A does not select the final maritime portfolio; D3 and D4 do that.
 
-## D2-C preparation record
+## D2-C completion record
 
-Preparation is documented in [D2-C Air Source Batch Plan and Runbook](batch-c-air-plan.md). The current batch package contains:
+D2-C individual evaluations are documented in [D2-C Air Individual Source Evaluations](air-individual-source-evaluations.md), with the completed [D2-C Air Source Batch Plan and Runbook](batch-c-air-plan.md).
 
-- `probe_aviationweather_d2c.py` — at most 12 sequential production `/api/site` requests (six separate ICAO stations × METAR/TAF), 1-second delay, no retries, 30-second timeout, 2 MiB response cap, and stop-on-401/403/429 behaviour. HTTP 204 remains a valid no-data outcome.
-- `test_probe_aviationweather_d2c.py` — offline request/semantics/guard tests.
-- `analyze_d2c_air.py` — offline reuse and integrity analysis of the existing Stage C OurAirports files and AviationWeather evidence; zero network requests and database connections.
-- `test_analyze_d2c_air.py` — offline CSV, hash, crosswalk, foreign-key linkage and analysis-output tests.
+Accepted user-run validation (Python 3.12):
+- Offline D2-C regression suites: **36 passed**.
+- AviationWeather probe run `20261227T131032Z`: **12/12** planned sequential requests made; all 12 returned HTTP 200, valid JSON, one record and the expected station ID; zero 204 no-data results, missing results, mismatches or errors; no early stop.
+- Offline analyzer run `20261227T131227Z`: both source inputs found; no missing inputs or errors; zero network requests and zero database connections.
+- OurAirports: all four Stage C CSV row counts and SHA-256 hashes matched; no duplicate airport IDs/idents or landing-surface IDs; no unresolved country/region codes; no blank or unresolved landing-surface foreign keys; no dual-key disagreements; all six selected airport crosswalks and landing-surface links reconciled.
+- AviationWeather: METAR/TAF coverage validated at VOMM, VABB, VOVZ, VOVI, VECC and VOCI; VOMM observation/issue timestamps advanced qualitatively versus Stage C.
 
-The AviationWeather probe retains technical diagnostics and field-presence/coarse freshness metadata only. It does not save raw responses, weather values, exact provider timestamps or coordinates because the reviewed API guide does not settle retention/redistribution rights. The OurAirports Stage C CSVs are reused; no second download is planned.
+D2-C outcomes:
+- OurAirports: **Strong candidate** for static airport identity, code crosswalk, coordinates and landing-surface reference. Not live operational truth.
+- AviationWeather.gov: **Conditional supporting candidate** for airport weather context. Storage, derived-use, display and redistribution rights remain unresolved; weather is not flight/cargo operations evidence.
 
-**Preparation status:** committed package awaits user-run tests, bounded probe and analyzer output. No live D2-C result or source disposition is claimed yet. Stage C remains formally open; D3/D4 remain separate.
+D2-C is complete as an **individual evaluation batch**. No production integration approval is implied. Local run outputs remain uncommitted/ignored. Stage C remains formally open; D3/D4 remain separate. D2-D is the next individual-evaluation batch.
