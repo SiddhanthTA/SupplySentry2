@@ -35,7 +35,7 @@ The Stage C test used the official documented custom-search route:
 
 `https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH`
 
-The documented search dimensions used were event type (`EQ`, `TC`, `FL`), `fromdate`, `todate` and `alertlevel`. The documented result cap is 100 events per page; the `pagenumber` parameter was used for a two-page follow-up. The probe did not claim that two pages exhaust the query. The user-run sample returned 100 distinct IDs on each page and both pages reached the configured 100-record size.
+The documented search dimensions used were event type (`eventlist`: `EQ`, `TC`, `FL`), `fromdate`, `todate` and `alertlevel`; pagination uses `pagenumber`, with optional `pagesize`. The current Swagger describes the search operation as `GET /api/Events/geteventlist/search`, while the API quick-start gives the custom-search route `https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH`. The Stage C probe used that documented `/SEARCH` route. The documented result cap is 100 events per page; the `pagenumber` parameter was used for a two-page follow-up. The probe did not claim that two pages exhaust the query. The user-run sample returned 100 distinct IDs on each page and both pages reached the configured 100-record size.
 
 The saved two-page sample contained 200 unique events: 182 earthquakes, 15 floods and 3 tropical cyclones. The audited sample contained 199 green and 1 orange alert. No returned point was inside the coarse pilot bounding box or within the 250 km pilot screening threshold of either port. The nearest returned point was more than 1,600 km away. These are point/vertex proximity screens, not hazard footprints or impact-radius calculations. All saved event timestamps were timezone-naive; this D2 analyzer does not assign UTC or infer timezone semantics.
 
@@ -51,6 +51,14 @@ The October 2025 terms say that some notifications are algorithmically generated
 ### 2.2 USGS MCS 2026 — existing data file and parser
 
 The Stage C run located the official MCS 2026 “Commodity Salient U.S. and World Statistics” item through the ScienceBase catalog, downloaded `MCS2026_Commodities_Data.csv`, and recorded its SHA-256. The core CSV retrieval succeeded. The optional XML metadata request returned HTTP 502 and was not retried. The user subsequently ran the corrected Stage C offline tests: 13/13 passed.
+
+The exact legacy ScienceBase route pattern used by the existing Stage C probe was:
+
+- Search: `GET https://www.sciencebase.gov/catalog/items?q=Mineral+Commodity+Summaries+2026&format=json&max=100`
+- Item metadata: `GET https://www.sciencebase.gov/catalog/item/69837e43b66b01367d7ec7c7?format=json`
+- CSV file: the download URL is selected from the `files` metadata returned by that item response. D2-D deliberately does not hard-code or call a separate file URL again.
+
+These are the legacy ScienceBase catalog endpoints actually encoded in `probe_usgs_mcs_2026.py` v1.0.1. The downloaded CSV is the input to D2-D; no ScienceBase search, item lookup or file download is repeated.
 
 The current Stage C parser is `experiments/source-probes/stage-c/probe_usgs_mcs_2026.py`, version **1.0.1**. D2-D imports its CSV decoding and parsing functions and re-parses the existing CSV. Version 1.0.1 applies the required-dimension gate to the six selected target-material groups while retaining whole-export missingness as a separate diagnostic. This avoids allowing unrelated qualitative Gemstones/Stone price rows to make the target-material records appear incomplete.
 
@@ -70,6 +78,8 @@ The official USGS data-release page labels the dedicated data release CC0 1.0 Un
 ### 2.3 UN/LOCODE — existing archive and pilot reference rows
 
 The Stage C run downloaded the official latest pre-release ZIP after an explicit user confirmation. The run summary recorded the archive size, SHA-256 and ZIP CRC result. Three code-list CSV parts were parsed. The Stage C report recorded 116,476 global location rows and 1,341 India rows, with 1,339 distinct India country/location keys. Of the India rows, 918 had a non-empty coordinate and 911 parsed successfully. The remaining rows should not be assigned invented coordinates.
+
+The exact Stage C acquisition routes were `GET https://unlocode.unece.org/publications/` followed by a preflight `HEAD` and, only after explicit confirmation, `GET https://unlocode.unece.org/downloads/unlocode-latest.zip`. The ZIP URL is a rolling `latest` pre-release, not a version-pinned archive. The reviewed public workflow is a publications-page plus ZIP-file download; no general-purpose public JSON API was established by the Stage C probe. D2-D checks the saved archive and does not make either request again.
 
 The currently displayed official production edition is 2025-1 (January 2025). The pre-release is a rolling development snapshot and the Publications page showed it was last updated November 5, 2026 when the Stage C evidence was collected. The pre-release may change before an official publication; use the downloaded archive hash and retrieval time to identify the tested version.
 
