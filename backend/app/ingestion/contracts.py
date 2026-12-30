@@ -36,6 +36,8 @@ class RetrievedResource:
     last_modified: str | None
     retrieved_at: datetime
     sha256: str
+    dataset_version: str | None = None
+    metadata: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -47,6 +49,9 @@ class SourceRecordDraft:
     record_hash: str
     provenance_type: ProvenanceType
     parser_version: str
+    reporting_period_start: datetime | None = None
+    reporting_period_end: datetime | None = None
+    provenance_notes: str | None = None
 
 
 @dataclass(frozen=True)
@@ -72,6 +77,8 @@ class ConnectorCollectionError(RuntimeError):
 
 class SourceConnector(Protocol):
     source_code: str
+    parser_version: str
+    provenance_type: ProvenanceType
 
     def collect(
         self,
