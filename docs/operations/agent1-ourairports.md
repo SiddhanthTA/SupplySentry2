@@ -23,11 +23,25 @@ Check the source gate. This makes no network request:
 
     python -m app.ingestion.cli check OURAIRPORTS
 
-A provider request is only possible after the source registry has been manually reviewed and marked APPROVED, with a review timestamp and permitted scope. The command also requires explicit local confirmation:
+First record the source-specific review. This action checks the stored source identity, selected portfolio status, public access state and passed technical-feasibility state. It records approval, the review timestamp and the permitted scope in the local source registry. It does not contact the provider:
+
+    python -m app.ingestion.cli review-ourairports --confirm-public-domain-review
+
+The review is based on the official OurAirports data page, which states that its data is public domain and that permission is not required. The same page states that the publisher gives no accuracy or fitness guarantee. The permitted scope is deliberately narrow:
+
+- Manual, user-initiated retrieval of airports.csv, runways.csv, countries.csv and regions.csv.
+- Preserve the complete downloaded CSV files as local raw snapshots for reproducibility.
+- Create source records only for the six researched airports, their linked landing-surface rows, India country metadata and related administrative regions.
+- No scheduled or unattended polling.
+- No use as airport operations, live runway availability, flight status, cargo throughput or navigation/safety information.
+
+Check the gate again. This makes no network request:
+
+    python -m app.ingestion.cli check OURAIRPORTS
+
+Only after the review has been recorded and the check reports eligible should a user deliberately start the first collection:
 
     python -m app.ingestion.cli run OURAIRPORTS --allow-network
-
-The D4 research branch states that no source was granted production integration approval. Therefore the expected current result is BLOCKED until a separate review decision is recorded. Do not change the catalogue seed to make the command pass.
 
 ## Where files and records go
 
