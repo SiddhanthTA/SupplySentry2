@@ -265,74 +265,82 @@ class MonitoringAndDiscoveryAgent:
 
         for resource in resources:
             resource_records = records_by_resource.get(resource.resource_key, [])
-            existing = session.scalar(
+            snapshot = session.scalar(
                 select(SourceSnapshot).where(
                     SourceSnapshot.source_id == source.id,
                     SourceSnapshot.content_hash == resource.sha256,
                 )
             )
-            if existing is not None:
-                duplicate_count += len(resource_records)
-                datasets.append(
-                    {
-                        "resource": resource.resource_key,
-                        "sha256": resource.sha256,
-                        "state": "UNCHANGED",
-                        "selected_records": len(resource_records),
-                    }
+            is_new_snapshot = snapshot is None
+
+            if is_new_snapshot:
+                storage_uri = self._store_resource(source.code, resource)
+                metadata = {
+                    "dataset_key": resource.resource_key,
+                    "ingestion_run_id": str(run_id),
+                    "parser_version": PARSER_VERSION,
+                    "initial_parse_state": (
+                        "PARSED" if resource_records else "NOT_PARSED"
+                    ),
+                    "initial_selected_record_count": len(resource_records),
+                    "etag": resource.etag,
+                    "last_modified": resource.last_modified,
+                    "licence": "Public domain (publisher statement)",
+                    "licence_url": "https://ourairports.com/data/",
+                    "source_limitations": [
+                        "Community-maintained reference data; no accuracy or fitness guarantee.",
+                        "Not airport operations or live runway availability.",
+                    ],
+                }
+                publisher_updated_at = None
+                if resource.last_modified:
+                    try:
+                        publisher_updated_at = parsedate_to_datetime(resource.last_modified)
+                        if publisher_updated_at.tzinfo is None:
+                            publisher_updated_at = publisher_updated_at.replace(tzinfo=UTC)
+                        publisher_updated_at = publisher_updated_at.astimezone(UTC)
+                    except (TypeError, ValueError, OverflowError):
+                        metadata["last_modified_parse_warning"] = (
+                            "The Last-Modified header could not be parsed."
+                        )
+
+                snapshot = SourceSnapshot(
+                    id=uuid4(),
+                    source_id=source.id,
+                    retrieved_at=resource.retrieved_at,
+                    original_url=resource.url,
+                    publisher_updated_at=publisher_updated_at,
+                    content_hash=resource.sha256,
+                    media_type=resource.media_type,
+                    content_encoding=resource.content_encoding or "identity",
+                    file_name=resource.file_name,
+                    content_length_bytes=len(resource.content),
+                    storage_uri=storage_uri,
+                    snapshot_metadata=metadata,
                 )
-                continue
+                session.add(snapshot)
+                session.flush()
+                snapshot_count += 1
+            else:
+                storage_uri = snapshot.storage_uri
 
-            storage_uri = self._store_resource(source.code, resource)
-            metadata = {
-                "dataset_key": resource.resource_key,
-                "ingestion_run_id": str(run_id),
-                "parser_version": PARSER_VERSION,
-                "selected_record_count": len(resource_records),
-                "etag": resource.etag,
-                "last_modified": resource.last_modified,
-                "licence": "Public domain (publisher statement)",
-                "licence_url": "https://ourairports.com/data/",
-                "source_limitations": [
-                    "Community-maintained reference data; no accuracy or fitness guarantee.",
-                    "Not airport operations or live runway availability.",
-                ],
-            }
-            publisher_updated_at = None
-            if resource.last_modified:
-                try:
-                    publisher_updated_at = parsedate_to_datetime(resource.last_modified)
-                    if publisher_updated_at.tzinfo is None:
-                        publisher_updated_at = publisher_updated_at.replace(tzinfo=UTC)
-                    publisher_updated_at = publisher_updated_at.astimezone(UTC)
-                except (TypeError, ValueError, OverflowError):
-                    metadata["last_modified_parse_warning"] = (
-                        "The Last-Modified header could not be parsed."
-                    )
-
-            snapshot = SourceSnapshot(
-                id=uuid4(),
-                source_id=source.id,
-                retrieved_at=resource.retrieved_at,
-                original_url=resource.url,
-                publisher_updated_at=publisher_updated_at,
-                content_hash=resource.sha256,
-                media_type=resource.media_type,
-                content_encoding=resource.content_encoding or "identity",
-                file_name=resource.file_name,
-                content_length_bytes=len(resource.content),
-                storage_uri=storage_uri,
-                snapshot_metadata=metadata,
-            )
-            session.add(snapshot)
-            session.flush()
-            snapshot_count += 1
-
+            inserted_for_resource = 0
             for draft in resource_records:
                 if draft.provenance_type != ProvenanceType.STATIC_REFERENCE:
                     raise ValueError(
                         "OurAirports records must use STATIC_REFERENCE provenance."
                     )
+
+                existing_record_id = session.scalar(
+                    select(SourceRecord.id).where(
+                        SourceRecord.snapshot_id == snapshot.id,
+                        SourceRecord.record_hash == draft.record_hash,
+                    )
+                )
+                if existing_record_id is not None:
+                    duplicate_count += 1
+                    continue
+
                 source_record = SourceRecord(
                     id=uuid4(),
                     source_id=source.id,
@@ -358,13 +366,22 @@ class MonitoringAndDiscoveryAgent:
                     ),
                 )
                 record_count += 1
+                inserted_for_resource += 1
+
+            if is_new_snapshot:
+                state = "STORED"
+            elif inserted_for_resource:
+                state = "REUSED_FOR_RECORD_IMPORT"
+            else:
+                state = "UNCHANGED"
 
             datasets.append(
                 {
                     "resource": resource.resource_key,
                     "sha256": resource.sha256,
-                    "state": "STORED",
+                    "state": state,
                     "selected_records": len(resource_records),
+                    "new_records": inserted_for_resource,
                     "storage_uri": storage_uri,
                 }
             )
