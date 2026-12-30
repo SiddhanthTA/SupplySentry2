@@ -1,4 +1,4 @@
-"""Explicit, source-specific integration review for OurAirports."""
+"""Explicit, source-specific integration review gates for source connectors."""
 
 from dataclasses import dataclass
 from datetime import UTC, datetime
