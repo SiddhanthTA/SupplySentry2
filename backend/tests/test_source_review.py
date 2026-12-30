@@ -8,11 +8,11 @@ import pytest
 from app.ingestion.review import (
     OURAIRPORTS_APPROVED_SCOPE,
     OURAIRPORTS_TERMS_URL,
-    SourceReviewError,
-    approve_ourairports_integration,
     USGS_MCS_2026_APPROVED_SCOPE,
     USGS_MCS_2026_LICENCE_URL,
     USGS_MCS_2026_TERMS_URL,
+    SourceReviewError,
+    approve_ourairports_integration,
     approve_usgs_mcs_2026_integration,
 )
 from app.models.enums import (
