@@ -91,11 +91,23 @@ COUNTRY_AGGREGATES = {
 }
 INTERPRETATION_GUARDRAILS = [
     "This is an annual mineral benchmark, not a live supply-chain disruption feed.",
-    "World production and reserves are not import flows, mine-origin proof or India-specific supplier dependencies.",
-    "Keep values, units, W, NA, dashes, qualifiers and blanks exactly as published; none is converted to zero.",
+    (
+        "World production and reserves are not import flows, mine-origin proof or "
+        "India-specific supplier dependencies."
+    ),
+    (
+        "Keep values, units, W, NA, dashes, qualifiers and blanks exactly as published; "
+        "none is converted to zero."
+    ),
     "Do not combine rows with different units or statistic definitions.",
-    "Do not interpret 2025 estimates as final observed production; retain the original notes and estimate markers.",
-    "Rare-earth country-level production and reserve rows are group-level and do not represent every magnet rare-earth element.",
+    (
+        "Do not interpret 2025 estimates as final observed production; retain the original "
+        "notes and estimate markers."
+    ),
+    (
+        "Rare-earth country-level production and reserve rows are group-level and do not "
+        "represent every magnet rare-earth element."
+    ),
 ]
 
 
@@ -213,6 +225,10 @@ class UsgsMcs2026Connector:
                     "scope": (
                         "Annual production and reserve benchmark rows for lithium, "
                         "nickel, cobalt, natural graphite, copper and rare-earth groups."
+                    ),
+                    "stage_c_reference_sha256": (
+                        "582a0aa231aea53d8a97dc8d1cd3dfa5f885cf3760353e3d"
+                        "029d7f0ae4fbaaf5"
                     ),
                 }
                 resource = RetrievedResource(
