@@ -143,9 +143,9 @@ Expected operational record counts on an empty database:
 | Shipment legs | 12 |
 | Inventory snapshots | 6 |
 | Material-consumption records | 6 |
-| **Operational records total** | **85** |
+| **Operational records total** | **79** |
 
-The Step 8 VoltEdge seed contributes 49 records (2 units, 6 materials, 12 companies, 11 buyer-supplier relationships, 12 offers and 6 supplier alternatives). The source catalogue contributes 11 metadata records. Thus a clean Phase 1 seed run inserts 145 domain/catalogue records, excluding their associated provenance rows and timestamps.
+The Step 8 VoltEdge seed contributes 49 records (2 units, 6 materials, 12 companies, 11 buyer-supplier relationships, 12 offers and 6 supplier alternatives). The source catalogue contributes 11 metadata records. Thus a clean Phase 1 seed run inserts 139 domain/catalogue records, excluding their associated provenance rows and timestamps.
 
 A second run inserts no duplicate records. Existing records are not overwritten or deleted. If an existing stable facility, route, scenario or shipment code points to a conflicting identity, the seed stops with an error rather than silently replacing it. The seed does not reset the database or Docker volume.
 

@@ -98,6 +98,7 @@ def test_shipment_route_sequences_are_continuous_and_cover_each_material() -> No
         "inventory_snapshots": 6,
         "consumption_records": 6,
     }
+    assert sum(counts.values()) == 79
     assert len({item.material_code for item in SHIPMENT_DEFINITIONS}) == 6
     assert any(item.code == BASELINE_SCENARIO_CODE for item in SCENARIO_DEFINITIONS)
     assert all(
