@@ -211,7 +211,7 @@ def test_phase1_seed_is_repeatable_and_operational_records_are_consistent() -> N
                     assert shipment_legs
                     assert shipment_legs[0].sequence_number == 1
                     assert shipment_legs[-1].sequence_number == len(shipment_legs)
-                    for left, right in zip(shipment_legs, shipment_legs[1:]):
+                    for left, right in zip(shipment_legs, shipment_legs[1:], strict=False):
                         assert routes_by_id[left.route_id].destination_facility_id == (
                             routes_by_id[right.route_id].origin_facility_id
                         )

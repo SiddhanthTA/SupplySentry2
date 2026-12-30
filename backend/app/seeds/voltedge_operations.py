@@ -928,7 +928,7 @@ def seed_operational_network(session: Session) -> OperationalSeedSummary:
             raise ValueError(f"{definition.code} does not begin at its supplier site.")
         if selected_routes[-1].destination_facility_id != destination.id:
             raise ValueError(f"{definition.code} does not end at the warehouse.")
-        for previous, following in zip(selected_routes, selected_routes[1:]):
+        for previous, following in zip(selected_routes, selected_routes[1:], strict=False):
             if previous.destination_facility_id != following.origin_facility_id:
                 raise ValueError(f"{definition.code} contains disconnected route legs.")
 
