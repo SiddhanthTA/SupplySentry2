@@ -174,3 +174,18 @@ def test_all_model_datetime_columns_are_timezone_aware() -> None:
         for column in table.columns:
             if isinstance(column.type, DateTime):
                 assert column.type.timezone, f"{table.name}.{column.name} must be timezone-aware"
+
+
+
+def test_spatial_indexes_and_wgs84_integrity_constraints_are_registered() -> None:
+    facility_indexes = {index.name for index in Facility.__table__.indexes}
+    facility_constraints = {
+        constraint.name for constraint in Facility.__table__.constraints
+    }
+    route_constraints = {
+        constraint.name for constraint in TransportRoute.__table__.constraints
+    }
+
+    assert "idx_facilities_location_geography" in facility_indexes
+    assert "ck_facilities_location_wgs84_bounds" in facility_constraints
+    assert "ck_transport_routes_geometry_wgs84_bounds" in route_constraints

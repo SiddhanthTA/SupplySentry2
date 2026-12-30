@@ -15,8 +15,12 @@ from sqlalchemy import inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
+from app.models.network import TransportRoute
+from app.models.reference import Facility
+from app.spatial.geometry import facilities_within_radius, routes_intersecting_bbox
+
 RUN_DATABASE_MIGRATION_TESTS = os.getenv("RUN_DATABASE_MIGRATION_TESTS") == "1"
-MIGRATION_REVISION = "20261230_01"
+MIGRATION_REVISION = "20261230_02"
 
 EXPECTED_TABLES = {
     "companies",
@@ -222,3 +226,292 @@ def test_revision_file_is_an_explicit_historical_migration() -> None:
     assert f'revision: str = "{MIGRATION_REVISION}"' in migration_source
     assert "Base.metadata.create_all" not in migration_source
     assert "from app.models import" not in migration_source
+
+
+
+def test_facility_geography_gist_expression_index_exists(
+    database_engine: Engine,
+) -> None:
+    with database_engine.connect() as connection:
+        index_definition = connection.execute(
+            text(
+                """
+                SELECT indexdef
+                FROM pg_indexes
+                WHERE schemaname = current_schema()
+                  AND tablename = 'facilities'
+                  AND indexname = 'idx_facilities_location_geography'
+                """
+            )
+        ).scalar_one()
+
+    assert "USING gist" in index_definition.lower()
+    assert "::geography" in index_definition.lower()
+
+
+def test_spatial_helpers_find_facilities_by_metres_and_routes_by_bbox(
+    database_engine: Engine,
+) -> None:
+    provenance_id = uuid4()
+    near_id = uuid4()
+    nearby_id = uuid4()
+    distant_id = uuid4()
+    route_id = uuid4()
+    distant_route_id = uuid4()
+
+    with database_engine.connect() as connection:
+        transaction = connection.begin()
+        try:
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO data_provenance (
+                        id, provenance_type, notes, created_at, updated_at
+                    )
+                    VALUES (
+                        :id, 'SYNTHETIC_ENTITY',
+                        'Temporary PostGIS integration fixture', now(), now()
+                    )
+                    """
+                ),
+                {"id": str(provenance_id)},
+            )
+
+            facility_insert = text(
+                """
+                INSERT INTO facilities (
+                    id, code, name, facility_type, location,
+                    geometry_quality, geometry_provenance_id, provenance_id,
+                    created_at, updated_at
+                )
+                VALUES (
+                    :id, :code, :name, 'OTHER', ST_GeomFromEWKT(:location),
+                    'SYNTHETIC', :provenance_id, :provenance_id, now(), now()
+                )
+                """
+            )
+            facility_rows = (
+                (
+                    near_id,
+                    "POSTGIS-NEAR-001",
+                    "Spatial test origin",
+                    "SRID=4326;POINT(80.2707 13.0827)",
+                ),
+                (
+                    nearby_id,
+                    "POSTGIS-NEAR-002",
+                    "Spatial test nearby",
+                    "SRID=4326;POINT(80.2717 13.0827)",
+                ),
+                (
+                    distant_id,
+                    "POSTGIS-FAR-001",
+                    "Spatial test distant",
+                    "SRID=4326;POINT(80.2807 13.0827)",
+                ),
+            )
+            for facility_id, code, name, location in facility_rows:
+                connection.execute(
+                    facility_insert,
+                    {
+                        "id": str(facility_id),
+                        "code": code,
+                        "name": name,
+                        "location": location,
+                        "provenance_id": str(provenance_id),
+                    },
+                )
+
+            route_insert = text(
+                """
+                INSERT INTO transport_routes (
+                    id, code, origin_facility_id, destination_facility_id,
+                    mode, route_geometry, geometry_quality,
+                    geometry_provenance_id, provenance_id, created_at, updated_at
+                )
+                VALUES (
+                    :id, :code, :origin_id, :destination_id, 'ROAD',
+                    ST_GeomFromEWKT(:route_geometry), 'SYNTHETIC',
+                    :provenance_id, :provenance_id, now(), now()
+                )
+                """
+            )
+            routes = (
+                (
+                    route_id,
+                    "POSTGIS-ROUTE-NEAR",
+                    near_id,
+                    nearby_id,
+                    "SRID=4326;LINESTRING(80.2707 13.0827,80.2717 13.0827)",
+                ),
+                (
+                    distant_route_id,
+                    "POSTGIS-ROUTE-FAR",
+                    nearby_id,
+                    distant_id,
+                    "SRID=4326;LINESTRING(81 13,81.01 13.01)",
+                ),
+            )
+            for (
+                current_route_id,
+                code,
+                origin_id,
+                destination_id,
+                geometry,
+            ) in routes:
+                connection.execute(
+                    route_insert,
+                    {
+                        "id": str(current_route_id),
+                        "code": code,
+                        "origin_id": str(origin_id),
+                        "destination_id": str(destination_id),
+                        "route_geometry": geometry,
+                        "provenance_id": str(provenance_id),
+                    },
+                )
+
+            nearby_codes = set(
+                connection.execute(
+                    facilities_within_radius(
+                        80.2707,
+                        13.0827,
+                        150,
+                    ).with_only_columns(Facility.code)
+                ).scalars()
+            )
+            intersecting_routes = set(
+                connection.execute(
+                    routes_intersecting_bbox(
+                        80.26,
+                        13.07,
+                        80.28,
+                        13.09,
+                    ).with_only_columns(TransportRoute.code)
+                ).scalars()
+            )
+
+            assert nearby_codes == {"POSTGIS-NEAR-001", "POSTGIS-NEAR-002"}
+            assert intersecting_routes == {"POSTGIS-ROUTE-NEAR"}
+        finally:
+            transaction.rollback()
+
+
+def test_postgis_rejects_empty_and_out_of_range_geometries(
+    database_engine: Engine,
+) -> None:
+    provenance_id = uuid4()
+    origin_id = uuid4()
+    destination_id = uuid4()
+
+    with database_engine.connect() as connection:
+        transaction = connection.begin()
+        try:
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO data_provenance (
+                        id, provenance_type, notes, created_at, updated_at
+                    )
+                    VALUES (
+                        :id, 'SYNTHETIC_ENTITY',
+                        'Temporary invalid-geometry test fixture', now(), now()
+                    )
+                    """
+                ),
+                {"id": str(provenance_id)},
+            )
+
+            valid_facility_insert = text(
+                """
+                INSERT INTO facilities (
+                    id, code, name, facility_type, location,
+                    geometry_quality, geometry_provenance_id, provenance_id,
+                    created_at, updated_at
+                )
+                VALUES (
+                    :id, :code, :code, 'OTHER', ST_GeomFromEWKT(:location),
+                    'SYNTHETIC', :provenance_id, :provenance_id, now(), now()
+                )
+                """
+            )
+            for facility_id, code, location in (
+                (origin_id, "POSTGIS-GUARD-ORIGIN", "SRID=4326;POINT(80 13)"),
+                (
+                    destination_id,
+                    "POSTGIS-GUARD-DESTINATION",
+                    "SRID=4326;POINT(81 14)",
+                ),
+            ):
+                connection.execute(
+                    valid_facility_insert,
+                    {
+                        "id": str(facility_id),
+                        "code": code,
+                        "location": location,
+                        "provenance_id": str(provenance_id),
+                    },
+                )
+
+            invalid_facility_insert = text(
+                """
+                INSERT INTO facilities (
+                    id, code, name, facility_type, location,
+                    geometry_quality, geometry_provenance_id, provenance_id,
+                    created_at, updated_at
+                )
+                VALUES (
+                    :id, :code, :code, 'OTHER', ST_GeomFromEWKT(:location),
+                    'SYNTHETIC', :provenance_id, :provenance_id, now(), now()
+                )
+                """
+            )
+            for suffix, location in (
+                ("OUT-OF-RANGE", "SRID=4326;POINT(181 13)"),
+                ("EMPTY", "SRID=4326;POINT EMPTY"),
+            ):
+                with pytest.raises(IntegrityError):
+                    with connection.begin_nested():
+                        connection.execute(
+                            invalid_facility_insert,
+                            {
+                                "id": str(uuid4()),
+                                "code": f"POSTGIS-{suffix}-{uuid4().hex[:8]}",
+                                "location": location,
+                                "provenance_id": str(provenance_id),
+                            },
+                        )
+
+            invalid_route_insert = text(
+                """
+                INSERT INTO transport_routes (
+                    id, code, origin_facility_id, destination_facility_id,
+                    mode, route_geometry, geometry_quality,
+                    geometry_provenance_id, provenance_id, created_at, updated_at
+                )
+                VALUES (
+                    :id, :code, :origin_id, :destination_id, 'ROAD',
+                    ST_GeomFromEWKT(:route_geometry), 'SYNTHETIC',
+                    :provenance_id, :provenance_id, now(), now()
+                )
+                """
+            )
+            for suffix, route_geometry in (
+                ("OUT-OF-RANGE", "SRID=4326;LINESTRING(80 13,181 14)"),
+                ("EMPTY", "SRID=4326;LINESTRING EMPTY"),
+            ):
+                with pytest.raises(IntegrityError):
+                    with connection.begin_nested():
+                        connection.execute(
+                            invalid_route_insert,
+                            {
+                                "id": str(uuid4()),
+                                "code": f"POSTGIS-ROUTE-{suffix}-{uuid4().hex[:8]}",
+                                "origin_id": str(origin_id),
+                                "destination_id": str(destination_id),
+                                "route_geometry": route_geometry,
+                                "provenance_id": str(provenance_id),
+                            },
+                        )
+        finally:
+            transaction.rollback()
