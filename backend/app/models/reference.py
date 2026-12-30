@@ -101,65 +101,7 @@ class Facility(TimestampMixin, Base):
             postgresql_using="gist",
         ),
         CheckConstraint(
-            "country_code IS NULL OR country_code ~ '^[A-Z]{2}
-    )
-
-    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
-    code: Mapped[str] = mapped_column(String(50), nullable=False, unique=True)
-    name: Mapped[str] = mapped_column(String(200), nullable=False)
-    facility_type: Mapped[FacilityType] = mapped_column(
-        enum_type(FacilityType, "facility_type_enum"),
-        nullable=False,
-    )
-    owner_company_id: Mapped[UUID | None] = mapped_column(
-        ForeignKey("companies.id", ondelete="RESTRICT")
-    )
-    address_line: Mapped[str | None] = mapped_column(String(250))
-    city: Mapped[str | None] = mapped_column(String(120))
-    admin_area: Mapped[str | None] = mapped_column(String(120))
-    postal_code: Mapped[str | None] = mapped_column(String(24))
-    country_code: Mapped[str | None] = mapped_column(CHAR(2))
-    region_name: Mapped[str | None] = mapped_column(String(160))
-    location: Mapped[Any | None] = mapped_column(
-        Geometry(geometry_type="POINT", srid=4326, spatial_index=True)
-    )
-    geometry_quality: Mapped[GeometryQuality | None] = mapped_column(
-        enum_type(GeometryQuality, "facility_geometry_quality_enum")
-    )
-    geometry_provenance_id: Mapped[UUID | None] = mapped_column(
-        ForeignKey("data_provenance.id", ondelete="RESTRICT")
-    )
-    provenance_id: Mapped[UUID] = mapped_column(
-        ForeignKey("data_provenance.id", ondelete="RESTRICT"),
-        nullable=False,
-    )
-
-
-class Material(TimestampMixin, Base):
-    __tablename__ = "materials"
-    __table_args__ = (
-        Index("ix_materials_base_unit", "base_unit_id"),
-        Index("ix_materials_provenance", "provenance_id"),
-    )
-
-    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
-    code: Mapped[str] = mapped_column(String(40), nullable=False, unique=True)
-    name: Mapped[str] = mapped_column(String(160), nullable=False)
-    material_group: Mapped[MaterialGroup] = mapped_column(
-        enum_type(MaterialGroup, "material_group_enum"),
-        nullable=False,
-    )
-    base_unit_id: Mapped[UUID] = mapped_column(
-        ForeignKey("units.id", ondelete="RESTRICT"),
-        nullable=False,
-    )
-    description: Mapped[str | None] = mapped_column(Text)
-    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
-    provenance_id: Mapped[UUID] = mapped_column(
-        ForeignKey("data_provenance.id", ondelete="RESTRICT"),
-        nullable=False,
-    )
-",
+            "country_code IS NULL OR country_code ~ '^[A-Z]{2}$'",
             name="ck_facilities_country_code_format",
         ),
         CheckConstraint(
