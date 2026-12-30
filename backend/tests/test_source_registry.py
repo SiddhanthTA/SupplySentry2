@@ -84,12 +84,26 @@ def test_seed_source_registry_is_idempotent_and_preserves_review_state() -> None
             transaction = connection.begin()
             session = Session(bind=connection, join_transaction_mode="create_savepoint")
             try:
+                existing_codes = set(
+                    session.scalars(select(SourceRegistry.code)).all()
+                )
+                expected_new_codes = EXPECTED_SOURCE_CODES - existing_codes
+
                 first = seed_source_registry(session)
                 session.flush()
 
-                assert first.inserted == 11
-                assert first.updated == 0
-                assert first.unchanged == 0
+                # The integration test may run against a database that has
+                # already been seeded manually. Verify the actual insert count
+                # without assuming the database starts empty.
+                assert first.inserted == len(expected_new_codes)
+                assert (
+                    first.updated + first.unchanged
+                    == len(EXPECTED_SOURCE_CODES & existing_codes)
+                )
+                assert (
+                    first.inserted + first.updated + first.unchanged
+                    == len(EXPECTED_SOURCE_CODES)
+                )
 
                 open_meteo = session.scalar(
                     select(SourceRegistry).where(
