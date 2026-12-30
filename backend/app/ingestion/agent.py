@@ -173,7 +173,10 @@ class MonitoringAndDiscoveryAgent:
                     active_run = session.get(SourceIngestionRun, run_id)
                     active_run.status = (
                         IngestionRunStatus.UNCHANGED
-                        if counts["snapshot_count"] == 0
+                        if (
+                            counts["snapshot_count"] == 0
+                            and counts["record_count"] == 0
+                        )
                         else (
                             IngestionRunStatus.SUCCEEDED
                             if counts["record_count"] > 0
