@@ -76,13 +76,18 @@ def test_agent_recovers_records_from_an_existing_partial_snapshot(tmp_path: Path
         record_locator="reference.csv#id=1",
         raw_payload=record_payload,
         record_hash=record_hash,
-        provenance_type=ProvenanceType.STATIC_REFERENCE,
+        provenance_type=ProvenanceType.HISTORICAL_BENCHMARK,
         parser_version="test-parser-1.0",
+        reporting_period_start=datetime(2025, 1, 1, tzinfo=UTC),
+        reporting_period_end=datetime(2025, 12, 31, 23, 59, 59, tzinfo=UTC),
+        provenance_notes="Synthetic historical benchmark test fixture.",
     )
 
     class RecoveryConnector:
         def __init__(self, code: str) -> None:
             self.source_code = code
+            self.parser_version = "test-parser-1.0"
+            self.provenance_type = ProvenanceType.HISTORICAL_BENCHMARK
             self.calls = 0
 
         def collect(self, *, on_attempt) -> ConnectorCollection:
@@ -122,8 +127,8 @@ def test_agent_recovers_records_from_an_existing_partial_snapshot(tmp_path: Path
                     code=source_code,
                     publisher="SupplySentry2 test",
                     name="Synthetic Agent 1 integration-test source",
-                    source_category=SourceCategory.AIRPORT_REFERENCE,
-                    source_type=SourceType.STATIC_DOWNLOAD,
+                    source_category=SourceCategory.MINERAL_BENCHMARK,
+                    source_type=SourceType.DATASET,
                     portfolio_disposition=PortfolioDisposition.SELECTED,
                     access_state=SourceAccessState.PUBLIC,
                     technical_state=SourceTechnicalState.PASSED,
@@ -179,6 +184,21 @@ def test_agent_recovers_records_from_an_existing_partial_snapshot(tmp_path: Path
                     SourceIngestionRun.source_id == source_id
                 )
             )
+            provenance_type = session.scalar(
+                select(DataProvenance.provenance_type).where(
+                    DataProvenance.source_id == source_id
+                )
+            )
+            reporting_period_start = session.scalar(
+                select(SourceRecord.reporting_period_start).where(
+                    SourceRecord.source_id == source_id
+                )
+            )
+            reporting_period_end = session.scalar(
+                select(SourceRecord.reporting_period_end).where(
+                    SourceRecord.source_id == source_id
+                )
+            )
             attempt_count = session.scalar(
                 select(func.count())
                 .select_from(SourceIngestionAttempt)
@@ -192,6 +212,9 @@ def test_agent_recovers_records_from_an_existing_partial_snapshot(tmp_path: Path
         assert snapshot_count == 1
         assert record_count == 1
         assert provenance_count == 1
+        assert provenance_type == ProvenanceType.HISTORICAL_BENCHMARK
+        assert reporting_period_start == datetime(2025, 1, 1, tzinfo=UTC)
+        assert reporting_period_end == datetime(2025, 12, 31, 23, 59, 59, tzinfo=UTC)
         assert run_count == 3
         assert attempt_count == 3
     finally:
