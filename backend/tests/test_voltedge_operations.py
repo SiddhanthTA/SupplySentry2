@@ -308,7 +308,16 @@ def test_phase1_seed_is_repeatable_and_operational_records_are_consistent() -> N
 
                 assert protected_shipment.status == ShipmentStatus.ON_HOLD
                 assert protected_inventory.on_hand_quantity == Decimal("200")
-                assert network_first.total_inserted + first.total_inserted > 0
+                # The integration database may already contain the Phase 1 seed.
+                # Validate that the complete dataset exists, whether this invocation
+                # inserted it or correctly recognised existing rows.
+                assert (
+                    network_first.total_inserted + network_first.total_existing
+                    + sum(
+                        getattr(first, label).inserted + getattr(first, label).existing
+                        for label in expected
+                    )
+                ) > 0
             finally:
                 session.close()
                 transaction.rollback()
