@@ -138,6 +138,14 @@ The automated tests check:
 
 The database integration test runs in the existing PostgreSQL CI service when `RUN_DATABASE_MIGRATION_TESTS=1`. It rolls back its transaction. No new database migration is required for Step 8.
 
-## 9. Next-step boundary
+## 9. Relationship to subsequent implementation
 
-Step 9 can add supplier sites, VoltEdge facilities, ports and airports, then construct transportation routes and operational records. Supplier-site addresses and coordinates are not guessed in this step. In particular, synthetic facility geometry must be labelled with synthetic geometry quality and provenance, while real pilot ports and airports must remain distinguishable from invented sites.
+Steps 9 and 10 are now implemented and documented in
+[VoltEdge Facilities, Transport and Operations](voltedge-facilities-transport-and-operations.md).
+That implementation adds synthetic planning nodes and operational records
+without guessing supplier-site addresses, facility coordinates or route
+geometries. Chennai Port and Kamarajar Port remain separate facility records.
+All generated operational records carry explicit synthetic provenance.
+
+The combined Phase 1 completion state and the remaining real-world data gaps
+are recorded in the [Phase 1 Implementation Close-out](phase-1-implementation-closeout.md).
