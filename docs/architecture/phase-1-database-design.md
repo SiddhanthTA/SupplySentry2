@@ -3,7 +3,7 @@
 **Project:** Multi-Agent Supply Chain Risk Monitoring and Decision Support System  
 **Implementation branch:** `phase-3/implementation`  
 **Research basis:** Phase 2 Stage A–D4, evidence cut-off 27 December 2026  
-**Design status:** Phase 1 database blueprint  
+**Design status:** Implemented Phase 1 database baseline; implementation verification is recorded in [the Phase 1 close-out](phase-1-implementation-closeout.md)  
 **Pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu, India  
 **Fallback:** Mumbai–JNPA / Navi Mumbai  
 **Mandatory transport modes:** Maritime, Road and Air
@@ -515,11 +515,12 @@ The following documents are the controlling research inputs. They remain on the 
 
 ---
 
-## 15. Step 8 implementation
+## 15. Implementation records
 
-The initial fictional manufacturer and supplier network is implemented in
+The fictional manufacturer and supplier network from Step 8 is documented in
 [VoltEdge Motors and Synthetic Supplier Network](voltedge-synthetic-company-and-suppliers.md).
-That document records the fictional company roster, six material definitions,
-supplier offers, backup alternatives, synthetic assumptions, provenance and
-seed verification. The seed creates no facilities or operational records;
-those are deferred to Step 9.
+Facilities, transport routes and operational records from Steps 9 and 10 are
+documented in [VoltEdge Facilities, Transport and Operations](voltedge-facilities-transport-and-operations.md).
+The full 12-step completion ledger, validation evidence, implementation
+boundaries and next-phase gates are recorded in the
+[Phase 1 Implementation Close-out](phase-1-implementation-closeout.md).
