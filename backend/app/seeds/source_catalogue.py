@@ -392,7 +392,10 @@ SOURCE_CATALOGUE: tuple[SourceCatalogueEntry, ...] = (
                 "No sampled event was within the pilot box or 250 km of either port.",
                 "The nearest sampled event was about 1,692 km from Kamarajar.",
                 "The sampled point geometry is not an authoritative impact boundary.",
-                "All tested timestamps were timezone-naive; timezone convention remains unresolved.",
+                (
+                    "All tested timestamps were timezone-naive; "
+                    "timezone convention remains unresolved."
+                ),
             ],
             approval_gates=[
                 "Preserve model uncertainty/disclaimer and required attribution.",
@@ -441,7 +444,10 @@ SOURCE_CATALOGUE: tuple[SourceCatalogueEntry, ...] = (
             ],
             approval_gates=[
                 "Clarify recurring automated retrieval and retention.",
-                "Clarify derived summaries, dashboard display, republication and third-party content.",
+                (
+                    "Clarify derived summaries, dashboard display, republication "
+                    "and third-party content."
+                ),
             ],
         ),
     ),
@@ -483,7 +489,10 @@ SOURCE_CATALOGUE: tuple[SourceCatalogueEntry, ...] = (
                 "Monthly aggregate values are not real-time port activity or manifests.",
                 "Commodity table totals cover all major ports, not a Chennai/Kamarajar "
                 "port-by-material cross-tab.",
-                "A 13-label duplicate diagnostic remains unresolved for alternate-layout extraction.",
+                (
+                    "A 13-label duplicate diagnostic remains unresolved for "
+                    "alternate-layout extraction."
+                ),
             ],
             approval_gates=[
                 "Reconcile the alternate-layout 13-label diagnostic before relying on that path.",

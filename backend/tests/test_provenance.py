@@ -1,7 +1,7 @@
 """Tests for provenance semantic validation and evidence lineage."""
 
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -12,11 +12,11 @@ from sqlalchemy.orm import Session
 from app.models.enums import ProvenanceInputRole, ProvenanceType
 from app.models.provenance import ProvenanceInput
 from app.models.sources import SourceRecord, SourceRegistry, SourceSnapshot
+from app.seeds.source_catalogue import seed_source_registry
 from app.services.provenance import (
     create_data_provenance,
     link_provenance_input,
 )
-from app.seeds.source_catalogue import seed_source_registry
 
 RUN_DATABASE_MIGRATION_TESTS = os.getenv("RUN_DATABASE_MIGRATION_TESTS") == "1"
 pytestmark = pytest.mark.skipif(
@@ -53,7 +53,7 @@ def test_real_provenance_requires_a_matching_source_record() -> None:
         snapshot = SourceSnapshot(
             id=uuid4(),
             source_id=source.id,
-            retrieved_at=datetime.now(timezone.utc),
+            retrieved_at=datetime.now(UTC),
             original_url=source.official_url,
             media_type="application/json",
         )

@@ -1,7 +1,7 @@
 """Validated creation and lineage helpers for record-level provenance."""
 
 from collections import defaultdict, deque
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -99,7 +99,7 @@ def create_data_provenance(
         provenance_type in GENERATED_PROVENANCE_TYPES
         or provenance_type == ProvenanceType.USER_ASSUMPTION
     ):
-        generated_at = datetime.now(timezone.utc)
+        generated_at = datetime.now(UTC)
 
     provenance = DataProvenance(
         id=uuid4(),
