@@ -355,6 +355,7 @@ class UsgsMcs2026Connector:
                         elif http_status != 200:
                             error_code = f"HTTP_{http_status}"
                             error_message = f"Expected HTTP 200, received {http_status}."
+                            break
                         else:
                             declared_length = response.headers.get("Content-Length")
                             if declared_length:
