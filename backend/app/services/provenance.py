@@ -11,7 +11,6 @@ from app.models.enums import ProvenanceInputRole, ProvenanceType
 from app.models.provenance import DataProvenance, ProvenanceInput
 from app.models.sources import SourceRecord
 
-
 REAL_PROVENANCE_TYPES = frozenset(
     {
         ProvenanceType.REAL_OBSERVED,
