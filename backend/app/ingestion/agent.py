@@ -19,7 +19,8 @@ from app.models.ingestion import SourceIngestionAttempt, SourceIngestionRun
 from app.models.sources import SourceRecord, SourceRegistry, SourceSnapshot
 from app.services.provenance import create_data_provenance
 
-from .connectors.ourairports import PARSER_VERSION, OurAirportsConnector
+from .connectors.ourairports import OurAirportsConnector
+from .connectors.usgs_mcs_2026 import UsgsMcs2026Connector
 from .contracts import (
     ConnectorCollectionError,
     ResourceAttempt,
@@ -55,7 +56,10 @@ class MonitoringAndDiscoveryAgent:
     ) -> None:
         self.session_factory = session_factory
         self.storage_root = storage_root or get_settings().resolved_source_storage_path
-        self.connectors = connectors or {"OURAIRPORTS": OurAirportsConnector()}
+        self.connectors = connectors if connectors is not None else {
+            "OURAIRPORTS": OurAirportsConnector(),
+            "USGS_MCS_2026": UsgsMcs2026Connector(),
+        }
 
     def check_source(self, source_code: str) -> EligibilityResult:
         code = source_code.strip().upper()
@@ -120,7 +124,8 @@ class MonitoringAndDiscoveryAgent:
             eligibility = evaluate_source_eligibility(
                 source, allow_network=allow_network
             )
-            if code not in self.connectors:
+            connector = self.connectors.get(code)
+            if connector is None:
                 eligibility = EligibilityResult(
                     eligible=False,
                     reasons=eligibility.reasons
@@ -161,7 +166,7 @@ class MonitoringAndDiscoveryAgent:
                 session.commit()
 
             try:
-                collection = self.connectors[code].collect(on_attempt=record_attempt)
+                collection = connector.collect(on_attempt=record_attempt)
                 with session.begin():
                     counts = self._persist_resources(
                         session,
@@ -169,6 +174,8 @@ class MonitoringAndDiscoveryAgent:
                         run_id=run_id,
                         resources=collection.resources,
                         records=collection.records,
+                        expected_provenance_type=connector.provenance_type,
+                        parser_version=connector.parser_version,
                     )
                     active_run = session.get(SourceIngestionRun, run_id)
                     active_run.status = (
@@ -189,7 +196,7 @@ class MonitoringAndDiscoveryAgent:
                     active_run.duplicate_count = counts["duplicate_count"]
                     active_run.result_summary = {
                         "connector": code,
-                        "parser_version": PARSER_VERSION,
+                        "parser_version": connector.parser_version,
                         "datasets": counts["datasets"],
                         "warnings": list(collection.warnings),
                     }
@@ -206,6 +213,8 @@ class MonitoringAndDiscoveryAgent:
                             run_id=run_id,
                             resources=exc.partial_resources,
                             records=(),
+                            expected_provenance_type=connector.provenance_type,
+                            parser_version=connector.parser_version,
                         )
                         active_run = session.get(SourceIngestionRun, run_id)
                         active_run.status = (
@@ -220,6 +229,7 @@ class MonitoringAndDiscoveryAgent:
                         active_run.error_message = str(exc)[:1000]
                         active_run.result_summary = {
                             "connector": code,
+                            "parser_version": connector.parser_version,
                             "partial_resources_saved": counts["datasets"],
                             "records_persisted": 0,
                         }
@@ -253,6 +263,8 @@ class MonitoringAndDiscoveryAgent:
         run_id: UUID,
         resources: tuple[RetrievedResource, ...],
         records: tuple[SourceRecordDraft, ...],
+        expected_provenance_type: ProvenanceType,
+        parser_version: str,
     ) -> dict:
         records_by_resource: dict[str, list[SourceRecordDraft]] = {}
         for draft in records:
@@ -276,22 +288,28 @@ class MonitoringAndDiscoveryAgent:
             if is_new_snapshot:
                 storage_uri = self._store_resource(source.code, resource)
                 metadata = {
+                    **(resource.metadata or {}),
                     "dataset_key": resource.resource_key,
                     "ingestion_run_id": str(run_id),
-                    "parser_version": PARSER_VERSION,
+                    "parser_version": parser_version,
                     "initial_parse_state": (
                         "PARSED" if resource_records else "NOT_PARSED"
                     ),
                     "initial_selected_record_count": len(resource_records),
                     "etag": resource.etag,
                     "last_modified": resource.last_modified,
-                    "licence": "Public domain (publisher statement)",
-                    "licence_url": "https://ourairports.com/data/",
-                    "source_limitations": [
-                        "Community-maintained reference data; no accuracy or fitness guarantee.",
-                        "Not airport operations or live runway availability.",
-                    ],
                 }
+                if source.code == "OURAIRPORTS":
+                    metadata.update(
+                        {
+                            "licence": "Public domain (publisher statement)",
+                            "licence_url": "https://ourairports.com/data/",
+                            "source_limitations": [
+                                "Community-maintained reference data; no accuracy or fitness guarantee.",
+                                "Not airport operations or live runway availability.",
+                            ],
+                        }
+                    )
                 publisher_updated_at = None
                 if resource.last_modified:
                     try:
@@ -310,6 +328,7 @@ class MonitoringAndDiscoveryAgent:
                     retrieved_at=resource.retrieved_at,
                     original_url=resource.url,
                     publisher_updated_at=publisher_updated_at,
+                    dataset_version=resource.dataset_version,
                     content_hash=resource.sha256,
                     media_type=resource.media_type,
                     content_encoding=resource.content_encoding or "identity",
@@ -326,9 +345,10 @@ class MonitoringAndDiscoveryAgent:
 
             inserted_for_resource = 0
             for draft in resource_records:
-                if draft.provenance_type != ProvenanceType.STATIC_REFERENCE:
+                if draft.provenance_type != expected_provenance_type:
                     raise ValueError(
-                        "OurAirports records must use STATIC_REFERENCE provenance."
+                        f"{source.code} records must use "
+                        f"{expected_provenance_type.value} provenance."
                     )
 
                 existing_record_id = session.scalar(
@@ -349,6 +369,8 @@ class MonitoringAndDiscoveryAgent:
                     record_locator=draft.record_locator,
                     original_url=resource.url,
                     retrieved_at=resource.retrieved_at,
+                    reporting_period_start=draft.reporting_period_start,
+                    reporting_period_end=draft.reporting_period_end,
                     raw_payload=draft.raw_payload,
                     record_hash=draft.record_hash,
                     parser_version=draft.parser_version,
@@ -361,8 +383,9 @@ class MonitoringAndDiscoveryAgent:
                     source_id=source.id,
                     source_record_id=source_record.id,
                     notes=(
-                        "Static OurAirports reference row; it does not establish "
-                        "current airport or landing-surface operational status."
+                        draft.provenance_notes
+                        or f"{source.code} source record with "
+                        f"{draft.provenance_type.value} provenance."
                     ),
                 )
                 record_count += 1
