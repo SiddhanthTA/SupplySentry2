@@ -8,7 +8,7 @@ quotes, capacities or market benchmarks.
 from collections import Counter
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any, TypeVar
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -35,7 +35,6 @@ DATASET_CODE = "VOLTEDGE_BASELINE_V1"
 GENERATOR_NAME = "supplysentry_phase1_synthetic_seed"
 GENERATOR_VERSION = "1.0.0"
 
-ModelT = TypeVar("ModelT", bound=Base)
 
 
 @dataclass(frozen=True, slots=True)
@@ -398,7 +397,7 @@ def _synthetic_provenance(
     )
 
 
-def _get_or_create(
+def _get_or_create[ModelT: Base](
     session: Session,
     model: type[ModelT],
     *,
