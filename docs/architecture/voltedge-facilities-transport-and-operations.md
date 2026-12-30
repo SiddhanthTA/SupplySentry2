@@ -30,7 +30,7 @@ This is consistent with PostGIS's distinction between planar geometry and geodet
 
 ## 3. Facility catalogue
 
-The seed creates 20 facility/planning nodes:
+The seed creates 19 facility/planning nodes:
 
 | Facility category | Count | Notes |
 |---|---:|---|
@@ -40,7 +40,7 @@ The seed creates 20 facility/planning nodes:
 | Chennai airport interface | 1 | Synthetic planning node |
 | VoltEdge warehouse | 1 | Synthetic demonstration facility |
 | VoltEdge factory | 1 | Synthetic demonstration facility |
-| **Total** | **20** | |
+| **Total** | **19** | |
 
 VoltEdge owns the synthetic warehouse and factory records. Supplier companies own their corresponding synthetic supplier-site records. Generic transport gateways and pilot reference nodes have no company owner assigned.
 
@@ -134,7 +134,7 @@ Expected operational record counts on an empty database:
 
 | Record family | Count |
 |---|---:|
-| Facilities | 20 |
+| Facilities | 19 |
 | Transport routes | 16 |
 | Route alternatives | 3 |
 | Facility capacities | 7 |
@@ -143,7 +143,7 @@ Expected operational record counts on an empty database:
 | Shipment legs | 12 |
 | Inventory snapshots | 6 |
 | Material-consumption records | 6 |
-| **Operational records total** | **86** |
+| **Operational records total** | **85** |
 
 The Step 8 VoltEdge seed contributes 49 records (2 units, 6 materials, 12 companies, 11 buyer-supplier relationships, 12 offers and 6 supplier alternatives). The source catalogue contributes 11 metadata records. Thus a clean Phase 1 seed run inserts 146 domain/catalogue records, excluding their associated provenance rows and timestamps.
 

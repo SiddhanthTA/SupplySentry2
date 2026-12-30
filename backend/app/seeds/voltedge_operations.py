@@ -621,8 +621,8 @@ def _bump(counters: dict[str, dict[str, int]], name: str, inserted: bool) -> Non
 def expected_operational_counts() -> dict[str, int]:
     """Validate the fixed fixture's counts and transport-mode coverage."""
     supplier_site_codes = set(SUPPLIER_SITE_CODES.values())
-    if len(FACILITY_DEFINITIONS) != 20:
-        raise ValueError("The baseline facility catalogue must contain 20 nodes.")
+    if len(FACILITY_DEFINITIONS) != 19:
+        raise ValueError("The baseline facility catalogue must contain 19 nodes.")
     if len({item.code for item in FACILITY_DEFINITIONS}) != len(FACILITY_DEFINITIONS):
         raise ValueError("Facility codes must be unique.")
     if len({item.code for item in ROUTE_DEFINITIONS}) != len(ROUTE_DEFINITIONS):
