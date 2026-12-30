@@ -1,7 +1,7 @@
 """Validated creation and lineage helpers for record-level provenance."""
 
 from collections import defaultdict, deque
-from datetime import UTC, datetime
+from datetime import datetime, UTC
 from typing import Any
 from uuid import UUID, uuid4
 

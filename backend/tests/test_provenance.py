@@ -1,7 +1,7 @@
 """Tests for provenance semantic validation and evidence lineage."""
 
 import os
-from datetime import UTC, datetime
+from datetime import datetime, UTC
 from uuid import uuid4
 
 import pytest
@@ -64,7 +64,7 @@ def test_real_provenance_requires_a_matching_source_record() -> None:
             id=uuid4(),
             source_id=source.id,
             snapshot_id=snapshot.id,
-            retrieved_at=datetime.now(timezone.utc),
+            retrieved_at=datetime.now(UTC),
             raw_payload={"fixture": "synthetic test payload"},
         )
         session.add(source_record)
