@@ -36,14 +36,44 @@ HEADERS = (
 )
 
 ROWS = [
-    ("LITHIUM", "World Mine Production and Reserves", "Lithium", "Australia", "Production", "Mine production", "metric tons", "2025", "88,000", "E", "Yes", "Estimated"),
-    ("NICKEL", "World Mine Production and Reserves", "Nickel", "Indonesia", "Production", "Mine production", "metric tons", "2025", "2,400,000", "E", "Yes", "Estimated"),
-    ("COBALT", "World Mine Production and Reserves", "Cobalt", "Congo (Kinshasa)", "Production", "Mine production", "metric tons", "2025", "220,000", "E", "Yes", "Estimated"),
-    ("GRAPHITE", "World Mine Production and Reserves", "Graphite (natural)", "China", "Production", "Mine production", "metric tons", "2025", "1,300,000", "E", "Yes", "Estimated"),
-    ("COPPER", "World Mine Production and Reserves", "Copper", "Chile", "Production", "Mine production", "thousand metric tons", "2025", "5.3", "E", "Yes", "Estimated"),
-    ("RARE EARTHS", "World Mine Production and Reserves", "Rare earths", "China", "Production", "Mine production", "metric tons", "2025", "270,000", "E", "Yes", "Estimated"),
-    ("LITHIUM", "Salient Statistics—United States", "Lithium", "United States", "Consumption", "Apparent consumption", "metric tons", "2025", "W", "Withheld", "Yes", ""),
-    ("LITHIUM", "World Mine Production and Reserves", "Lithium", "Canada", "Reserves", "Reserves", "metric tons", "2025", "NA", "", "Yes", ""),
+    (
+        "LITHIUM", "World Mine Production and Reserves", "Lithium", "Australia",
+        "Production", "Mine production", "metric tons", "2025", "88,000", "E", "Yes",
+        "Estimated",
+    ),
+    (
+        "NICKEL", "World Mine Production and Reserves", "Nickel", "Indonesia",
+        "Production", "Mine production", "metric tons", "2025", "2,400,000", "E", "Yes",
+        "Estimated",
+    ),
+    (
+        "COBALT", "World Mine Production and Reserves", "Cobalt", "Congo (Kinshasa)",
+        "Production", "Mine production", "metric tons", "2025", "220,000", "E", "Yes",
+        "Estimated",
+    ),
+    (
+        "GRAPHITE", "World Mine Production and Reserves", "Graphite (natural)", "China",
+        "Production", "Mine production", "metric tons", "2025", "1,300,000", "E", "Yes",
+        "Estimated",
+    ),
+    (
+        "COPPER", "World Mine Production and Reserves", "Copper", "Chile", "Production",
+        "Mine production", "thousand metric tons", "2025", "5.3", "E", "Yes", "Estimated",
+    ),
+    (
+        "RARE EARTHS", "World Mine Production and Reserves", "Rare earths", "China",
+        "Production", "Mine production", "metric tons", "2025", "270,000", "E", "Yes",
+        "Estimated",
+    ),
+    (
+        "LITHIUM", "Salient Statistics—United States", "Lithium", "United States",
+        "Consumption", "Apparent consumption", "metric tons", "2025", "W", "Withheld",
+        "Yes", "",
+    ),
+    (
+        "LITHIUM", "World Mine Production and Reserves", "Lithium", "Canada", "Reserves",
+        "Reserves", "metric tons", "2025", "NA", "", "Yes", "",
+    ),
 ]
 
 
