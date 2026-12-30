@@ -34,7 +34,6 @@ from app.models.ingestion import SourceIngestionAttempt, SourceIngestionRun
 from app.models.provenance import DataProvenance
 from app.models.sources import SourceRecord, SourceRegistry, SourceSnapshot
 
-
 RUN_DATABASE_MIGRATION_TESTS = os.getenv("RUN_DATABASE_MIGRATION_TESTS") == "1"
 
 

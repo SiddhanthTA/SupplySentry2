@@ -43,10 +43,7 @@ jobs:
         run: python -m pip install -r backend/requirements-dev.txt
 
       - name: Lint backend
-        run: |
-          ruff check --fix backend/tests/test_agent_ingestion.py
-          git diff -- backend/tests/test_agent_ingestion.py
-          ruff check backend
+        run: ruff check backend
 
       - name: Apply database migrations
         working-directory: backend
