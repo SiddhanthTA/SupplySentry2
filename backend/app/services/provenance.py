@@ -1,7 +1,6 @@
 """Validated creation and lineage helpers for record-level provenance."""
 
-import datetime as dt
-from collections import defaultdict, deque
+from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -40,7 +39,7 @@ def create_data_provenance(
     provenance_type: ProvenanceType,
     source_id: UUID | None = None,
     source_record_id: UUID | None = None,
-    generated_at: dt.datetime | None = None,
+    generated_at: datetime | None = None,
     generator_name: str | None = None,
     generator_version: str | None = None,
     assumptions: dict[str, Any] | None = None,
@@ -99,7 +98,7 @@ def create_data_provenance(
         provenance_type in GENERATED_PROVENANCE_TYPES
         or provenance_type == ProvenanceType.USER_ASSUMPTION
     ):
-        generated_at = dt.datetime.now(dt.UTC)
+        generated_at = datetime.now(UTC)
 
     provenance = DataProvenance(
         id=uuid4(),
@@ -155,20 +154,20 @@ def link_provenance_input(
             ProvenanceInput.input_provenance_id,
         )
     ).all()
-    adjacency: dict[UUID, list[UUID]] = defaultdict(list)
+    adjacency: dict[UUID, list[UUID]] = {}
     for current_output, current_input in edges:
-        adjacency[current_output].append(current_input)
+        adjacency.setdefault(current_output, []).append(current_input)
 
-    pending = deque([input_provenance_id])
+    pending = [input_provenance_id]
     visited: set[UUID] = set()
     while pending:
-        current = pending.popleft()
+        current = pending.pop()
         if current == output_provenance_id:
             raise ValueError("This provenance input would create a lineage cycle")
         if current in visited:
             continue
         visited.add(current)
-        pending.extend(adjacency[current])
+        pending.extend(adjacency.get(current, ()))
 
     link = ProvenanceInput(
         id=uuid4(),
