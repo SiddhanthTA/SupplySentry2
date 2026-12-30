@@ -305,7 +305,8 @@ class MonitoringAndDiscoveryAgent:
                             "licence": "Public domain (publisher statement)",
                             "licence_url": "https://ourairports.com/data/",
                             "source_limitations": [
-                                "Community-maintained reference data; no accuracy or fitness guarantee.",
+                                "Community-maintained reference data; no accuracy or "
+                                "fitness guarantee.",
                                 "Not airport operations or live runway availability.",
                             ],
                         }
