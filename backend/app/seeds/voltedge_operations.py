@@ -36,12 +36,12 @@ from app.models.operations import (
 )
 from app.models.provenance import DataProvenance
 from app.models.reference import Company, Facility, Material, Unit
-from app.services.provenance import create_data_provenance
 from app.seeds.voltedge_network import (
     MANUFACTURER,
     MATERIAL_DEFINITIONS,
     SUPPLIER_COMPANIES,
 )
+from app.services.provenance import create_data_provenance
 
 DATASET_CODE = "VOLTEDGE_OPERATIONS_V1"
 GENERATOR_NAME = "supplysentry_phase1_synthetic_seed"
@@ -643,7 +643,7 @@ def expected_operational_counts() -> dict[str, int]:
         if not shipment.route_codes:
             raise ValueError(f"{shipment.code} must contain at least one route leg.")
         selected_routes = [route_by_code[code] for code in shipment.route_codes]
-        for previous, following in zip(selected_routes, selected_routes[1:]):
+        for previous, following in zip(selected_routes, selected_routes[1:], strict=False):
             if previous.destination_code != following.origin_code:
                 raise ValueError(f"{shipment.code} has a disconnected route sequence.")
         expected_origin = SUPPLIER_SITE_CODES[shipment.supplier_company_code]
