@@ -17,9 +17,13 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from app.models.network import TransportRoute
 from app.models.reference import Facility
-from app.spatial.geometry import facilities_within_radius, routes_intersecting_bbox
+from app.spatial.geometry import (
+    facilities_within_radius,
+    routes_intersecting_bbox,
+)
 
 RUN_DATABASE_MIGRATION_TESTS = os.getenv("RUN_DATABASE_MIGRATION_TESTS") == "1"
+INITIAL_MIGRATION_REVISION = "20261230_01"
 MIGRATION_REVISION = "20261230_02"
 
 EXPECTED_TABLES = {
@@ -223,7 +227,7 @@ def test_revision_file_is_an_explicit_historical_migration() -> None:
     )
     migration_source = migration_path.read_text(encoding="utf-8")
 
-    assert f'revision: str = "{MIGRATION_REVISION}"' in migration_source
+    assert f'revision: str = "{INITIAL_MIGRATION_REVISION}"' in migration_source
     assert "Base.metadata.create_all" not in migration_source
     assert "from app.models import" not in migration_source
 
@@ -245,7 +249,7 @@ def test_facility_geography_gist_expression_index_exists(
             )
         ).scalar_one()
 
-    assert "USING gist" in index_definition.lower()
+    assert "using gist" in index_definition.lower()
     assert "::geography" in index_definition.lower()
 
 

@@ -120,7 +120,7 @@ class TransportRoute(TimestampMixin, Base):
             "(route_geometry IS NOT NULL AND geometry_quality IS NOT NULL "
             "AND geometry_provenance_id IS NOT NULL)",
             name="ck_transport_routes_geometry_metadata_complete",
-        )
+        ),
         CheckConstraint(
             "route_geometry IS NULL OR (NOT ST_IsEmpty(route_geometry) "
             "AND ST_XMin(Box3D(route_geometry)) BETWEEN -180 AND 180 "
