@@ -1,7 +1,7 @@
 """Validated creation and lineage helpers for record-level provenance."""
 
-import datetime as dt
 from collections import defaultdict, deque
+import datetime as dt
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -40,7 +40,7 @@ def create_data_provenance(
     provenance_type: ProvenanceType,
     source_id: UUID | None = None,
     source_record_id: UUID | None = None,
-    generated_at: datetime | None = None,
+    generated_at: dt.datetime | None = None,
     generator_name: str | None = None,
     generator_version: str | None = None,
     assumptions: dict[str, Any] | None = None,
