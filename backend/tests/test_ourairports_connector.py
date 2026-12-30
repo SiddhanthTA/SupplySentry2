@@ -126,6 +126,39 @@ def test_parser_selects_six_airports_and_linked_landing_surfaces() -> None:
     assert all(record.provenance_type == ProvenanceType.STATIC_REFERENCE for record in records)
 
 
+def test_parser_ignores_foreign_local_code_collision_with_chennai_iata() -> None:
+    bodies = fixture_bodies()
+    rows = list(csv.DictReader(io.StringIO(bodies["airports"].decode("utf-8"))))
+    rows.append(
+        {
+            "id": "999",
+            "ident": "AYMQ",
+            "type": "small_airport",
+            "name": "Malam Airport",
+            "latitude_deg": "-8.7",
+            "longitude_deg": "143.7",
+            "iso_country": "PG",
+            "iso_region": "PG-WPD",
+            "icao_code": "AYMQ",
+            "gps_code": "AYMQ",
+            "iata_code": "MQO",
+            "local_code": "MAA",
+        }
+    )
+    bodies["airports"] = _csv_bytes(AIRPORT_HEADERS, rows)
+
+    records = parse_ourairports_resources(make_resources(bodies))
+    chennai = next(
+        record for record in records
+        if record.resource_key == "airports"
+        and record.raw_payload["ident"] == "VOMM"
+    )
+
+    assert chennai.raw_payload["name"] == "Synthetic Airport 1"
+    assert "matched_by=ident+icao_code+gps_code" in chennai.record_locator
+    assert all(record.raw_payload.get("id") != "999" for record in records)
+
+
 def test_ins_dega_is_matched_by_icao_or_gps_not_ident_alone() -> None:
     records = parse_ourairports_resources(make_resources())
     vovz = next(
