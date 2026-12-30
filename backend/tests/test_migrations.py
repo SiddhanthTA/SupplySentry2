@@ -24,7 +24,7 @@ from app.spatial.geometry import (
 
 RUN_DATABASE_MIGRATION_TESTS = os.getenv("RUN_DATABASE_MIGRATION_TESTS") == "1"
 INITIAL_MIGRATION_REVISION = "20261230_01"
-MIGRATION_REVISION = "20261230_02"
+MIGRATION_REVISION = "20261230_03"
 
 EXPECTED_TABLES = {
     "companies",
@@ -47,6 +47,8 @@ EXPECTED_TABLES = {
     "supplier_material_offers",
     "transport_routes",
     "units",
+    "source_ingestion_runs",
+    "source_ingestion_attempts",
 }
 
 pytestmark = pytest.mark.skipif(
@@ -77,7 +79,7 @@ def test_alembic_is_at_expected_head(database_engine: Engine) -> None:
     assert revision == MIGRATION_REVISION
 
 
-def test_all_phase_one_tables_exist(database_engine: Engine) -> None:
+def test_all_phase_one_and_ingestion_tables_exist(database_engine: Engine) -> None:
     actual_tables = set(inspect(database_engine).get_table_names())
 
     assert EXPECTED_TABLES.issubset(actual_tables), EXPECTED_TABLES - actual_tables
@@ -519,3 +521,24 @@ def test_postgis_rejects_empty_and_out_of_range_geometries(
                         )
         finally:
             transaction.rollback()
+
+
+
+def test_ingestion_tables_have_foreign_keys_and_indexes(database_engine: Engine) -> None:
+    inspector = inspect(database_engine)
+    run_foreign_keys = inspector.get_foreign_keys("source_ingestion_runs")
+    attempt_foreign_keys = inspector.get_foreign_keys("source_ingestion_attempts")
+    run_indexes = {
+        item["name"] for item in inspector.get_indexes("source_ingestion_runs")
+    }
+    attempt_indexes = {
+        item["name"] for item in inspector.get_indexes("source_ingestion_attempts")
+    }
+
+    assert any(item["referred_table"] == "source_registry" for item in run_foreign_keys)
+    assert any(
+        item["referred_table"] == "source_ingestion_runs"
+        for item in attempt_foreign_keys
+    )
+    assert "ix_source_ingestion_runs_source_started" in run_indexes
+    assert "ix_source_ingestion_attempts_run" in attempt_indexes

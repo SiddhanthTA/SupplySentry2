@@ -1,5 +1,6 @@
 """Import and register every SQLAlchemy model for Alembic metadata discovery."""
 
+from app.models.ingestion import SourceIngestionAttempt, SourceIngestionRun
 from app.models.network import FacilityCapacity, RouteAlternative, TransportRoute
 from app.models.operations import (
     InventorySnapshot,
@@ -31,6 +32,8 @@ __all__ = [
     "Scenario",
     "Shipment",
     "ShipmentLeg",
+    "SourceIngestionAttempt",
+    "SourceIngestionRun",
     "SourceRecord",
     "SourceRegistry",
     "SourceSnapshot",

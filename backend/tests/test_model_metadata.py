@@ -8,6 +8,8 @@ from app.db.base import Base
 from app.models import (
     DataProvenance,
     Facility,
+    SourceIngestionAttempt,
+    SourceIngestionRun,
     SourceRecord,
     SourceSnapshot,
     SupplierAlternative,
@@ -36,10 +38,12 @@ EXPECTED_TABLES = {
     "source_records",
     "data_provenance",
     "provenance_inputs",
+    "source_ingestion_runs",
+    "source_ingestion_attempts",
 }
 
 
-def test_all_phase_one_tables_are_registered() -> None:
+def test_all_phase_one_and_ingestion_tables_are_registered() -> None:
     assert set(Base.metadata.tables) == EXPECTED_TABLES
 
 
@@ -189,3 +193,19 @@ def test_spatial_indexes_and_wgs84_integrity_constraints_are_registered() -> Non
     assert "idx_facilities_location_geography" in facility_indexes
     assert "ck_facilities_location_wgs84_bounds" in facility_constraints
     assert "ck_transport_routes_geometry_wgs84_bounds" in route_constraints
+
+
+
+def test_ingestion_run_and_attempt_metadata_are_registered() -> None:
+    run_columns = SourceIngestionRun.__table__.c
+    attempt_columns = SourceIngestionAttempt.__table__.c
+
+    assert {
+        "status", "trigger_type", "requested_at", "started_at",
+        "completed_at", "attempt_count", "snapshot_count", "record_count",
+        "result_summary",
+    }.issubset(run_columns.keys())
+    assert {
+        "resource_key", "attempt_number", "status", "http_status",
+        "response_sha256", "response_bytes", "error_code",
+    }.issubset(attempt_columns.keys())

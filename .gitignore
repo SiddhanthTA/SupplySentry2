@@ -36,7 +36,8 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 
-# Local database / logs
+# Local database / logs / downloaded source snapshots
 *.log
 *.sqlite3
 *.db
+/data/source-snapshots/

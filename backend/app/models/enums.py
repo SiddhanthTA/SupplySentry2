@@ -201,3 +201,28 @@ class ProvenanceInputRole(StrEnum):
     SCENARIO_ASSUMPTION = "SCENARIO_ASSUMPTION"
     MODEL_INPUT = "MODEL_INPUT"
     OTHER = "OTHER"
+
+
+class IngestionRunStatus(StrEnum):
+    RUNNING = "RUNNING"
+    SUCCEEDED = "SUCCEEDED"
+    SUCCEEDED_EMPTY = "SUCCEEDED_EMPTY"
+    UNCHANGED = "UNCHANGED"
+    PARTIAL = "PARTIAL"
+    FAILED = "FAILED"
+    BLOCKED = "BLOCKED"
+
+
+class IngestionAttemptStatus(StrEnum):
+    SUCCEEDED = "SUCCEEDED"
+    RETRYABLE_FAILURE = "RETRYABLE_FAILURE"
+    RATE_LIMITED = "RATE_LIMITED"
+    TIMED_OUT = "TIMED_OUT"
+    FAILED = "FAILED"
+
+
+class IngestionTriggerType(StrEnum):
+    CLI = "CLI"
+    API = "API"
+    SCHEDULED = "SCHEDULED"
+    TEST = "TEST"

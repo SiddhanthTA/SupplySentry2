@@ -24,6 +24,14 @@ class Settings(BaseSettings):
         "@localhost:5433/supplysentry2"
     )
     cors_origins: list[str] = ["http://localhost:5173"]
+    source_storage_path: Path = Path("data/source-snapshots")
+
+    @property
+    def resolved_source_storage_path(self) -> Path:
+        """Resolve relative snapshot paths from the repository root."""
+        if self.source_storage_path.is_absolute():
+            return self.source_storage_path
+        return (PROJECT_ROOT / self.source_storage_path).resolve()
 
 
 @lru_cache
