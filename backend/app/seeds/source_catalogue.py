@@ -556,7 +556,7 @@ SOURCE_CATALOGUE: tuple[SourceCatalogueEntry, ...] = (
         terms_url="https://www.usgs.gov/data/mineral-commodity-summaries-2026-data-release",
         source_metadata=_metadata(
             role="Annual production and reserve benchmark for selected EV material groups",
-            modes=["CROSS_MODE"],
+            modes=["MARITIME", "ROAD", "AIR"],
             evidence=(
                 "CSV integrity hash matched the Stage C manifest; 8,886 rows and "
                 "12 columns parsed, including 817 selected rows for six material groups."

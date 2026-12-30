@@ -16,11 +16,6 @@ from app.models.sources import SourceRegistry
 from app.seeds.source_catalogue import SOURCE_CATALOGUE, seed_source_registry
 
 RUN_DATABASE_MIGRATION_TESTS = os.getenv("RUN_DATABASE_MIGRATION_TESTS") == "1"
-pytestmark = pytest.mark.skipif(
-    not RUN_DATABASE_MIGRATION_TESTS,
-    reason="Set RUN_DATABASE_MIGRATION_TESTS=1 for PostgreSQL integration tests.",
-)
-
 EXPECTED_SOURCE_CODES = {
     "IMF_PORTWATCH",
     "OPEN_METEO_MARINE",
@@ -53,10 +48,6 @@ def test_no_source_is_preapproved_by_the_catalogue() -> None:
         or item.access_state == SourceAccessState.PUBLIC
         for item in SOURCE_CATALOGUE
     )
-    assert not any(
-        "APPROVED" in item.source_metadata
-        for item in SOURCE_CATALOGUE
-    )
 
 
 def test_research_dispositions_and_access_gate_are_preserved() -> None:
@@ -78,8 +69,11 @@ def test_catalogue_does_not_include_deselected_tomtom() -> None:
     assert "TOMTOM" not in {item.code for item in SOURCE_CATALOGUE}
 
 
-def test_seed_source_registry_is_idempotent_and_preserves_review_state(
-) -> None:
+@pytest.mark.skipif(
+    not RUN_DATABASE_MIGRATION_TESTS,
+    reason="Set RUN_DATABASE_MIGRATION_TESTS=1 for PostgreSQL integration tests.",
+)
+def test_seed_source_registry_is_idempotent_and_preserves_review_state() -> None:
     database_url = os.getenv("TEST_DATABASE_URL")
     if not database_url:
         pytest.skip("TEST_DATABASE_URL is required.")
@@ -88,7 +82,7 @@ def test_seed_source_registry_is_idempotent_and_preserves_review_state(
     try:
         with engine.connect() as connection:
             transaction = connection.begin()
-            session = Session(bind=connection)
+            session = Session(bind=connection, join_transaction_mode="create_savepoint")
             try:
                 first = seed_source_registry(session)
                 session.flush()

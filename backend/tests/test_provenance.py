@@ -9,12 +9,8 @@ import sqlalchemy as sa
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models.enums import (
-    IntegrationApprovalStatus,
-    ProvenanceInputRole,
-    ProvenanceType,
-)
-from app.models.provenance import DataProvenance, ProvenanceInput
+from app.models.enums import ProvenanceInputRole, ProvenanceType
+from app.models.provenance import ProvenanceInput
 from app.models.sources import SourceRecord, SourceRegistry, SourceSnapshot
 from app.services.provenance import (
     create_data_provenance,
@@ -37,12 +33,12 @@ def _database_session():
     engine = sa.create_engine(database_url, pool_pre_ping=True)
     connection = engine.connect()
     transaction = connection.begin()
-    session = Session(bind=connection)
+    session = Session(bind=connection, join_transaction_mode="create_savepoint")
     return engine, connection, transaction, session
 
 
 def test_real_provenance_requires_a_matching_source_record() -> None:
-    engine, _connection, transaction, session = _database_session()
+    engine, connection, transaction, session = _database_session()
     try:
         seed_source_registry(session)
         session.flush()
