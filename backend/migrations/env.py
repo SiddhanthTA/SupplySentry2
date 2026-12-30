@@ -16,6 +16,24 @@ settings = get_settings()
 config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
 target_metadata = Base.metadata
 
+# These tables are owned by the PostGIS extensions, not by SupplySentry2.
+# Alembic must not propose dropping them because they are intentionally absent
+# from the application's ORM metadata.
+POSTGIS_MANAGED_TABLES = {"spatial_ref_sys", "layer", "topology"}
+
+
+def include_object(
+    obj: object,
+    name: str,
+    type_: str,
+    reflected: bool,
+    compare_to: object | None,
+) -> bool:
+    """Exclude extension-managed PostGIS tables from application schema diffs."""
+    if type_ == "table" and reflected and name in POSTGIS_MANAGED_TABLES:
+        return False
+    return True
+
 
 def run_migrations_offline() -> None:
     url = config.get_main_option("sqlalchemy.url")
@@ -25,6 +43,7 @@ def run_migrations_offline() -> None:
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
         compare_type=True,
+        include_object=include_object,
     )
 
     with context.begin_transaction():
@@ -43,6 +62,7 @@ def run_migrations_online() -> None:
             connection=connection,
             target_metadata=target_metadata,
             compare_type=True,
+            include_object=include_object,
         )
 
         with context.begin_transaction():

@@ -15,7 +15,6 @@ from app.models import (
 )
 from app.models.enums import ProvenanceType, TransportMode
 
-
 EXPECTED_TABLES = {
     "companies",
     "facilities",
@@ -161,6 +160,14 @@ def test_real_provenance_requires_a_source_record() -> None:
     }
 
     assert "ck_data_provenance_real_type_requires_source_evidence" in constraint_names
+
+
+def test_named_constraint_names_are_unique_within_each_table() -> None:
+    for table in Base.metadata.tables.values():
+        named_constraints = [
+            constraint.name for constraint in table.constraints if constraint.name
+        ]
+        assert len(named_constraints) == len(set(named_constraints)), table.name
 
 def test_all_model_datetime_columns_are_timezone_aware() -> None:
     for table in Base.metadata.tables.values():

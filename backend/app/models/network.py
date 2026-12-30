@@ -194,10 +194,6 @@ class RouteAlternative(TimestampMixin, Base):
             "cost_currency_code IS NULL OR cost_currency_code ~ '^[A-Z]{3}$'",
             name="ck_route_alternatives_currency_format",
         ),
-        CheckConstraint(
-            "added_transit_hours IS NULL OR added_transit_hours >= 0",
-            name="ck_route_alternatives_nonnegative_time",
-        ),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
