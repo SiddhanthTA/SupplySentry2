@@ -120,7 +120,7 @@ The initial design contains the following tables. Names are proposed SQL table n
 | Table | Purpose | Important fields / rules |
 |---|---|---|
 | `companies` | All business organizations, including VoltEdge Motors and supplier companies | Stable code, name, company kind, country, active state, provenance |
-| `facilities` | Physical or logical operating locations | Stable code, name, facility type, owning company, address/region, optional PostGIS point, geometry quality and provenance |
+| `facilities` | Physical or logical operating locations | Stable code, name, facility type, owning company, address/region, optional PostGIS point, geometry quality, record provenance and optional geometry provenance |
 | `materials` | Controlled material catalogue | Stable code, name, material group, base unit, description, provenance |
 | `units` | Controlled measurement units | Unit code, dimension, conversion factor to canonical base unit |
 
@@ -142,9 +142,9 @@ All operational material quantities use a controlled unit. The initial unit cata
 
 | Table | Purpose | Important fields / rules |
 |---|---|---|
-| `company_supplier_relationships` | Connect a buyer company to a supplier company | Buyer, supplier, relationship status, effective dates, unique buyer/supplier pair |
-| `supplier_material_offers` | Record which supplier can provide which material | Supplier company, material, capacity, capacity unit/period, lead time, minimum order, unit price and currency |
-| `supplier_alternatives` | Record a feasible backup supplier for a buyer/material | Buyer, material, primary supplier, alternative supplier, added cost/time, capacity and assumptions |
+| `company_supplier_relationships` | Connect a buyer company to a supplier company | Buyer, supplier, relationship status, effective dates, unique buyer/supplier pair, provenance |
+| `supplier_material_offers` | Record which supplier can provide which material | Supplier company, material, capacity, capacity unit/period, lead time, minimum order, unit price, currency and provenance |
+| `supplier_alternatives` | Record a feasible backup supplier for a buyer/material | Buyer, material, primary supplier, alternative supplier, added cost/time, capacity, assumptions and provenance |
 
 A supplier may offer multiple materials. A material may have several suppliers. The alternative-supplier record must reference valid supplier/material offers for both the primary and alternative suppliers and valid relationships with the buyer. It cannot point to a supplier that does not offer the required material.
 
@@ -152,9 +152,9 @@ A supplier may offer multiple materials. A material may have several suppliers. 
 
 | Table | Purpose | Important fields / rules |
 |---|---|---|
-| `facility_capacities` | Record storage, production, throughput or other facility capacity | Facility, capacity type, value, unit, optional material and validity period |
-| `transport_routes` | A single-mode route between two facilities | Origin, destination, mode, estimated transit time, cost/currency, capacity, optional geometry and assumptions |
-| `route_alternatives` | Link a primary route to a feasible replacement route | Primary route, alternative route, additional cost/time and assumptions |
+| `facility_capacities` | Record storage, production, throughput or other facility capacity | Facility, capacity type, value, unit, optional material, validity period and provenance |
+| `transport_routes` | A single-mode route between two facilities | Origin, destination, mode, estimated transit time, cost/currency, capacity, optional geometry, geometry quality/provenance and assumptions |
+| `route_alternatives` | Link a primary route to a feasible replacement route | Primary route, alternative route, additional cost/time, assumptions and provenance |
 
 Facility types include `FACTORY`, `WAREHOUSE`, `PORT`, `AIRPORT`, `SUPPLIER_SITE`, `ROAD_HUB` and `OTHER`.
 
@@ -168,8 +168,8 @@ A route alternative must connect the same endpoint pair as the route it replaces
 
 | Table | Purpose | Important fields / rules |
 |---|---|---|
-| `shipments` | A material consignment from a supplier to a destination | Buyer, supplier, material, quantity/unit, origin, destination, expected and actual times, status, cost/currency, provenance |
-| `shipment_legs` | Ordered route legs belonging to a shipment | Shipment, sequence number, route, planned/actual times, leg cost and status |
+| `shipments` | A material consignment from a supplier to a destination | Buyer, supplier, material, quantity/unit, origin, destination, expected and actual times, status, cost/currency, optional scenario reference and provenance |
+| `shipment_legs` | Ordered route legs belonging to a shipment | Shipment, sequence number, route, planned/actual times, leg cost, status and provenance |
 | `inventory_snapshots` | Time-stamped inventory balance at a facility | Facility, material, on-hand quantity, reserved quantity, unit, recorded time |
 | `material_consumption_records` | Material consumed by a factory over a period | Factory facility, material, quantity/unit, period start/end and provenance |
 
@@ -205,7 +205,7 @@ Phase 1 will seed a small number of clearly synthetic scenarios for future exper
 
 The source registry can be seeded with D4 catalogue metadata. This does **not** mean the source is connected or that a live source record has been imported.
 
-Raw source records are append-only evidence. A changed provider record is stored as a new retrieved version, not by overwriting the earlier payload. Original payloads and hashes are preserved. Normalized future tables or interpretations can refer back to these records.
+Raw source snapshots and records are append-only evidence. A changed provider record is stored as a new retrieved version, not by overwriting the earlier payload. Original payloads and hashes are preserved. The implementation will enforce this with PostgreSQL triggers that reject UPDATE and DELETE operations on these raw-evidence tables; a correction is represented by a new snapshot/record version. Normalized future tables or interpretations can refer back to these records.
 
 The raw record model keeps these times separate:
 - retrieval time;
@@ -306,9 +306,17 @@ erDiagram
     DATA_PROVENANCE ||--o{ PROVENANCE_INPUTS : input_lineage
 
     DATA_PROVENANCE ||--o{ COMPANIES : provenance
-    DATA_PROVENANCE ||--o{ FACILITIES : provenance
+    DATA_PROVENANCE ||--o{ COMPANY_SUPPLIER_RELATIONSHIPS : provenance
+    DATA_PROVENANCE ||--o{ SUPPLIER_MATERIAL_OFFERS : provenance
+    DATA_PROVENANCE ||--o{ SUPPLIER_ALTERNATIVES : provenance
+    DATA_PROVENANCE ||--o{ FACILITY_CAPACITIES : provenance
+    DATA_PROVENANCE ||--o{ ROUTE_ALTERNATIVES : provenance
+    DATA_PROVENANCE ||--o{ SHIPMENT_LEGS : provenance
+    DATA_PROVENANCE ||--o{ FACILITIES : record_provenance
+    DATA_PROVENANCE ||--o{ FACILITIES : geometry_provenance
     DATA_PROVENANCE ||--o{ MATERIALS : provenance
-    DATA_PROVENANCE ||--o{ TRANSPORT_ROUTES : provenance
+    DATA_PROVENANCE ||--o{ TRANSPORT_ROUTES : record_provenance
+    DATA_PROVENANCE ||--o{ TRANSPORT_ROUTES : geometry_provenance
     DATA_PROVENANCE ||--o{ SHIPMENTS : provenance
     DATA_PROVENANCE ||--o{ INVENTORY_SNAPSHOTS : provenance
     DATA_PROVENANCE ||--o{ MATERIAL_CONSUMPTION_RECORDS : provenance
