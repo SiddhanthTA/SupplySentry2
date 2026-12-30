@@ -249,7 +249,7 @@ def parse_ourairports_resources(
 
         if len(matches) != 1:
             raise OurAirportsDataError(
-                f"{target_name} must match exactly one Indian airport row; "
+                f"{target_name} must match exactly one airport row in India; "
                 f"found {len(matches)}."
             )
 
