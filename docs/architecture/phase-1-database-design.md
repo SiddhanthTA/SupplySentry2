@@ -1,7 +1,7 @@
 # SupplySentry2 — Phase 1 Database Architecture
 
 **Project:** Multi-Agent Supply Chain Risk Monitoring and Decision Support System  
-**Implementation branch:** \`phase-3/implementation\`  
+**Implementation branch:** `phase-3/implementation`  
 **Research basis:** Phase 2 Stage A–D4, evidence cut-off 27 December 2026  
 **Design status:** Phase 1 database blueprint  
 **Pilot:** Chennai–Ennore–Kamarajar, Tamil Nadu, India  
@@ -70,7 +70,7 @@ The source registry will store separate fields for:
 - technical evidence state (documentation reviewed, bounded test, data-quality checked, blocked before request, not tested);
 - integration approval state.
 
-D4 states that no source has blanket production integration approval. Open-Meteo is selected only within its free non-commercial academic/educational terms and attribution requirements. OSM requires ODbL review. Ministry extraction must retain the 13-label alternate-layout diagnostic. IMF PortWatch, IPA, IMD and AviationWeather have their specific open gates. These facts must not be collapsed into one generic \`enabled\` flag.
+D4 states that no source has blanket production integration approval. Open-Meteo is selected only within its free non-commercial academic/educational terms and attribution requirements. OSM requires ODbL review. Ministry extraction must retain the 13-label alternate-layout diagnostic. IMF PortWatch, IPA, IMD and AviationWeather have their specific open gates. These facts must not be collapsed into one generic `enabled` flag.
 
 ### 2.3 Data meaning and gaps must remain honest
 
@@ -119,10 +119,10 @@ The initial design contains the following tables. Names are proposed SQL table n
 
 | Table | Purpose | Important fields / rules |
 |---|---|---|
-| \`companies\` | All business organizations, including VoltEdge Motors and supplier companies | Stable code, name, company kind, country, active state, provenance |
-| \`facilities\` | Physical or logical operating locations | Stable code, name, facility type, owning company, address/region, optional PostGIS point, geometry quality and provenance |
-| \`materials\` | Controlled material catalogue | Stable code, name, material group, base unit, description, provenance |
-| \`units\` | Controlled measurement units | Unit code, dimension, conversion factor to canonical base unit |
+| `companies` | All business organizations, including VoltEdge Motors and supplier companies | Stable code, name, company kind, country, active state, provenance |
+| `facilities` | Physical or logical operating locations | Stable code, name, facility type, owning company, address/region, optional PostGIS point, geometry quality and provenance |
+| `materials` | Controlled material catalogue | Stable code, name, material group, base unit, description, provenance |
+| `units` | Controlled measurement units | Unit code, dimension, conversion factor to canonical base unit |
 
 A supplier is a company, not a separate disconnected identity. A supplier can own multiple supplier sites. A facility can be owned by a company or be an external transport node.
 
@@ -142,9 +142,9 @@ All operational material quantities use a controlled unit. The initial unit cata
 
 | Table | Purpose | Important fields / rules |
 |---|---|---|
-| \`company_supplier_relationships\` | Connect a buyer company to a supplier company | Buyer, supplier, relationship status, effective dates, unique buyer/supplier pair |
-| \`supplier_material_offers\` | Record which supplier can provide which material | Supplier company, material, capacity, capacity unit/period, lead time, minimum order, unit price and currency |
-| \`supplier_alternatives\` | Record a feasible backup supplier for a buyer/material | Buyer, material, primary supplier, alternative supplier, added cost/time, capacity and assumptions |
+| `company_supplier_relationships` | Connect a buyer company to a supplier company | Buyer, supplier, relationship status, effective dates, unique buyer/supplier pair |
+| `supplier_material_offers` | Record which supplier can provide which material | Supplier company, material, capacity, capacity unit/period, lead time, minimum order, unit price and currency |
+| `supplier_alternatives` | Record a feasible backup supplier for a buyer/material | Buyer, material, primary supplier, alternative supplier, added cost/time, capacity and assumptions |
 
 A supplier may offer multiple materials. A material may have several suppliers. The alternative-supplier record must reference valid supplier/material offers for both the primary and alternative suppliers and valid relationships with the buyer. It cannot point to a supplier that does not offer the required material.
 
@@ -152,13 +152,13 @@ A supplier may offer multiple materials. A material may have several suppliers. 
 
 | Table | Purpose | Important fields / rules |
 |---|---|---|
-| \`facility_capacities\` | Record storage, production, throughput or other facility capacity | Facility, capacity type, value, unit, optional material and validity period |
-| \`transport_routes\` | A single-mode route between two facilities | Origin, destination, mode, estimated transit time, cost/currency, capacity, optional geometry and assumptions |
-| \`route_alternatives\` | Link a primary route to a feasible replacement route | Primary route, alternative route, additional cost/time and assumptions |
+| `facility_capacities` | Record storage, production, throughput or other facility capacity | Facility, capacity type, value, unit, optional material and validity period |
+| `transport_routes` | A single-mode route between two facilities | Origin, destination, mode, estimated transit time, cost/currency, capacity, optional geometry and assumptions |
+| `route_alternatives` | Link a primary route to a feasible replacement route | Primary route, alternative route, additional cost/time and assumptions |
 
-Facility types include \`FACTORY\`, \`WAREHOUSE\`, \`PORT\`, \`AIRPORT\`, \`SUPPLIER_SITE\`, \`ROAD_HUB\` and \`OTHER\`.
+Facility types include `FACTORY`, `WAREHOUSE`, `PORT`, `AIRPORT`, `SUPPLIER_SITE`, `ROAD_HUB` and `OTHER`.
 
-Transport mode is a controlled value: \`MARITIME\`, \`ROAD\` or \`AIR\`. Rail is not required in this phase.
+Transport mode is a controlled value: `MARITIME`, `ROAD` or `AIR`. Rail is not required in this phase.
 
 A route represents one transport mode. Its endpoints must be different valid facilities. Route geometry is optional: when available it is a PostGIS LineString; when unavailable it remains NULL rather than being fabricated as a real route.
 
@@ -168,10 +168,10 @@ A route alternative must connect the same endpoint pair as the route it replaces
 
 | Table | Purpose | Important fields / rules |
 |---|---|---|
-| \`shipments\` | A material consignment from a supplier to a destination | Buyer, supplier, material, quantity/unit, origin, destination, expected and actual times, status, cost/currency, provenance |
-| \`shipment_legs\` | Ordered route legs belonging to a shipment | Shipment, sequence number, route, planned/actual times, leg cost and status |
-| \`inventory_snapshots\` | Time-stamped inventory balance at a facility | Facility, material, on-hand quantity, reserved quantity, unit, recorded time |
-| \`material_consumption_records\` | Material consumed by a factory over a period | Factory facility, material, quantity/unit, period start/end and provenance |
+| `shipments` | A material consignment from a supplier to a destination | Buyer, supplier, material, quantity/unit, origin, destination, expected and actual times, status, cost/currency, provenance |
+| `shipment_legs` | Ordered route legs belonging to a shipment | Shipment, sequence number, route, planned/actual times, leg cost and status |
+| `inventory_snapshots` | Time-stamped inventory balance at a facility | Facility, material, on-hand quantity, reserved quantity, unit, recorded time |
+| `material_consumption_records` | Material consumed by a factory over a period | Factory facility, material, quantity/unit, period start/end and provenance |
 
 A shipment can contain one or more route legs. This supports a future multimodal movement such as a maritime leg followed by a road leg. Each route leg references one single-mode route. The route's transport mode is the single source of truth; it is not duplicated on the shipment header, so conflicting shipment/route mode values cannot be stored.
 
@@ -179,7 +179,7 @@ The shipment's first leg must start at its origin, the last leg must end at its 
 
 Inventory is stored as snapshots. The canonical available amount is calculated as:
 
-\`available_quantity = on_hand_quantity - reserved_quantity\`
+`available_quantity = on_hand_quantity - reserved_quantity`
 
 The database checks that reserved quantity is not negative and does not exceed on-hand quantity. A legitimate zero remains zero. Unknown or unavailable values remain NULL or carry an explicit state; they are never converted to zero.
 
@@ -189,7 +189,7 @@ Material consumption records must reference a facility registered as a factory. 
 
 | Table | Purpose | Important fields / rules |
 |---|---|---|
-| \`scenarios\` | Store controlled hypothetical disruption/test scenarios | Stable code, name, scenario type, description, assumed time window, status, provenance |
+| `scenarios` | Store controlled hypothetical disruption/test scenarios | Stable code, name, scenario type, description, assumed time window, status, provenance |
 
 Phase 1 will seed a small number of clearly synthetic scenarios for future experiments. It will not implement event extraction, event-to-asset verification, impact calculations or simulation outputs.
 
@@ -197,11 +197,11 @@ Phase 1 will seed a small number of clearly synthetic scenarios for future exper
 
 | Table | Purpose | Important fields / rules |
 |---|---|---|
-| \`source_registry\` | Catalogue a data publisher/source and its restrictions | Source ID/code, publisher, name, official URL, category/type, licence, terms URL, portfolio disposition, access state, technical state, integration approval, permitted scope, restrictions, attribution, last reviewed |
-| \`source_snapshots\` | Describe a retrieved file/API batch or dataset release | Source, retrieval time, original URL, dataset/source version, publisher update time, content hash, metadata |
-| \`source_records\` | Preserve one original provider record/response unit | Source/snapshot, external ID, original URL, retrieval time, separate source timestamps, raw JSON payload, response/record hash, parser version |
-| \`data_provenance\` | Identify the origin class and generation/source metadata for each domain record | Exact provenance label, source/source-record link when applicable, generation time, generator/version, assumptions and notes |
-| \`provenance_inputs\` | Preserve many-to-many lineage for derived records | Output provenance, input provenance and relationship type |
+| `source_registry` | Catalogue a data publisher/source and its restrictions | Source ID/code, publisher, name, official URL, category/type, licence, terms URL, portfolio disposition, access state, technical state, integration approval, permitted scope, restrictions, attribution, last reviewed |
+| `source_snapshots` | Describe a retrieved file/API batch or dataset release | Source, retrieval time, original URL, dataset/source version, publisher update time, content hash, metadata |
+| `source_records` | Preserve one original provider record/response unit | Source/snapshot, external ID, original URL, retrieval time, separate source timestamps, raw JSON payload, response/record hash, parser version |
+| `data_provenance` | Identify the origin class and generation/source metadata for each domain record | Exact provenance label, source/source-record link when applicable, generation time, generator/version, assumptions and notes |
+| `provenance_inputs` | Preserve many-to-many lineage for derived records | Output provenance, input provenance and relationship type |
 
 The source registry can be seeded with D4 catalogue metadata. This does **not** mean the source is connected or that a live source record has been imported.
 
@@ -216,21 +216,21 @@ The raw record model keeps these times separate:
 - reporting-period start and end;
 - provider/dataset update time at snapshot level.
 
-A generic single \`source_date\` field will not replace these distinct meanings.
+A generic single `source_date` field will not replace these distinct meanings.
 
 The provenance labels remain exactly:
 
-- \`REAL_OBSERVED\`
-- \`REAL_FORECAST\`
-- \`REAL_ALERT\`
-- \`STATIC_REFERENCE\`
-- \`HISTORICAL_BENCHMARK\`
-- \`SYNTHETIC_ENTITY\`
-- \`SYNTHETIC_SHIPMENT\`
-- \`SYNTHETIC_SCENARIO\`
-- \`USER_ASSUMPTION\`
-- \`SIMULATED_OUTPUT\`
-- \`MODEL_ESTIMATE\`
+- `REAL_OBSERVED`
+- `REAL_FORECAST`
+- `REAL_ALERT`
+- `STATIC_REFERENCE`
+- `HISTORICAL_BENCHMARK`
+- `SYNTHETIC_ENTITY`
+- `SYNTHETIC_SHIPMENT`
+- `SYNTHETIC_SCENARIO`
+- `USER_ASSUMPTION`
+- `SIMULATED_OUTPUT`
+- `MODEL_ESTIMATE`
 
 Every business, operational and scenario record will reference a provenance record. Synthetic records will include generation metadata and assumptions. Real records will reference their source and raw source record. Derived records can link to multiple input provenance records.
 
@@ -260,7 +260,7 @@ Raw JSON payloads preserve the provider's original distinction between a missing
 
 The diagram shows the intended foreign-key relationships. Geometry columns are described in the facility and route entities but are omitted from the diagram for readability.
 
-\`\`\`mermaid
+```mermaid
 erDiagram
     UNITS ||--o{ MATERIALS : "base unit"
     UNITS ||--o{ SUPPLIER_MATERIAL_OFFERS : "capacity unit"
@@ -314,7 +314,7 @@ erDiagram
     DATA_PROVENANCE ||--o{ MATERIAL_CONSUMPTION_RECORDS : provenance
     DATA_PROVENANCE ||--o{ SCENARIOS : provenance
     SCENARIOS ||--o{ SHIPMENTS : scenario_context
-\`\`\`
+```
 
 The implementation may add association details and composite foreign keys not fully shown in this conceptual diagram.
 
@@ -324,8 +324,8 @@ The implementation may add association details and composite foreign keys not fu
 
 PostGIS is already enabled by the existing Docker initialization script. The application will use GeoAlchemy2 so SQLAlchemy can map spatial columns correctly.
 
-- Facility position: nullable \`geometry(Point, 4326)\`.
-- Route geometry: nullable \`geometry(LineString, 4326)\`.
+- Facility position: nullable `geometry(Point, 4326)`.
+- Route geometry: nullable `geometry(LineString, 4326)`.
 - Spatial indexes: GiST indexes on populated geometry columns.
 - SRID 4326 stores longitude/latitude coordinates.
 - No facility point is assumed to be a terminal gate, berth or entrance.
@@ -401,7 +401,7 @@ The catalogue entries must preserve each source's role and restrictions. For exa
 - AviationWeather persistence/reuse review remains open.
 - GDACS is discovery-only and needs corroboration.
 
-Phase 1 does not call these sources, download their datasets or populate \`source_records\`. Source registry entries are catalogue metadata only. No \`integration_approval_status\` will be silently set to production-approved.
+Phase 1 does not call these sources, download their datasets or populate `source_records`. Source registry entries are catalogue metadata only. No `integration_approval_status` will be silently set to production-approved.
 
 ---
 
@@ -439,7 +439,7 @@ The seed command must:
 
 1. Add the focused GeoAlchemy2 dependency and any required model enums/types.
 2. Implement SQLAlchemy models in small domain modules, not one large file.
-3. Register all models in \`backend/app/models/__init__.py\` so Alembic sees the metadata.
+3. Register all models in `backend/app/models/__init__.py` so Alembic sees the metadata.
 4. Create and review the first Alembic migration, including PostGIS geometry columns and indexes.
 5. Add Pydantic input/seed schemas and domain validation for cross-table rules.
 6. Add the idempotent seed command and synthetic catalogue entries.
@@ -489,7 +489,7 @@ The design is accepted for implementation when:
 - synthetic data is visibly distinct from real data;
 - Chennai Port and Kamarajar Port are separate records;
 - the seed process is repeatable;
-- migrations, tests and documentation are committed on \`phase-3/implementation\`.
+- migrations, tests and documentation are committed on `phase-3/implementation`.
 
 ---
 
