@@ -226,15 +226,31 @@ def parse_ourairports_resources(
 
     for target_name, target_codes in AIRPORT_TARGETS.items():
         code_set = set(target_codes)
-        matches = [
+
+        # Prefer globally meaningful airport identifiers. local_code is not a
+        # reliable crosswalk: it can collide with another country's IATA code.
+        strong_fields = ("ident", "icao_code", "gps_code")
+        strong_matches = [
             row for row in airports
-            if code_set.intersection(
-                {_value(row, field) for field in AIRPORT_CODE_FIELDS}
+            if _value(row, "iso_country") == "IN"
+            and code_set.intersection(
+                {_value(row, field) for field in strong_fields}
             )
         ]
+
+        # IATA is a fallback only, and is constrained to the researched country.
+        # A strong ICAO/OurAirports identifier always takes precedence.
+        matches = strong_matches or [
+            row for row in airports
+            if _value(row, "iso_country") == "IN"
+            and _value(row, "iata_code") in code_set
+        ]
+        matched_fields = strong_fields if strong_matches else ("iata_code",)
+
         if len(matches) != 1:
             raise OurAirportsDataError(
-                f"{target_name} must match exactly one airport row; found {len(matches)}."
+                f"{target_name} must match exactly one Indian airport row; "
+                f"found {len(matches)}."
             )
 
         airport = matches[0]
@@ -264,7 +280,7 @@ def parse_ourairports_resources(
         selected_by_id[airport_id] = airport
         selected_by_ident[airport_ident] = airport
         matched_code_fields[airport_id] = tuple(
-            field for field in AIRPORT_CODE_FIELDS
+            field for field in matched_fields
             if _value(airport, field) in code_set
         )
 
