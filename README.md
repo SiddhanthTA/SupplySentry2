@@ -8,7 +8,7 @@ SupplySentry2 is being built as a supply-chain risk monitoring and decision-supp
 
 ## Phase 1 status
 
-<text>Implemented and validated scope is documented in [the Phase 1 implementation close-out](docs/architecture/phase-1-implementation-closeout.md).</text>
+Implemented and validated scope is documented in [the Phase 1 implementation close-out](docs/architecture/phase-1-implementation-closeout.md).
 
 The current implementation includes:
 
