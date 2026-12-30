@@ -5,7 +5,10 @@ import sys
 
 from app.db.session import SessionLocal
 from app.ingestion.agent import MonitoringAndDiscoveryAgent
-from app.ingestion.review import approve_ourairports_integration
+from app.ingestion.review import (
+    approve_ourairports_integration,
+    approve_usgs_mcs_2026_integration,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -23,6 +26,17 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         required=True,
         help="Confirm that the official terms and displayed collection scope were reviewed.",
+    )
+
+    usgs_approve = commands.add_parser(
+        "review-usgs-mcs-2026",
+        help="Record the bounded CC0 integration review for USGS MCS 2026.",
+    )
+    usgs_approve.add_argument(
+        "--confirm-usgs-cc0-review",
+        action="store_true",
+        required=True,
+        help="Confirm that the official CC0 terms and displayed CSV-only scope were reviewed.",
     )
 
     check = commands.add_parser("check", help="Check source eligibility without requests.")
@@ -44,6 +58,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "review-ourairports":
         with SessionLocal() as session:
             result = approve_ourairports_integration(session)
+        state = "recorded" if result.changed else "already recorded"
+        print(f"{result.source_code}: APPROVED ({state})")
+        print(f"Reviewed at: {result.reviewed_at.isoformat()}")
+        print(f"Permitted scope: {result.permitted_scope}")
+        print("No provider request was made.")
+        return 0
+
+    if args.command == "review-usgs-mcs-2026":
+        with SessionLocal() as session:
+            result = approve_usgs_mcs_2026_integration(session)
         state = "recorded" if result.changed else "already recorded"
         print(f"{result.source_code}: APPROVED ({state})")
         print(f"Reviewed at: {result.reviewed_at.isoformat()}")
