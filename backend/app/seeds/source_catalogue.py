@@ -511,9 +511,15 @@ SOURCE_CATALOGUE: tuple[SourceCatalogueEntry, ...] = (
         access_state=SourceAccessState.PUBLIC,
         technical_state=SourceTechnicalState.PASSED,
         permitted_scope=(
-            "Static airport identifiers, coordinates, country/region and landing-surface "
-            "reference data as a cross-reference layer; verify critical operational "
-            "details with the relevant airport authority."
+            "Manual, user-initiated retrieval of the four published public-domain CSV "
+            "files (airports.csv, runways.csv, countries.csv and regions.csv). Preserve "
+            "the complete downloaded files as local raw snapshots for reproducibility; "
+            "create source records only for the six researched airports (Chennai, Mumbai, "
+            "INS Dega, Bhogapuram, Kolkata and Cochin), their linked landing-surface rows, "
+            "India country metadata and related administrative regions. No scheduled or "
+            "unattended polling is approved. This is static reference data only, not "
+            "airport operations, live runway availability, flight status, cargo throughput "
+            "or navigation/safety information."
         ),
         restrictions=(
             "Not airport operations, runway availability, flight status or cargo throughput. "
