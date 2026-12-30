@@ -511,3 +511,15 @@ The following documents are the controlling research inputs. They remain on the 
 2. [Implementation Handoff Checklist](https://github.com/SiddhanthTA/SupplySentry2/blob/phase-2/source-feasibility/docs/data-sources/stage-d/d4/implementation-handoff-checklist.md)
 3. [Stage C Progress Matrix](https://github.com/SiddhanthTA/SupplySentry2/blob/phase-2/source-feasibility/docs/data-sources/stage-c/stage-c-progress-matrix.md)
 4. [Comprehensive Stage A–D4 Research Report](https://github.com/SiddhanthTA/SupplySentry2/blob/phase-2/source-feasibility/docs/data-sources/stage-d/final-stage-a-to-d4-research-report.md)
+
+
+---
+
+## 15. Step 8 implementation
+
+The initial fictional manufacturer and supplier network is implemented in
+[VoltEdge Motors and Synthetic Supplier Network](voltedge-synthetic-company-and-suppliers.md).
+That document records the fictional company roster, six material definitions,
+supplier offers, backup alternatives, synthetic assumptions, provenance and
+seed verification. The seed creates no facilities or operational records;
+those are deferred to Step 9.
