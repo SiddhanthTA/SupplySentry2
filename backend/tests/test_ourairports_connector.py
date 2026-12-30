@@ -17,7 +17,6 @@ from app.ingestion.connectors.ourairports import (
 from app.ingestion.contracts import ConnectorCollectionError, RetrievedResource
 from app.models.enums import IngestionAttemptStatus, ProvenanceType
 
-
 AIRPORT_HEADERS = (
     "id", "ident", "type", "name", "latitude_deg", "longitude_deg",
     "iso_country", "iso_region", "icao_code", "gps_code", "iata_code", "local_code",

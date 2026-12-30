@@ -11,6 +11,7 @@ from collections.abc import Callable
 import httpx
 
 from app.models.enums import ProvenanceType
+
 from ..contracts import (
     ConnectorCollection,
     ConnectorCollectionError,
@@ -19,7 +20,6 @@ from ..contracts import (
     SourceRecordDraft,
 )
 from ..http import IngestionTransportError, fetch_resource
-
 
 PARSER_VERSION = "ourairports-1.0.0"
 BASE_URL = "https://davidmegginson.github.io/ourairports-data"

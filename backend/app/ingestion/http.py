@@ -9,8 +9,8 @@ from urllib.parse import urlsplit, urlunsplit
 import httpx
 
 from app.models.enums import IngestionAttemptStatus
-from .contracts import ResourceAttempt, RetrievedResource
 
+from .contracts import ResourceAttempt, RetrievedResource
 
 MAX_RETRY_AFTER_SECONDS = 30.0
 RETRYABLE_HTTP_STATUSES = {500, 502, 503, 504}
