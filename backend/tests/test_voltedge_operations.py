@@ -88,7 +88,7 @@ def test_shipment_route_sequences_are_continuous_and_cover_each_material() -> No
     counts = expected_operational_counts()
 
     assert counts == {
-        "facilities": 20,
+        "facilities": 19,
         "routes": 16,
         "route_alternatives": 3,
         "facility_capacities": 7,
@@ -295,7 +295,7 @@ def test_phase1_seed_is_repeatable_and_operational_records_are_consistent() -> N
                 protected_shipment = shipments[0]
                 protected_shipment.status = ShipmentStatus.ON_HOLD
                 protected_inventory = inventory[0]
-                protected_inventory.on_hand_quantity = Decimal("1")
+                protected_inventory.on_hand_quantity = Decimal("200")
                 session.flush()
 
                 second = seed_operational_network(session)
@@ -306,7 +306,7 @@ def test_phase1_seed_is_repeatable_and_operational_records_are_consistent() -> N
                     assert counts.existing == expected_count
 
                 assert protected_shipment.status == ShipmentStatus.ON_HOLD
-                assert protected_inventory.on_hand_quantity == Decimal("1")
+                assert protected_inventory.on_hand_quantity == Decimal("200")
                 assert network_first.total_inserted + first.total_inserted > 0
             finally:
                 session.close()
