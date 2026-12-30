@@ -1,7 +1,7 @@
 """Tests for provenance semantic validation and evidence lineage."""
 
 import os
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
