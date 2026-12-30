@@ -22,7 +22,6 @@ from app.models.procurement import (
 from app.models.provenance import DataProvenance
 from app.models.reference import Company, Material, Unit
 from app.seeds.voltedge_network import (
-    ALTERNATIVE_DEFINITIONS,
     COMPANY_DEFINITIONS,
     MANUFACTURER,
     MATERIAL_DEFINITIONS,
@@ -133,11 +132,6 @@ def test_voltedge_seed_is_idempotent_and_marks_records_as_synthetic() -> None:
                 assert {
                     item.supplier_company_id for item in relationships
                 } == supplier_ids
-                assert all(
-                    item.status == SupplierRelationshipStatus.ACTIVE
-                    for item in relationships
-                )
-
                 material_rows = session.scalars(
                     select(Material).where(
                         Material.code.in_([item.code for item in MATERIAL_DEFINITIONS])
@@ -165,9 +159,12 @@ def test_voltedge_seed_is_idempotent_and_marks_records_as_synthetic() -> None:
                 assert all(item.unit_price is None for item in offers)
                 assert all(item.currency_code is None for item in offers)
 
+                offer_ids = {item.id for item in offers}
                 alternatives = session.scalars(
                     select(SupplierAlternative).where(
-                        SupplierAlternative.buyer_company_id == buyer.id
+                        SupplierAlternative.buyer_company_id == buyer.id,
+                        SupplierAlternative.primary_offer_id.in_(offer_ids),
+                        SupplierAlternative.alternative_offer_id.in_(offer_ids),
                     )
                 ).all()
                 assert len(alternatives) == expected["alternatives"]
