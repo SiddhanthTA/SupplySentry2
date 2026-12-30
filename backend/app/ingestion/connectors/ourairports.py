@@ -65,6 +65,8 @@ class OurAirportsDataError(ValueError):
 
 class OurAirportsConnector:
     source_code = "OURAIRPORTS"
+    parser_version = PARSER_VERSION
+    provenance_type = ProvenanceType.STATIC_REFERENCE
 
     def __init__(
         self,
@@ -193,6 +195,10 @@ def _record_draft(
         record_hash=hashlib.sha256(canonical).hexdigest(),
         provenance_type=ProvenanceType.STATIC_REFERENCE,
         parser_version=PARSER_VERSION,
+        provenance_notes=(
+            "Static OurAirports reference row; it does not establish current "
+            "airport or landing-surface operational status."
+        ),
     )
 
 
