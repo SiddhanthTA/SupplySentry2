@@ -9,7 +9,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.enums import (
-    CompanyKind,
     FacilityType,
     ProvenanceType,
     ScenarioStatus,
@@ -25,7 +24,7 @@ from app.models.operations import (
     ShipmentLeg,
 )
 from app.models.provenance import DataProvenance
-from app.models.reference import Company, Facility, Material
+from app.models.reference import Facility
 from app.seeds.source_catalogue import seed_source_registry
 from app.seeds.voltedge_network import seed_voltedge_network
 from app.seeds.voltedge_operations import (
