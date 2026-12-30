@@ -2,7 +2,7 @@
 
 **Project:** Multi-Agent Supply Chain Risk Monitoring and Decision Support System  
 **Implementation branch:** `phase-3/implementation`  
-**Phase status:** Complete, subject to the final CI run for this close-out revision  
+**Phase status:** Complete  
 **Research reference:** `phase-2/source-feasibility` (read-only; not modified)
 
 ## 1. Purpose of this record
@@ -26,7 +26,7 @@ Phase 1 is the database and synthetic-data foundation. It is not the live monito
 | 9 | Create facilities and transportation data | Completed. Nineteen facility/planning nodes, sixteen single-mode routes and three route-alternative links are seeded. |
 | 10 | Create operational data and repeatable seed | Completed. Capacity, scenario, shipment, shipment-leg, inventory and consumption records are seeded through one transaction-safe combined command. |
 | 11 | Build and run automated tests | Completed. The test suite covers model, migration, PostGIS, source, provenance and synthetic-data invariants. Local tests were reported successful; the CI run documented below passed 73 tests. |
-| 12 | Documentation, CI and final verification | Completed after the final workflow run for this revision succeeds. The project README and architecture records are aligned with the implemented Phase 1 scope; GitHub Actions validates backend, database and frontend checks. |
+| 12 | Documentation, CI and final verification | Completed. The project README and architecture records are aligned with the implemented Phase 1 scope; the final GitHub Actions run for this revision passed backend, database and frontend checks. |
 
 ## 3. Implemented database foundation
 
@@ -171,7 +171,7 @@ The backend suite covers:
 - facility identity, route continuity, shipment leg sequencing, inventory, consumption and capacity counts;
 - seed idempotency and preservation of existing manual changes.
 
-The successful GitHub Actions verification associated with the seed-test correction reported:
+The successful final GitHub Actions verification for the close-out revision reported:
 
 - Python 3.12.16;
 - Ruff lint passed;
@@ -180,7 +180,7 @@ The successful GitHub Actions verification associated with the seed-test correct
 - **73 backend tests passed**;
 - frontend production build passed.
 
-The workflow is defined in `.github/workflows/ci.yml`. It uses a PostgreSQL/PostGIS 17/3.7 service and enables the database integration tests with `RUN_DATABASE_MIGRATION_TESTS=1` and `TEST_DATABASE_URL`.
+The workflow is defined in `.github/workflows/ci.yml`. It uses Node 24-compatible GitHub Actions, a PostgreSQL/PostGIS 17/3.7 service and enables the database integration tests with `RUN_DATABASE_MIGRATION_TESTS=1` and `TEST_DATABASE_URL`. The Starlette test client uses `httpx2`, avoiding the deprecated plain-`httpx` fallback.
 
 The local combined seed reruns and pytest run were also confirmed successful by the project owner after the seed-test correction. Local verification and CI verification are separate evidence; both are recorded here without claiming a local test run was executed by the assistant.
 
