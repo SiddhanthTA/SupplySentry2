@@ -56,9 +56,13 @@ def approve_ourairports_integration(
         raise SourceReviewError("OURAIRPORTS is not present in source_registry.")
 
     if source.official_url != OURAIRPORTS_TERMS_URL:
-        raise SourceReviewError("The OurAirports official source URL does not match the reviewed page.")
+        raise SourceReviewError(
+            "The OurAirports official source URL does not match the reviewed page."
+        )
     if source.terms_url != OURAIRPORTS_TERMS_URL:
-        raise SourceReviewError("The OurAirports terms URL does not match the reviewed page.")
+        raise SourceReviewError(
+            "The OurAirports terms URL does not match the reviewed page."
+        )
     if source.portfolio_disposition != PortfolioDisposition.SELECTED:
         raise SourceReviewError("OurAirports is not SELECTED in the approved research portfolio.")
     if source.access_state != SourceAccessState.PUBLIC:
