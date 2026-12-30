@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.enums import (
+    CompanyKind,
     FacilityType,
     ProvenanceType,
     ScenarioStatus,
@@ -37,7 +38,6 @@ from app.seeds.voltedge_operations import (
     expected_operational_counts,
     seed_operational_network,
 )
-from app.models.enums import CompanyKind
 
 RUN_DATABASE_MIGRATION_TESTS = os.getenv("RUN_DATABASE_MIGRATION_TESTS") == "1"
 
@@ -230,11 +230,6 @@ def test_phase1_seed_is_repeatable_and_operational_records_are_consistent() -> N
                 ).all()
                 assert len(capacities) == expected["facility_capacities"]
 
-                inventory = session.scalars(
-                    select(InventorySnapshot).where(
-                        InventorySnapshot.facility_id == chennai.id
-                    )
-                ).all()
                 warehouse = session.scalar(
                     select(Facility).where(
                         Facility.code == "VOLTEDGE_CHENNAI_WAREHOUSE"

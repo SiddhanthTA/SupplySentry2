@@ -5,7 +5,6 @@ no provider observations, verified supplier-site addresses, surveyed facility
 coordinates, real transport lanes, contracts or commercial quotations.
 """
 
-from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -688,7 +687,6 @@ def seed_operational_network(session: Session) -> OperationalSeedSummary:
     }
 
     buyer = session.scalar(select(Company).where(Company.code == MANUFACTURER.code))
-    warehouse_owner = buyer
     if buyer is None:
         raise ValueError("VoltEdge company seed is missing; run the Step 8 seed first.")
 
@@ -919,7 +917,6 @@ def seed_operational_network(session: Session) -> OperationalSeedSummary:
         _bump(counts, "scenarios", inserted)
 
     baseline_scenario = scenarios[BASELINE_SCENARIO_CODE]
-    shipment_by_code: dict[str, Shipment] = {}
     for definition in SHIPMENT_DEFINITIONS:
         supplier = companies[definition.supplier_company_code]
         material = materials[definition.material_code]
@@ -975,7 +972,6 @@ def seed_operational_network(session: Session) -> OperationalSeedSummary:
                 "destination_facility_id",
             ),
         )
-        shipment_by_code[definition.code] = shipment
         _bump(counts, "shipments", inserted)
 
         elapsed_hours = Decimal("0")
@@ -984,7 +980,7 @@ def seed_operational_network(session: Session) -> OperationalSeedSummary:
             leg_arrival = departure + timedelta(
                 hours=float(route.estimated_transit_hours)
             )
-            leg, leg_inserted = _get_or_create(
+            _, leg_inserted = _get_or_create(
                 session,
                 ShipmentLeg,
                 lookup={
@@ -1018,7 +1014,7 @@ def seed_operational_network(session: Session) -> OperationalSeedSummary:
     inventory_recorded_at = INVENTORY_RECORDED_AT
     for material_code, on_hand, reserved in INVENTORY_DEFINITIONS:
         material = materials[material_code]
-        snapshot, inserted = _get_or_create(
+        _, inserted = _get_or_create(
             session,
             InventorySnapshot,
             lookup={
@@ -1047,7 +1043,7 @@ def seed_operational_network(session: Session) -> OperationalSeedSummary:
 
     for material_code, quantity in CONSUMPTION_DEFINITIONS:
         material = materials[material_code]
-        record, inserted = _get_or_create(
+        _, inserted = _get_or_create(
             session,
             MaterialConsumptionRecord,
             lookup={
