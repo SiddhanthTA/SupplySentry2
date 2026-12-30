@@ -11,7 +11,6 @@ from collections.abc import Callable
 import httpx
 
 from app.models.enums import ProvenanceType
-
 from ..contracts import (
     ConnectorCollection,
     ConnectorCollectionError,

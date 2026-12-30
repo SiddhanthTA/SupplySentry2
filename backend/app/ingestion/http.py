@@ -8,8 +8,8 @@ from urllib.parse import urlsplit, urlunsplit
 
 import httpx
 
-from .contracts import ResourceAttempt, RetrievedResource
 from app.models.enums import IngestionAttemptStatus
+from .contracts import ResourceAttempt, RetrievedResource
 
 
 MAX_RETRY_AFTER_SECONDS = 30.0
