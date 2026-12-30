@@ -3,7 +3,9 @@
 import argparse
 import sys
 
+from app.db.session import SessionLocal
 from app.ingestion.agent import MonitoringAndDiscoveryAgent
+from app.ingestion.review import approve_ourairports_integration
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -12,6 +14,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("list", help="List registered sources and review states.")
+    approve = commands.add_parser(
+        "review-ourairports",
+        help="Record the bounded public-domain integration review for OurAirports.",
+    )
+    approve.add_argument(
+        "--confirm-public-domain-review",
+        action="store_true",
+        required=True,
+        help="Confirm that the official terms and displayed collection scope were reviewed.",
+    )
 
     check = commands.add_parser("check", help="Check source eligibility without requests.")
     check.add_argument("source_code")
@@ -28,6 +40,17 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+
+    if args.command == "review-ourairports":
+        with SessionLocal() as session:
+            result = approve_ourairports_integration(session)
+        state = "recorded" if result.changed else "already recorded"
+        print(f"{result.source_code}: APPROVED ({state})")
+        print(f"Reviewed at: {result.reviewed_at.isoformat()}")
+        print(f"Permitted scope: {result.permitted_scope}")
+        print("No provider request was made.")
+        return 0
+
     agent = MonitoringAndDiscoveryAgent()
 
     if args.command == "list":
