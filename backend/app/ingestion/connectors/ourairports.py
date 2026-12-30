@@ -6,8 +6,7 @@ import io
 import json
 import time
 from collections import Counter
-from datetime import UTC, datetime
-from typing import Callable
+from collections.abc import Callable
 
 import httpx
 
@@ -51,11 +50,13 @@ AIRPORT_TARGETS = {
 }
 
 WARNINGS = (
-    "OurAirports is community-maintained reference data and provides no accuracy or fitness guarantee.",
+    "OurAirports is community-maintained reference data and provides no accuracy "
+    "or fitness guarantee.",
     "A runways.csv row is a landing surface and may represent a runway, helipad or waterway.",
     "The source closed field is static reference data, not live runway availability or a NOTAM.",
     "Last-Modified describes a file snapshot, not when each airport record was surveyed.",
-    "The import is limited to six researched airports, their linked landing surfaces, India and related regions.",
+    "The import is limited to six researched airports, their linked landing "
+    "surfaces, India and related regions.",
 )
 
 

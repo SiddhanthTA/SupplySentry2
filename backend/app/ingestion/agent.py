@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
-from typing import Callable
+from collections.abc import Callable
 from uuid import UUID, uuid4
 
 from sqlalchemy import select

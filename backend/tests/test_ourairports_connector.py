@@ -8,13 +8,13 @@ from datetime import UTC, datetime
 import httpx
 import pytest
 
+from app.ingestion.contracts import ConnectorCollectionError, RetrievedResource
 from app.ingestion.connectors.ourairports import (
     DATASETS,
     OurAirportsConnector,
     OurAirportsDataError,
     parse_ourairports_resources,
 )
-from app.ingestion.contracts import ConnectorCollectionError, RetrievedResource
 from app.models.enums import IngestionAttemptStatus, ProvenanceType
 
 
